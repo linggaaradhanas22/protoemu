@@ -728,6 +728,15 @@ Freeze revision 42e7f8c, author the PS/2 receiver with the released assembler, a
 
 TEST-SYS-012 passed. The frozen revision is 42e7f8c; the PS/2 receiver decoded `1C 53 A6` with odd parity and drove neither line.
 
+### TASK-091 — Run the 60 MHz hardening and record routed timing
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-001, SPEC-PHY-001, EVAL-027
+- Blocked by: none
+Set the clock constraint to 16.667 ns and run the full hardening flow; record timing and area.
+
+The run failed timing: setup −4.054 ns at the slow corner (1177 endpoints) and hold −0.0097 ns at the fast corner. DRC, LVS and antenna passed. Recorded in EVAL-027 and `reports/harden/20261124_0650`. TEST-SYS-001 is marked failing.
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent

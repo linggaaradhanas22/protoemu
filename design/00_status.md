@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-24 (TASK-090)
+**Last updated:** 2026-11-24 (TASK-091)
 **Current stage:** G6 (integration and system verification)
 
 ## Gates
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | 🔄 Open; only routed 60 MHz timing remains | `g6-verified` | `--gate G6` |
+| G6 | System verified | ⛔ Blocked: routed design misses 60 MHz (EVAL-027); every other system test passes | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,13 +36,14 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Start Docker Desktop and run `bash scripts/harden.sh` for `TEST-SYS-001`, then record the routed timing and tile fit.
+1. Decide how to close the 60 MHz shortfall (EVAL-027): lower the clock target, or change the RTL and rerun.
+2. Approve or reject CHG-016 (encoding freeze).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
 - **Toolchain:** `sw/asm.py`, `sw/build.py` and seven example sources now exist. TEST-SYS-011 passes. CHG-016 asks you to approve freezing the instruction and host encodings.
-- **Routed timing:** The 60 MHz constraint is set (`CLOCK_PERIOD` 16.667 ns), but hardening cannot start because Docker Desktop is not running. Start it and rerun `bash scripts/harden.sh`.
+- **Routed timing:** the first 60 MHz run failed: setup −4.054 ns at the slow corner (1177 endpoints), hold −0.0097 ns at the fast corner. DRC, LVS and antenna passed; the 8×4 die is 1724 × 711 µm at 56.8 % utilization. See EVAL-027.
 - **Post-freeze protocol:** TEST-SYS-012 passes with a PS/2 receiver on the frozen revision `42e7f8c`. Any RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

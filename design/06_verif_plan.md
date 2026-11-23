@@ -184,13 +184,15 @@ These checks apply only to features selected for submission. The G7 checker requ
 ## System tests
 
 ### TEST-SYS-001 — Routed timing at the board clock
-- Status: planned
+- Status: failing
 - Level: system
 - Verifies: SPEC-PHY-001
 - Run: test_routed_timing
 Check that `project.clock_hz` is `60000000` and the timing constraint for `clk` is no longer than 50/3 ns.
 Review the final setup and hold reports at each corner required by the shuttle flow.
 Pass if all required corners have nonnegative setup and hold slack and no synchronous path lacks an intended timing constraint.
+
+RTL evidence: the first full-chip run on 2026-11-24 (commit `d16b941`, `CLOCK_PERIOD` 16.667 ns) failed. Setup was −4.054 ns with 1177 violating endpoints at `nom_slow_1p08V_125C`; hold was −0.0097 ns at `nom_fast_1p32V_m40C`. Typical and fast setup passed. DRC, LVS and antenna passed. See [EVAL-027](../evals/EVAL-027-routed-timing.md) and [the run summary](../../reports/harden/20261124_0650/README.md). The 60 MHz target is not met, so this test stays failing until the RTL or the clock target changes.
 
 ### TEST-SYS-002 — Reset from different prior states
 - Status: passing

@@ -653,3 +653,10 @@ Results: TEST-SYS-011, TEST-SYS-010 and TEST-SYS-012 all pass. The assembler mat
 AI vs human: Lingga approved the toolchain, the 60 MHz constraint and the PS/2 choice. OpenCode did the work and recorded the results. CHG-016 (encoding freeze) still awaits approval.
 Problems: TEST-SYS-001 and SPEC-PHY-001 need the routing run; nothing else is open for G6.
 Next: Start Docker Desktop, run hardening, and record routed timing and tile fit.
+
+## 2026-11-24: Lingga + OpenCode (TASK-091)
+Did: Started Docker Desktop, ran the full hardening flow on the 8×4 template with a 60 MHz constraint, and recorded the result as EVAL-027.
+Results: The flow failed timing. Setup is −4.054 ns at the slow corner with 1177 violating endpoints; hold is −0.0097 ns at the fast corner. Typical and fast setup pass. DRC, LVS and antenna pass. The die is 1724 × 711 µm at 56.8 % utilization. TEST-SYS-001 is now failing, so G6 is blocked.
+AI vs human: Lingga approved the constraint change and the run. OpenCode ran it and recorded the numbers. The choice between lowering the clock target and changing the RTL is Lingga's.
+Problems: Rough arithmetic puts a 50 MHz target about 0.7 ns short and 40 MHz about 4.3 ns clear, but a new constraint changes placement, so these are not predictions.
+Next: Ask Lingga whether to lower the clock target or change the RTL.
