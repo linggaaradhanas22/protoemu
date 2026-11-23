@@ -655,3 +655,12 @@ TEST-SYS-004 passed at all five rates. The worst measured bit-period error was 0
 Drive consecutive UART frames across the specified baud and phase matrix. At 115200 baud, check a continuous 64-byte stream while the host drains four-word READN requests at 1 MHz.
 
 TEST-SYS-005 passed all 810 baud-error and phase cases. The continuous 64-byte run passed without a full FIFO. The 16 selected Icarus regression tests passed; Verilator ran the separate tolerance case. No production RTL changed.
+
+### TASK-082 — Verify the SPI mode and rate matrix
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-006, SPEC-SPI-001
+- Blocked by: none
+Exchange two bytes in each direction at 100 kHz and 1 MHz in modes 0 through 3. Check both data directions and the pin timing against the reference and the independent SPI target.
+
+TEST-SYS-006 passed all eight cases. Both directions carried the expected asymmetric bytes, and every half-period equalled nominal. The monitor rejects a wrong sample edge or half-period. The full cocotb regression passed all 18 tests, and nine Python SPI/UART model tests passed. No production RTL changed.

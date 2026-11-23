@@ -180,9 +180,10 @@ async def run_image(host, code, entries, owners, ingress, bus, epoch, *, limit, 
 
 def reference(code, entries, bus, owners, ingress, epoch, limit):
     image = Image((code,), entries, (b'',) * len(entries))
-    endpoint, _ = prepare(image, ingress, owner0=owners[0], owner1=owners[1])
+    endpoint, _ = prepare(image, ingress, enabled=(1 << len(entries)) - 1,
+                          owner0=owners[0], owner1=owners[1])
     programs = [execute(code, pc, tuple(bus.idle), bus.open_drain, epoch, table=DECODE) for pc in entries]
-    writable = [{pin for i, pin in enumerate(bus.idle) if mask & (1 << i)} for mask in owners]
+    writable = [{pin for i, pin in enumerate(bus.idle) if mask & (1 << i)} for mask in owners][:len(entries)]
     probe = PayloadProbe(programs, bus, writable, epoch=epoch, endpoint=endpoint)
     probe.run(limit)
     assert not any(endpoint.ingress)

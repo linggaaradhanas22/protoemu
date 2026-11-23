@@ -256,11 +256,23 @@ At 115,200 baud, send a continuous 64-byte stream while the host drains with fou
 RTL evidence: `test_uart_rx_tolerance` passed all 810 cases in Verilator: five baud rates, nine baud errors from −2% to +2%, and 18 start phases (16 evenly spaced phases plus 1 ps before and after the sampling edge). Each case returned all six bytes in order with no extra word. `test_uart_rx_readn_stream` passed in Icarus: all 64 consecutive bytes arrived exactly once at 115,200 baud while the host issued reads of up to four words at 1 MHz SCK. The egress FIFO never filled. The RX pad remained an input throughout both tests.
 
 ### TEST-SYS-006 — SPI mode and rate matrix
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-SPI-001
+- Run: test_spi_mode_matrix
 Run each of the four modes at both rates with an independent target model. Send two bytes in each direction under one chip-select assertion. Use different asymmetric data in the two directions.
 Pass if both directions receive the expected bytes and the pin trace meets the idle polarity, sample edge, clock timing, and chip-select criteria.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_spi_mode_matrix` passed all eight cases. Each case sent `0x96 0x4B` on MOSI and received `0x3A 0xD2` on MISO in one chip-select assertion, with 32 SCLK edges and exactly 16 sampling edges. The independent SPI target checked MOSI on the sampling edges and returned the expected reply bits. The monitor confirmed idle polarity before chip select and after the last edge, chip select enclosing the clock, and no data-edge sampling. Every active half-period was exactly nominal, so each had the full one-clock allowance available; the minimum reported margin was 1 clock. Pad transitions and capture times matched the G4 reference at both rates.
+
+| Mode | SCLK idle | Sampling edge | 100 kHz | 1 MHz |
+|---|---|---|---|---|
+| 0 | Low | First (rising) | Pass | Pass |
+| 1 | Low | Second (falling) | Pass | Pass |
+| 2 | High | First (falling) | Pass | Pass |
+| 3 | High | Second (rising) | Pass | Pass |
+
+The same monitor rejects a deliberately wrong mode or a half-period changed by two clocks, so the pass is not vacuous. These results are for RTL simulation, not board or routed timing.
 
 ### TEST-SYS-007 — I2C timing and open-drain drive
 - Status: planned

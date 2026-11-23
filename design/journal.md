@@ -618,3 +618,10 @@ Results: TEST-SYS-005 passed 810 tolerance cases in Verilator. Icarus returned a
 AI vs human: Lingga approved continuing with UART RX verification. OpenCode implemented and ran the tests and recorded the results. No production RTL, agreed specification, or gate approval changed.
 Problems: The tests verify digital RTL, not board signal quality or firmware throughput.
 Next: Run the SPI mode and rate matrix in TEST-SYS-006.
+
+## 2026-11-23: Lingga + OpenCode (TASK-082)
+Did: Ran all four SPI modes at 100 kHz and 1 MHz through the wrapper. Each case exchanged two asymmetric bytes in both directions under one chip-select assertion.
+Results: TEST-SYS-006 passed all eight cases. The independent target decoded MOSI and returned the expected MISO bytes. Every half-period equalled nominal, and the monitor rejected a deliberately wrong sample edge. The observed pin trace and capture times matched the G4 reference. The full cocotb regression passed all 18 tests, and RTL lint is clean.
+AI vs human: Lingga approved continuing with SPI verification. OpenCode implemented and ran the test and recorded the results. No production RTL, agreed specification, or gate approval changed.
+Problems: The result covers digital RTL at a 60 MHz clock. Board timing and electrical margins remain open.
+Next: Verify I2C Standard and Fast mode timing and open-drain drive in TEST-SYS-007.
