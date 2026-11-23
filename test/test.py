@@ -108,6 +108,30 @@ class PinHost:
         await self.request(op, body)
         await self.reply(response, returned)
 
+    async def read_command(self, op=READ, body=b''):
+        """Return (status, body) for a command whose reply content is not known in advance."""
+        await self.request(op, body)
+        await self.wait_reply()
+        await self.step(self.guard, ui_in=0)
+
+        async def read_byte():
+            value = 0
+            for _ in range(8):
+                await self.step(self.half, ui_in=4)
+                value = value << 1 | bool(int(self.dut.uo_out.value) & self.MISO)
+                await self.step(self.half, ui_in=6)
+            return value
+
+        status = await read_byte()
+        low, high = await read_byte(), await read_byte()
+        payload = bytes([await read_byte() for _ in range(low | high << 8)])
+        crc = bytes([await read_byte(), await read_byte()])
+        await self.step(self.guard, ui_in=0)
+        await self.step(self.guard, ui_in=1)
+        assert not self.ready
+        assert bytes([status, low, high]) + payload + crc == frame(status, payload)
+        return status, payload
+
     async def load(self, words, *, entry1=0, owner0=1, owner1=0):
         await self.load_binary(image(words), (0, entry1) if entry1 else (0,), (owner0, owner1))
 

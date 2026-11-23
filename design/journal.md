@@ -639,3 +639,10 @@ Results: TEST-SYS-008 passed all eight cases. Successful transfers returned `0x3
 AI vs human: Lingga approved continuing with I2C verification. OpenCode implemented and ran the tests and recorded the results. No production RTL, agreed specification, or gate approval changed.
 Problems: The full suite was last run at TASK-083; this task ran the I2C module alone to keep the edit isolated. Target clock stretching is still untested.
 Next: Verify I2C target clock stretching in TEST-SYS-009.
+
+## 2026-11-24: Lingga + OpenCode (TASK-085 to TASK-087)
+Did: Finished I2C stretching, the I2C stretch timeout, and the three non-target benchmarks. The timeout case used the CHG-013 timed wait with an SPI context running in parallel. The benchmarks used the existing model programs, assembled locally and loaded through the SPI loader.
+Results: TEST-SYS-009 passed six finite-stretch cases. TEST-SYS-015 passed four held-bus cases: the timeout fired at 59,982 of 60,000 cycles, both lines were released, and six SPI exchanges stayed correct. TEST-SYS-013 passed WS2812 (`A5 12 3C 40 E7 81`), 1-Wire (full ROM) and RC5 (both frames, including wrap). No production RTL changed.
+AI vs human: Lingga asked to finish every remaining G6 test. OpenCode wrote and ran them. No production RTL, agreed specification, or gate approval changed.
+Problems: The remaining G6 tests need a released toolchain (SPEC-PROG-001), a 60 MHz hardening run (SPEC-PHY-001), and Lingga's post-freeze protocol choice (SPEC-PROG-002).
+Next: Ask Lingga about the toolchain, the clock constraint and the post-freeze protocol.

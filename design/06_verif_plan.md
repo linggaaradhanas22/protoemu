@@ -325,10 +325,13 @@ Pass if the controller waits for each delayed SCL rising edge, preserves the req
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch` passed six combined write/read cases: 1 µs, 5 µs, and 10 µs holds at 100 kHz and 400 kHz. In each, the target held SCL low at the ninth and seventeenth clock, exactly where the controller releases it, and the transfer still returned `0x3A 0xD2` with the expected ACK sequence. The monitor checks the stretch position, its duration, and that the controller's next high phase is not shortened.
 
 ### TEST-SYS-015 — I2C stretch timeout
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-I2C-003, CHG-013
+- Run: test_i2c_stretch_timeout
 Hold SCL low indefinitely at a data clock and at the repeated-START setup with a timeout armed. The controller must report a timeout within the limit, release both lines, and leave a concurrent SPI context unaffected. A 10 µs stretch must still complete normally.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch_timeout` passed four cases: Standard and Fast mode, with the target holding SCL after the ninth and after the seventeenth clock. In each, the controller reported status 2 (SCL timeout) 59,982 cycles after the hold against a 60,000-cycle limit, stopped clocking the held bus, released SCL and SDA, and completed all six concurrent SPI exchanges correctly. The 10 µs finite stretch is covered by TEST-SYS-009.
 
 ### TEST-SYS-010 — RP2350 load, start, and reload
 - Status: planned
@@ -360,13 +363,23 @@ Build and load the program through the released tools. Run it on the frozen revi
 Pass if the payload and pin timing match and the hardware and programming model remain unchanged. Check that the emulator handles protocol timing and decisions without host assistance during the transaction.
 
 ### TEST-SYS-013 — Non-target program benchmarks
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-PROG-003
-- Run: test_non_target_benchmarks
+- Run: test_ws2812_benchmark, test_onewire_benchmark, test_rc5_benchmark
 Run the WS2812, 1-Wire, and RC5 benchmarks at 60 MHz on the same RTL revision. Load each program through the documented host interface. Use the [TASK-009 benchmark profiles](../models/benchmarks/README.md) as the source for stimulus and limits.
 Pass if independent fixtures check the two RGB values and latch interval, the 1-Wire presence and full ROM value, and the RC5 address, command, and toggle for both frames. All three benchmarks must meet their timing limits.
 Use the same RC5 program at all benchmark rates. Repeat the frame pair with the counter wrapping between the calibration edges. Check that the program reports both frames exactly once and does not require host service during capture.
+
+RTL evidence: all three benchmarks ran at 60 MHz after an SPI load, with no host service during the protocol traffic.
+
+| Benchmark | Check | Result |
+|---|---|---|
+| WS2812 | 48 pulses, GRB order, high/low widths, 18,000-clock latch | `A5 12 3C 40 E7 81`; minimum margin 1 clock |
+| 1-Wire | Presence pulse, 64 ROM samples, eight ROM bytes in order | Presence at cycle 34,217; minimum margin 62 clocks |
+| RC5 | Address, command and toggle for two frames, 52 sample positions | Both frames reported, including a run with the counter wrapping between the calibration edges; minimum margin 26,669 clocks |
+
+The WS2812 and 1-Wire checks decode the driven pins independently of the program. The RC5 check verifies the two sample windows and the report windows against its own stimulus. The RC5 run took about 38 minutes of simulated time in Icarus.
 
 ### TEST-SYS-014 — External pin interface
 - Status: passing

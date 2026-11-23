@@ -54,11 +54,13 @@ class Scoreboard:
         self.schedule = defaultdict(list)
         self.capture_slots = {}
         self.captures, self.samples = [], []
+        self.capture_modes = []
         self.admitted, self.retired, self.flushed, self.blocked = [], [], [], []
         self.full = self.peak = self.longest_wait = 0
         self.slack = []
         self.since = [None, None]
         self.transfers = [0, 0]
+        self.pushes = []
         self.prev = (0, 0)
 
     def read(self, name):
@@ -123,10 +125,13 @@ class Scoreboard:
                 observed = (stamp - self.epoch) & MASK
                 assert observed < t
                 self.captures.append((observed, ctx, pin, bit, stamp))
+                self.capture_modes.append(mode)
                 if mode == 0:
                     self.samples.append((observed, pin, bit))
             self.transfers[0] += self.read('ingress_pop').bit_count()
             self.transfers[1] += self.read('egress_push').bit_count()
+            if self.read('egress_push') & 1:
+                self.pushes.append(t)
 
         levels = sum(self.bus.level[pin] << i for i, pin in enumerate(self.bus.idle))
         await self.host.step(uio_in=levels)
@@ -146,6 +151,7 @@ class Scoreboard:
             if self.read('core_done') and not self.bus.events:
                 assert not self.capture_slots and not self.flushed and not self.schedule
                 assert sorted(self.retired) == sorted(event for _, event, _, _ in self.admitted)
+                self.end = t
                 return
             if self.read('core_faulted'):
                 # Keep watching past any queued post-fault deadline.

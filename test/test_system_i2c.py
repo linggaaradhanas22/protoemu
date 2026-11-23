@@ -5,10 +5,13 @@ import cocotb
 from models.benchmarks.cycle import Pins
 from models.benchmarks.g4_isa import assemble
 from models.benchmarks.g4_suite import FORMATS, i2c_program, pins_for
+from models.benchmarks.g4_timeout import (Both, StuckPeer, i2c_program as timeout_program,
+                                          spi_loop_program, FORMATS as TIMEOUT_FORMATS)
 from models.benchmarks.i2c_fixture import I2CCase, I2CPeer, i2c_check
 from models.benchmarks.run_encoded import words_to_bytes
-from test import DONE, EMPTY, READ, STOP, PinHost, word16
-from test_contention import reference, run_image
+from models.benchmarks.spi_uart import RX, SPIPeer, spi_check
+from test import DONE, EMPTY, OK, READ, STOP, PinHost, word16
+from test_contention import reference, run_image, spi_starts
 
 
 SCL, SDA = 6, 7
@@ -30,6 +33,8 @@ TRANSFER_CASES = (
     I2CCase('nack-data', False),
     I2CCase('nack-data', True),
 )
+STRETCH_CASES = tuple(I2CCase('combined', fast, stretch)
+                      for fast in (False, True) for stretch in (60, 300, 600))
 
 
 def make_bus(case):
@@ -123,3 +128,82 @@ async def test_i2c_transfers(dut):
     host = PinHost(dut)
     for case in TRANSFER_CASES:
         await transfer_run(host, case)
+
+
+@cocotb.test()
+async def test_i2c_stretch(dut):
+    """TEST-SYS-009: Wait for a target holding SCL low for up to 10 us at both rates."""
+    host = PinHost(dut)
+    for case in STRETCH_CASES:
+        rtl, words = await exchange(host, case)
+        assert len(words) == 2 and words[-1] == 0, (case.name, words)
+        errors, _ = i2c_check(rtl.bus, {'i2c_ok': [True], 'i2c_rx': words_to_bytes(words[:-1])}, case)
+        assert not errors, (case.name, errors)
+        await drain(host, words)
+        host.dut._log.info('%s: %d clock stretch honoured, transfer completed',
+                           case.name, case.stretch)
+
+
+def prefixed(lines, tag):
+    out = []
+    for line in lines:
+        if isinstance(line, str):
+            out.append(f'{tag}.{line}')
+        else:
+            out.append(tuple(f'{tag}.{value}' if i and isinstance(value, str) else value
+                             for i, value in enumerate(line)))
+    return out
+
+
+async def timeout_case(host, fast, at_rises):
+    case = I2CCase('combined', fast)
+    limit, spi_count = 60_000, 6
+    i2c_peer = StuckPeer(case, None, (at_rises,))
+    spi_peer = SPIPeer(0, 30)
+    names = {SCL: 'scl', SDA: 'sda', 0: 'cs', 1: 'mosi', 2: 'miso', 3: 'sclk'}
+    bus = Pins(pins_for(names, {'scl': 1, 'sda': 1, 'cs': 1}), open_drain=('scl', 'sda'),
+               peer=Both(i2c_peer, spi_peer))
+    gap = 3 * limit // (2 * spi_count)
+    programs = [('i2c', timeout_program(fast, 'combined', 'C', limit=limit)),
+                ('spi', spi_loop_program(spi_count, gap))]
+    lines = [line for tag, body in programs for line in [f'{tag}.entry', *prefixed(body, tag)]]
+    code, labels = assemble(lines, formats=TIMEOUT_FORMATS)
+    entries = (labels['i2c.entry'], labels['spi.entry'])
+    ingress = ((0x964B,), (0x964B,) * spi_count)
+
+    rtl = await run_image(host, code, entries, (OWNERS, 0x0B), ingress, bus, 0,
+                          limit=4 * limit + 60_000, open_drain=OWNERS)
+    assert not rtl.read('core_faulted')
+
+    status, body = await host.read_command(READ, b'\0')
+    assert status == OK and int.from_bytes(body, 'little') == 2, 'I2C did not report the SCL timeout'
+    spi_words = []
+    for _ in range(spi_count):
+        status, body = await host.read_command(READ, b'\1')
+        assert status == OK and len(body) == 2
+        spi_words.append(int.from_bytes(body, 'little'))
+    await host.command(READ, EMPTY, body=b'\0')
+    await host.command(READ, EMPTY, body=b'\1')
+    assert spi_words == [int.from_bytes(bytes(RX), 'big')] * spi_count
+
+    errors, _, _ = spi_check(rtl.bus, words_to_bytes(spi_words), 0, 30, spi_starts(rtl.bus))
+    assert not errors, errors
+    assert i2c_peer.nedges == at_rises, 'the controller kept clocking a held bus'
+
+    stuck = [t for t, side, pin, level in bus.raw if side == 'peer' and pin == 'scl' and level == 0]
+    assert stuck and rtl.pushes and rtl.pushes[-1] - stuck[0] <= limit + 2_000
+    _, oe = host.pins
+    assert oe & OWNERS == 0, 'the controller did not release SCL and SDA'
+
+    await host.command(STOP, returned=bytes((DONE, 0, 0, 0)))
+    host.dut._log.info('%s rise %d: timeout %d cycles after the hold, %d SPI exchanges intact',
+                       case.name, at_rises, rtl.pushes[-1] - stuck[0], spi_count)
+
+
+@cocotb.test()
+async def test_i2c_stretch_timeout(dut):
+    """TEST-SYS-015: A held SCL times out and releases while SPI keeps running."""
+    host = PinHost(dut)
+    for fast in (False, True):
+        for at_rises in (9, 17):
+            await timeout_case(host, fast, at_rises)

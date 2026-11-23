@@ -691,3 +691,21 @@ TEST-SYS-008 passed all eight cases. Successful transfers returned the expected 
 Hold SCL at 1, 5 and 10 µs after the controller releases it, at both rates, and check that the transfer still completes. The infinite-hold timeout cases are separate, in TEST-SYS-015.
 
 TEST-SYS-009 passed six combined write/read cases at both rates with 1, 5 and 10 µs holds. The transfer returned the expected bytes each time. No production RTL changed.
+
+### TASK-086 — Verify the non-target benchmarks
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-013, SPEC-PROG-003
+- Blocked by: none
+Load the WS2812, 1-Wire and RC5 programs through the SPI loader and check their pin traces with the independent fixtures, including the RC5 wrap case.
+
+TEST-SYS-013 passed all three benchmarks. WS2812 decoded all 48 pulses, 1-Wire returned the full ROM, and RC5 reported both frames including the wrap run. No production RTL changed.
+
+### TASK-087 — Verify the I2C stretch timeout
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-015, SPEC-I2C-003, CHG-013
+- Blocked by: none
+Hold SCL indefinitely at the ninth and seventeenth clock at both rates and check the timeout report, line release, and concurrent SPI traffic.
+
+TEST-SYS-015 passed all four cases. The timeout fired 59,982 cycles after the hold against a 60,000-cycle limit, and six SPI exchanges ran correctly. No production RTL changed.
