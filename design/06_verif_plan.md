@@ -315,12 +315,20 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_transfers` passed
 The monitor counted the clocks after each byte, so a NACK trial fails if the controller sends another byte or omits STOP. It also rejects a wrong read value or a claimed success after a NACK. Pad transitions and capture samples matched the G4 reference.
 
 ### TEST-SYS-009 — I2C clock stretch
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-I2C-003
+- Run: test_i2c_stretch
 At both rates, have the target stretch SCL during a data bit and an ACK bit. Repeat with 1 µs, 5 µs, and 10 µs holds after controller release.
 Pass if the controller waits for each delayed SCL rising edge, preserves the required high time, and finishes with the expected data and ACK sequence.
-Hold SCL low indefinitely at a data clock and at the repeated-START setup with a timeout armed (CHG-013). The controller must report a timeout within the limit, release both lines, and leave a concurrent SPI context unaffected. A 10 µs stretch must still complete normally.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch` passed six combined write/read cases: 1 µs, 5 µs, and 10 µs holds at 100 kHz and 400 kHz. In each, the target held SCL low at the ninth and seventeenth clock, exactly where the controller releases it, and the transfer still returned `0x3A 0xD2` with the expected ACK sequence. The monitor checks the stretch position, its duration, and that the controller's next high phase is not shortened.
+
+### TEST-SYS-015 — I2C stretch timeout
+- Status: planned
+- Level: system
+- Verifies: SPEC-I2C-003, CHG-013
+Hold SCL low indefinitely at a data clock and at the repeated-START setup with a timeout armed. The controller must report a timeout within the limit, release both lines, and leave a concurrent SPI context unaffected. A 10 µs stretch must still complete normally.
 
 ### TEST-SYS-010 — RP2350 load, start, and reload
 - Status: planned

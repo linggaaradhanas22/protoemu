@@ -682,3 +682,12 @@ TEST-SYS-007 passed all four cases. Standard mode ran at 97.9 kHz and Fast mode 
 Run multibyte writes and reads, a repeated-START write-then-read, and two injected NACK trials at both rates. Check data, START/STOP order, read-byte ACKs and failure reporting.
 
 TEST-SYS-008 passed all eight cases. Successful transfers returned the expected bytes, and both NACK trials stopped with a reported failure and no further byte. The full i2c_bus_timing case still passes, and the monitor rejects a wrong ACK pattern. No production RTL changed.
+
+### TASK-085 — Verify I2C clock stretching
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-009, SPEC-I2C-003
+- Blocked by: none
+Hold SCL at 1, 5 and 10 µs after the controller releases it, at both rates, and check that the transfer still completes. The infinite-hold timeout cases are separate, in TEST-SYS-015.
+
+TEST-SYS-009 passed six combined write/read cases at both rates with 1, 5 and 10 µs holds. The transfer returned the expected bytes each time. No production RTL changed.
