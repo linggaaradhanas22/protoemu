@@ -38,9 +38,10 @@ bash scripts/formal_reset.sh program  # Published image length is covered by the
 bash scripts/formal_reset.sh store    # A valid fetch returns the latest post-reset write
 bash scripts/formal_reset.sh payload  # FIFO reads select only slots written since reset or clear
 bash scripts/formal_reset.sh guided   # Reprove loader and FIFO lemmas, then retry the chip proof
+bash scripts/formal_reset.sh compose  # Prove all post-reset pin outputs match by induction
 ```
 
-The store proof assumes the written-prefix bound established by the loader proof. The guided chip task uses the proven loader and FIFO invariants, not a substitute program store or an assumed equality of either chip's outputs.
+The store proof assumes the written-prefix bound established by the loader proof. The `compose` command reruns the loader, FIFO and reset-convergence checks first. It proves equality of the block interfaces and of the live internal state as an inductive relation over both complete RTL copies. Program words outside the written prefix, nonlive FIFO entries, and inactive drive and capture data need not match. The pin outputs are asserted equal, not assumed equal.
 
 To run gate-level simulation, first harden the current wrapper and copy its gate-level netlist to `gate_level_netlist.v` in this directory. Gate-level simulation runs the pin-only smoke test, not the RTL-only tests.
 

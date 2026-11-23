@@ -1,8 +1,9 @@
 [tasks]
-bounded
-convergence
-unbounded
+bounded classic
+convergence classic
+unbounded classic
 guided
+compose
 
 [options]
 bounded: mode bmc
@@ -13,22 +14,29 @@ unbounded: mode prove
 unbounded: timeout 120
 guided: mode prove
 guided: timeout 120
+compose: mode prove
+compose: depth 5
+compose: timeout 120
 
 [engines]
 bounded: smtbmc boolector
 convergence: abc pdr
 unbounded: abc pdr
 guided: abc pdr
+compose: smtbmc boolector
 
 [script]
-~guided: read -formal reset_independence.sv tt_um_linggaaradhanas22_protoemu.v
-~guided: read -formal cycle_timer.v program_store.v issue_core.v timed_drive.v timed_capture.v
-~guided: read -formal pad_adapter.v host_payload.v host_loader.v
+classic: read -formal reset_independence.sv tt_um_linggaaradhanas22_protoemu.v
+classic: read -formal cycle_timer.v program_store.v issue_core.v timed_drive.v timed_capture.v
+classic: read -formal pad_adapter.v host_payload.v host_loader.v
 guided: read_slang --allow-use-before-declare -DRESET_USE_LEMMAS --top reset_independence *.v *.sv
+compose: read_slang --allow-use-before-declare -DRESET_USE_LEMMAS -DRESET_COMPOSE --top reset_independence *.v *.sv
 convergence: chparam -set CHECK_FOREVER 0 reset_independence
 prep -top reset_independence
 bounded: memory_map
 bounded: opt
+compose: memory_map
+compose: opt
 
 [files]
 formal/reset_independence.sv
@@ -42,3 +50,5 @@ src/pad_adapter.v
 src/host_payload.v
 src/host_loader.v
 guided: formal/reset_reads.sv
+compose: formal/reset_reads.sv
+compose: formal/reset_relation.svh

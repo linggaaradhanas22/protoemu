@@ -601,13 +601,15 @@ Check the dedicated host pins and rotate an input, a push-pull output, and an op
 TEST-SYS-014 passed all 13 cases, and the full cocotb regression passed all 12 tests. The system test uses external pins only and compares the pad trace with the G4 model. No RTL, pin assignment, or encoding changed. Board electrical checks remain open.
 
 ### TASK-076 — Verify reset convergence and state independence
-- Status: blocked
+- Status: done
 - Owner: agent
 - Works on: TEST-SYS-002, SPEC-RST-001, BLK-HOST, BLK-CORE, BLK-PADS
 - Blocked by: none
 Compare the same post-reset pin sequence from a cold instance and two different warm states. Check external state independence formally with two instances that start in independently unconstrained states.
 
 Cold/warm simulation, the four-clock convergence proof, and 12-step bounded equivalence pass. The unbounded equality proof timed out at 120 s without a counterexample. To close the task, prove that state left uninitialized by reset cannot reach a valid read, then use those results in the two-copy proof.
+
+TASK-079 closed the proof gap using the storage properties from TASK-078 and an inductive relation over the two complete RTL copies.
 
 ### TASK-077 — Verify reload on a fresh DUT
 - Status: done
@@ -626,3 +628,12 @@ TEST-SYS-003 passed, as did all 14 cocotb tests. Both images matched their refer
 Check that the real loader and store cannot read an unwritten program word, and that committed FIFO reads cannot observe slots left over from before reset. Keep these checks separate from the proof for all chip pins.
 
 The loader, program store, and both FIFO contexts passed induction. The whole-chip retry with the proven loader and FIFO properties timed out after 120 s without a counterexample. TASK-076 remains blocked. No production RTL changed.
+
+### TASK-079 — Compose the reset independence proof
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-002, SPEC-RST-001
+- Blocked by: none
+Prove a relation between the two copies at the block boundaries. Compare live data only, and use the relation to prove pin equality after reset.
+
+The `compose` proof passed the base case and temporal induction. TEST-SYS-002 now passes. No production RTL changed.

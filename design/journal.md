@@ -597,3 +597,10 @@ Results: All three storage checks passed by induction. The four-clock and 12-ste
 AI vs human: Lingga approved the storage proofs and full-chip retry. OpenCode wrote and ran them. No RTL, spec, or gate approval changed.
 Problems: The storage results do not prove equality of all post-reset chip outputs. TEST-SYS-002 remains open.
 Next: Prove equality of valid transactions at block interfaces, then use those results to compose the pin proof.
+
+## 2026-11-23: Lingga + OpenCode (TASK-079)
+Did: Added an inductive relation between both copies' live state and interface signals. Used the proven loader and FIFO invariants to handle storage not cleared by reset.
+Results: Boolector proved the base case and temporal induction. Equal external inputs produce identical outputs from reset edge four onward, with no time bound. TEST-SYS-002 passes and closes TASK-076.
+AI vs human: Lingga approved continuing the proof. OpenCode built and ran it and recorded the result. No production RTL, agreed specification, or gate approval changed.
+Problems: The proof is for digital RTL. It does not cover routed timing or analog reset behavior.
+Next: Verify UART TX framing and bit periods in TEST-SYS-004.

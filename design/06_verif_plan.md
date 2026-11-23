@@ -192,11 +192,11 @@ Review the final setup and hold reports at each corner required by the shuttle f
 Pass if all required corners have nonnegative setup and hold slack and no synchronous path lacks an intended timing constraint.
 
 ### TEST-SYS-002 — Reset from different prior states
-- Status: written
+- Status: passing
 - Level: system
 - Verifies: SPEC-RST-001
 - Run: test_reset_state_independence
-- Proof: test/sim_build/formal/reset_unbounded/status
+- Proof: test/sim_build/formal/reset_compose/status
 Run cold-start and warm-start cases at 60 MHz. Use two different legal programs to reach distinct states before warm reset.
 Hold `rst_n` low for four rising edges. Apply the same pin inputs and host transactions to each case after release.
 Pass if the output enables, driven pin values, and host responses are known and identical for the checked sequence.
@@ -205,9 +205,11 @@ Check that their observable behavior matches after reset for every common legal 
 
 RTL simulation passed at 60 MHz with 1 MHz host SPI. The cold instance and two warm states (held pads with a reply pending, and an active program with a queued drive, armed capture and partial request) matched on every checked clock from reset edge four through reload, execution and `STOP`. Run the simulation with `bash scripts/sim.sh COCOTB_TEST_FILTER=test_reset_state_independence`.
 
-`bash scripts/formal_reset.sh convergence` proved that all output pins are zero immediately after the fourth reset clock. `bash scripts/formal_reset.sh bounded` passed all 12 steps, including the first four reset clocks. The formal copies share only external inputs and reset timing. `bash scripts/formal_reset.sh unbounded` timed out after 120 s without a counterexample. The bounded check does not establish state independence through arbitrary SPI transactions; the test stays open until the complete proof passes.
+`bash scripts/formal_reset.sh convergence` proved that all output pins are zero immediately after the fourth reset clock. `bash scripts/formal_reset.sh bounded` passed all 12 steps, including the first four reset clocks. The initial `unbounded` and `guided` attempts timed out without a counterexample.
 
-The `program`, `store`, and `payload` tasks in `scripts/formal_reset.sh` passed by induction. The loader proves that the published word count fits within the prefix it has rewritten since reset. The store uses that guarantee to prove that every valid instruction response returns the last post-reset write to its address. Both payload contexts prove that readable entries were written since reset or clear, including ingress entries exposed by a staged commit. The `guided` two-copy retry, which uses the proven loader and FIFO invariants, also timed out after 120 s without a counterexample. These results cover storage reads, not all pin behavior.
+The `program`, `store`, and `payload` tasks passed by induction. The loader proves that the published word count fits within the prefix it has rewritten since reset. The store uses that guarantee to prove that every valid instruction response returns the last post-reset write to its address. Both payload contexts prove that readable entries were written since reset or clear, including ingress entries exposed by a staged commit.
+
+`bash scripts/formal_reset.sh compose` passed the base case and temporal induction with Boolector. The proof uses the independently proven loader and FIFO invariants and compares live state at the block boundaries. Both complete RTL copies start in independently arbitrary states and share only external inputs and reset timing. The proof establishes equality of `uo_out`, `uio_out`, and `uio_oe` from the fourth reset clock onward for any common digital input sequence, with no bound on its length. It does not cover analog effects or routed timing.
 
 ### TEST-SYS-003 — Reload without retained state
 - Status: passing

@@ -27,11 +27,16 @@ module reset_independence #(
 
     always @(posedge clk) begin
         // The fourth edge also establishes a known, released pin state.
+`ifndef RESET_COMPOSE
         if (reset_done && !$past(reset_done))
             assert (pins_a == 24'b0 && pins_b == 24'b0);
+`endif
         if (CHECK_FOREVER && reset_done)
             assert (pins_a == pins_b);
     end
+`ifdef RESET_COMPOSE
+    `include "reset_relation.svh"
+`endif
 endmodule
 
 `default_nettype wire
