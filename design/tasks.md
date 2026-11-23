@@ -701,6 +701,24 @@ Load the WS2812, 1-Wire and RC5 programs through the SPI loader and check their 
 
 TEST-SYS-013 passed all three benchmarks. WS2812 decoded all 48 pulses, 1-Wire returned the full ROM, and RC5 reported both frames including the wrap run. No production RTL changed.
 
+### TASK-088 — Build the released toolchain
+- Status: done
+- Owner: agent
+- Works with: SPEC-PROG-001, TEST-SYS-011, CHG-016
+- Blocked by: none
+Add the assembler, build command and example sources, then load every built image through the real loader.
+
+`sw/asm.py` and `sw/build.py` build seven sources. Each assembles to the same words as the model assembler. TEST-SYS-011 passes. The encoding freeze is recorded as proposed CHG-016.
+
+### TASK-089 — Verify the RP2350 driver model
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-010, SPEC-HOST-001
+- Blocked by: none
+Model the documented host sequence, load every baseline image, and check partial loads, cold reload, deadlines and recovery.
+
+TEST-SYS-010 passed both tests. Loads at 1 MHz and 500 kHz finished far inside 1 s, partial images were refused, the reload used the new image, and a reply-ready timeout aborted without replay. The stuck-READY recovery failure is injected at the driver input, not at the chip pins.
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent

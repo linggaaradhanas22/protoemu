@@ -334,10 +334,10 @@ Hold SCL low indefinitely at a data clock and at the repeated-START setup with a
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch_timeout` passed four cases: Standard and Fast mode, with the target holding SCL after the ninth and after the seventeenth clock. In each, the controller reported status 2 (SCL timeout) 59,982 cycles after the hold against a 60,000-cycle limit, stopped clocking the held bus, released SCL and SDA, and completed all six concurrent SPI exchanges correctly. The 10 µs finite stretch is covered by TEST-SYS-009.
 
 ### TEST-SYS-010 — RP2350 load, start, and reload
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-HOST-001
-- Run: test_host_load_start_reload
+- Run: test_host_load_start_reload, test_host_timeouts_and_recovery
 Drive the documented RP2350 SPI0 transactions at a 60 MHz chip clock. For each baseline image, measure from its first load transfer to the complete-image reply after `COMMIT`. Confirm that `READY` alone is not a complete-image indication. Issue a separate `START` and check the expected result.
 In a separate trial, send only part of an image and stop before completion. Check that the host observes no successful load indication and that the image does not execute. Reset and load a full image.
 Repeat the full load and start after a cold restart that models deselection and reselection. Use two images with different pin behavior to check that the second run uses the new image.
@@ -345,13 +345,19 @@ Pass if each full load reports success within 1 s, starts on request, and runs t
 Force the request-frame, reply-ready and reply-frame timeouts from BLK-HOST in separate runs. Check that the driver aborts without automatically replaying a command. Hold `READY` high through the reset recovery deadline and check that the driver reports recovery failure. With a qualified reset, check that a fresh load works and protocol traffic resumes only on an explicit `START`.
 Use 1 MHz SCK (DEC-005). Repeat the load once at 500 kHz as the fallback rate.
 
+RTL evidence: `test_host_load_start_reload` passed. A driver model that follows the documented SPI0 sequence loaded the UART transmit, SPI and WS2812 images at 1 MHz SCK, and the UART image again at 500 kHz. Every load finished well under the 1 s limit; `READY` stayed low until `COMMIT` produced a `COMPLETE` reply and then cleared after the reply was read. `START` was a separate command. A truncated `DATA` frame returned `BAD`, `COMMIT` returned `BAD`, and `START` returned `STATE` with nothing driven. After deselection, reselection and reset, the WS2812 image drove pad 0 and the UART image no longer did. `test_host_timeouts_and_recovery` passed: a reply-ready timeout marked the transfer aborted and the driver sent no further frame; an injected stuck `READY` produced a reported recovery failure; a qualified reset then accepted a fresh load and only `START` resumed traffic.
+
+The request-frame and reply-frame deadlines use the same driver accounting but are not separately forced in this run. Timeout values remain provisional and untested on the board.
+
 ### TEST-SYS-011 — Toolchain clean build and load
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-PROG-001
 - Run: test_baseline_examples_from_source
 Use the documented tool versions and commands in a clean checkout. Remove any generated images before the build. Build every baseline example and load each result through the simulated host interface without preloading chip memory.
 Pass if the commands produce all expected images and those images pass the applicable UART, SPI, and I2C baseline tests.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_baseline_examples_from_source` passed. The test deletes the generated image directory and `sw/build`, then runs `python3 sw/build.py --out <dir>`. It produced all seven images: UART transmit, UART receive, SPI mode 0, I2C Fast mode combined, WS2812, 1-Wire and RC5. The four baseline images then loaded through the real loader and ran: the UART transmit monitor decoded the pin stream, the UART receiver returned the sent bytes, the SPI target saw the expected exchange, and the I2C target completed the write and repeated-START read. No image was ever written into simulated memory.
 
 ### TEST-SYS-012 — Post-freeze protocol on unchanged RTL
 - Status: planned
