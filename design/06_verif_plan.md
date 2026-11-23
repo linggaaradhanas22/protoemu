@@ -187,6 +187,7 @@ These checks apply only to features selected for submission. The G7 checker requ
 - Status: planned
 - Level: system
 - Verifies: SPEC-PHY-001
+- Run: test_routed_timing
 Check that `project.clock_hz` is `60000000` and the timing constraint for `clk` is no longer than 50/3 ns.
 Review the final setup and hold reports at each corner required by the shuttle flow.
 Pass if all required corners have nonnegative setup and hold slack and no synchronous path lacks an intended timing constraint.

@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+
+"""TEST-SYS-001: routed 60 MHz timing and tile fit from the latest hardening run."""
+
+import json
+from pathlib import Path
+
+import cocotb
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORTS = ROOT / 'reports' / 'harden'
+TILE_AREA = 202.0 * 155.0
+
+
+def latest_report():
+    runs = sorted(path for path in REPORTS.glob('*/metrics.json') if path.parent.name >= '20261124')
+    assert runs, 'no hardening report from this revision; run bash scripts/harden.sh'
+    return max(runs, key=lambda path: path.parent.name)
+
+
+@cocotb.test()
+async def test_routed_timing(dut):
+    """TEST-SYS-001: Check the clock constraint, corner slack, and tile fit."""
+    info = (ROOT / 'info.yaml').read_text(encoding='utf-8')
+    assert 'clock_hz:     60000000' in info or 'clock_hz: 60000000' in info
+    config = json.loads((ROOT / 'src' / 'config.json').read_text(encoding='utf-8'))
+    assert float(config['CLOCK_PERIOD']) <= 50 / 3, config['CLOCK_PERIOD']
+
+    metrics = json.loads(latest_report().read_text(encoding='utf-8'))
+    setup = {key.split('__corner:')[-1]: value for key, value in metrics.items()
+             if key.startswith('timing__setup__ws__corner:')}
+    hold = {key.split('__corner:')[-1]: value for key, value in metrics.items()
+            if key.startswith('timing__hold__ws__corner:')}
+    assert setup and hold, 'missing per-corner timing metrics'
+    assert set(setup) == set(hold)
+    for corner in setup:
+        assert setup[corner] > 0, (corner, setup[corner])
+        assert hold[corner] > 0, (corner, hold[corner])
+    for kind in ('setup', 'hold'):
+        assert metrics[f'timing__{kind}__wns'] >= 0
+        assert metrics[f'timing__{kind}_vio__count'] == 0, kind
+        assert metrics[f'timing__{kind}_r2r_vio__count'] == 0, kind
+    assert metrics['design__die__area'] <= 32 * TILE_AREA, metrics['design__die__area']
+    dut._log.info('routed timing: %s, worst setup %.3f ns, worst hold %.3f ns, die %.0f um2',
+                  ', '.join(sorted(setup)), min(setup.values()), min(hold.values()),
+                  metrics['design__die__area'])
