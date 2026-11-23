@@ -296,7 +296,7 @@ Pass if independent fixtures check the two RGB values and latch interval, the 1-
 Use the same RC5 program at all benchmark rates. Repeat the frame pair with the counter wrapping between the calibration edges. Check that the program reports both frames exactly once and does not require host service during capture.
 
 ### TEST-SYS-014 — External pin interface
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-PIN-001, SPEC-PIN-002, SPEC-PIN-003
 - Run: test_external_pin_interface
@@ -305,6 +305,8 @@ Load and start over the specified dedicated pins. Check that the reply uses the 
 Load images that move the same sample-and-drive sequence across all eight pads. Check input sampling without output ownership. Check push-pull low, high and release, and open-drain low and release. Attempt a write without output ownership. Check that it does not drive the pad. Monitor the pin values and output enables.
 
 Repeat with a pad update due on each release edge. Check that reset, synchronized deselect, `STOP`, and fault release override that update. For a fault on edge F, check an update on F and release on F + 1. Separately check that all pad values and enables hold after `DONE` until `STOP`. Compare the protocol pad trace with the reference model cycle by cycle.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interface` passed eight pad rotations, four release-edge cases, and one `DONE` hold case. The rotation used 1 MHz host SPI at a 60 MHz ASIC clock. It checked framing on `MISO` and `READY`, toggled all five unused dedicated inputs, checked the other dedicated outputs stayed low, and checked that the protocol pads did not drive before `START`. Each pad sampled both levels without ownership, faulted on an unowned write, and drove and released in both configured modes in separate images. The checker compared `uio_out` and `uio_oe` against the G4 timing and stop model on every ASIC clock. The directed release cases used faster host SPI stimulus for precise frame placement. Electrical checks still require TEST-ACC-004.
 
 ## Integration tests
 

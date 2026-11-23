@@ -590,3 +590,12 @@ The wrapper and Tiny Tapeout source list are in place. Verilator lint, Icarus Ve
 Replay protocol images through the wrapper with the G4 peers. Check deadlines, capture results and host payload order under contention, queue pressure and timestamp wrap.
 
 All 11 TEST-INT-001 scenarios and all 11 cocotb cases passed. The 12 relevant Python model tests passed. Peak occupancy was four entries, longest runnable-to-issue wait was four clocks, and minimum acceptance-to-deadline margin was 11 clocks. No RTL or encoding changed.
+
+### TASK-075 — Verify the external pin interface
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-014, SPEC-PIN-001, SPEC-PIN-002, SPEC-PIN-003, BLK-PADS
+- Blocked by: none
+Check the dedicated host pins and rotate an input, a push-pull output, and an open-drain output across all eight pads. Compare external output values and enables with the reference on every clock, including each safe edge and `DONE` hold.
+
+TEST-SYS-014 passed all 13 cases, and the full cocotb regression passed all 12 tests. The system test uses external pins only and compares the pad trace with the G4 model. No RTL, pin assignment, or encoding changed. Board electrical checks remain open.

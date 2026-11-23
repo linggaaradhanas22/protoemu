@@ -569,3 +569,10 @@ Results: All 11 contention scenarios, all 11 cocotb cases, and 12 Python model t
 AI vs human: Lingga approved continuing with shared-issue verification. OpenCode built and ran the test and recorded the results. No RTL, encoding, or gate approval changed.
 Problems: The contention test seeds the counter for wrap and uses accelerated host SPI. This is not evidence for board SPI rate, tile fit, or routed 60 MHz timing.
 Next: Verify the external pin matrix in TEST-SYS-014.
+
+## 2026-11-23: Lingga + OpenCode (TASK-075)
+Did: Added the pin-only system test. At 1 MHz host SPI, rotated unowned input sampling, push-pull drive, and open-drain drive across all eight pads. Added exact-edge reset, deselect, STOP, and fault checks, plus a `DONE` hold case.
+Results: All 13 pin scenarios passed. `uio_out` and `uio_oe` matched the G4 model on every checked clock. The five unused dedicated inputs toggled without affecting host or pad behavior. All 12 cocotb tests, nine Python model tests, and Verilator lint passed.
+AI vs human: Lingga approved running TEST-SYS-014. OpenCode implemented the test, ran it, and recorded the evidence. No RTL, agreed spec, or gate approval changed.
+Problems: This test covers the RTL interface, not connector wiring, pull-up values, or routed timing.
+Next: Verify reset convergence and state independence in TEST-SYS-002.

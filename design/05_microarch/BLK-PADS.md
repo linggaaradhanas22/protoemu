@@ -51,4 +51,4 @@ The RP2350 bidirectional GPIOs must not drive or pull the protocol pads when ext
 
 The standalone RTL is [`src/pad_adapter.v`](../../src/pad_adapter.v). The adapter uses the synchronized `selected` value before the sampling edge. Protocol `safe` clears only the bidirectional pads, so the host can still read status after a fault or `STOP`. The adapter has no `DONE` input. With no pending update or safety event, it holds the pad registers.
 
-TEST-UNIT-006 checks synchronization latency, host pin mapping, registered outputs, and priority with stubbed host and update inputs. The chip wrapper does not yet instantiate the adapter.
+TEST-UNIT-006 checks synchronization latency, host pin mapping, registered outputs, and priority with stubbed inputs. TEST-SYS-014 exercises the integrated adapter through the external pins and compares the pad trace with the G4 model. Routed synchronizer timing and board electrical checks remain open.
