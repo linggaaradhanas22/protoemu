@@ -208,13 +208,16 @@ RTL simulation passed at 60 MHz with 1 MHz host SPI. The cold instance and two w
 `bash scripts/formal_reset.sh convergence` proved that all output pins are zero immediately after the fourth reset clock. `bash scripts/formal_reset.sh bounded` passed all 12 steps, including the first four reset clocks. The formal copies share only external inputs and reset timing. `bash scripts/formal_reset.sh unbounded` timed out after 120 s without a counterexample. The bounded check does not establish state independence through arbitrary SPI transactions; the test stays open until the complete proof passes.
 
 ### TEST-SYS-003 — Reload without retained state
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-RST-002
+- Run: test_reload_without_retained_state
 Load and run program A at 60 MHz. Check its expected pin output to confirm that A ran.
 Start a fresh DUT to model power loss. Apply reset, then load and run program B through the documented host interface.
 Pass if B loads without saved chip state and produces its expected pin output, which differs from A's.
 Toggling `ena` alone does not model this test's power loss.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_reload_without_retained_state`. At 60 MHz with 1 MHz host SPI, program A drove pad 0 high and left an unread reply. Program B loaded on a separate instance that had never been clocked or reset. It sampled pad 3, drove and released open-drain pad 6, drove pad 5 high, and returned its own sample exactly once. Both pin traces matched the reference model clock by clock.
 
 ### TEST-SYS-004 — UART TX framing and bit periods
 - Status: planned

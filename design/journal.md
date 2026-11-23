@@ -583,3 +583,10 @@ Results: The three simulations produced identical traces from reset edge four, a
 AI vs human: Lingga approved working on TEST-SYS-002. OpenCode wrote and ran the tests and kept the spec and gate open. No production RTL changed.
 Problems: The proof does not yet cover arbitrary-length host and program activity after reset. Try separate proofs that valid reads cannot observe stale program or payload data.
 Next: Verify reload with a fresh DUT under TEST-SYS-003 while the reset proof remains open.
+
+## 2026-11-23: Lingga + OpenCode (TASK-077)
+Did: Ran one SPI-loaded image, then reset and loaded a different image on a separate instance that had never been clocked. Left the first image's held output and pending host reply intact.
+Results: TEST-SYS-003 passed at a 60 MHz chip clock and 1 MHz host SPI. Both pad traces matched the G4 model. The second instance returned only its own sample. All 14 cocotb tests passed.
+AI vs human: Lingga approved the fresh-DUT reload check. OpenCode added and ran it. No RTL, agreed spec, or gate approval changed.
+Problems: This models power loss in RTL simulation, not a board power cycle. The unbounded reset proof remains open.
+Next: Prove the valid-read properties for the program store and payload queues before retrying TEST-SYS-002.

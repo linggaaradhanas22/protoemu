@@ -608,3 +608,12 @@ TEST-SYS-014 passed all 13 cases, and the full cocotb regression passed all 12 t
 Compare the same post-reset pin sequence from a cold instance and two different warm states. Check external state independence formally with two instances that start in independently unconstrained states.
 
 Cold/warm simulation, the four-clock convergence proof, and 12-step bounded equivalence pass. The unbounded equality proof timed out at 120 s without a counterexample. To close the task, prove that state left uninitialized by reset cannot reach a valid read, then use those results in the two-copy proof.
+
+### TASK-077 — Verify reload on a fresh DUT
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-003, SPEC-RST-002, BLK-HOST, BLK-PROGRAM
+- Blocked by: none
+Run program A and leave its image and held output intact. Model power loss with a separate, untouched DUT. Reset it, then load and run a different image through the same SPI pins.
+
+TEST-SYS-003 passed, as did all 14 cocotb tests. Both images matched their reference pin traces. Program B returned its own sampled value, not program A's reply. No production RTL changed.

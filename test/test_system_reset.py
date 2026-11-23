@@ -2,9 +2,13 @@
 
 import cocotb
 
+from models.benchmarks.cycle import Out, Sample
 from models.benchmarks.g4_isa import assemble
 from models.benchmarks.g4_suite import FORMATS
+from models.benchmarks.g4_timing import Edge
+from models.benchmarks.test_g4_stop import queue_then_halt
 from test import DONE, EMPTY, READ, START, STATE, STOP, WRITE, PinHost, bits, frame, word16
+from test_system_pins import PinMatrix, reference
 
 
 CTX0 = b'\0'
@@ -93,3 +97,42 @@ async def test_reset_state_independence(dut):
         assert len(replay) == len(cold), f'{prepare.__name__}: different host transaction duration'
         for edge, (before, after) in enumerate(zip(cold, replay), start=4):
             assert before == after, (prepare.__name__, edge, before, after)
+
+
+@cocotb.test()
+async def test_reload_without_retained_state(dut):
+    """TEST-SYS-003: Run a different image on an untouched instance after power loss."""
+    first = PinMatrix(dut)
+    model_a = reference(queue_then_halt([(25, {'p0': 1})]), 1, limit=64)
+    await first.start_image([
+        ('save_now',), ('pad', 0, 1, 1, 24), ('set', 1, 0xa135), ('host_put', 1), ('halt',),
+    ], 1, model_a)
+    await first.reply()
+    assert first.pins == (0x01, 0x01)
+    await first.request(READ, CTX0)
+    assert first.ready  # Leave the image, a reply and a driven pad behind.
+
+    fresh = dut.fresh_reload_tb
+    assert not fresh.clk.value.is_resolvable and not fresh.rst_n.value.is_resolvable
+    second = PinMatrix(fresh)
+    rising = 12
+
+    def program_b():
+        stamp = yield Edge('p3', 1)
+        yield Sample(stamp + 16, 'p3')
+        yield Out(stamp + 32, {'p6': 0})
+        yield Out(stamp + 64, {'p6': None, 'p5': 1})
+
+    model_b = reference(program_b(), 0x60, pullups=0x40,
+                        stimulus=[(rising, {'p3': 1})], limit=128)
+    await second.start_image([
+        ('edge_save', 3, 1), ('cap', 3, 1, 0, 16), ('pad', 6, 0, 1, 32),
+        ('pad2', 6, 1, 1, 5, 1, 1, 64), ('host_put', 1), ('halt',),
+    ], 0x60, model_b, pullups=0x40, stimulus={rising: 0x08})
+    await second.reply()
+    assert second.pins == (0x20, 0x20)
+    ((_, _, bit),) = model_b.samples
+    assert bit == 1
+    await second.command(READ, body=CTX0, returned=word16(bit))
+    await second.command(READ, EMPTY, body=CTX0)
+    assert first.pins == (0x01, 0x01) and first.ready
