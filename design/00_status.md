@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-23 (Lingga approved G5)
+**Last updated:** 2026-11-23 (TASK-073)
 **Current stage:** G6 (integration and system verification)
 
 ## Gates
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | 🔄 Open; chip integration pending | `g6-verified` | `--gate G6` |
+| G6 | System verified | 🔄 Open; TEST-INT-002 passing, contention and system tests pending | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,18 +36,16 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Connect the blocks in the chip wrapper and run the load, run, and stop integration test (`TEST-INT-002`).
-2. Close the two provisional encodings when the RTL decoder and assembler exist.
+1. Run shared-issue contention on the integrated wrapper (`TEST-INT-001`). Check queue pressure, retries, and concurrent capture against the reference model.
+2. Close the two provisional encodings when the assembler agrees with the RTL decoder and loader.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
 - **Pin verification:** The [pin specs](02_spec.md#pins-and-electrical) are agreed. TEST-SYS-014 is planned for system simulation. TEST-ACC-004 still covers the board wiring and electrical checks.
-- **Host integration:** TEST-UNIT-007 checks CRC-gated writes and `READN` release with the real FIFOs. Verify the top-level connections to the pad adapter, program store, and core next.
-- **Pad integration:** TEST-UNIT-006 passes with stubbed host and update inputs. Connect the adapter in the chip wrapper and check the routed synchronizer timing.
-- **Core integration:** BLK-CORE passes with stubbed ports. Verify the same-cycle retry and the F+1 pad-safe signal with real blocks before measuring integrated timing.
-- **Drive integration:** TEST-UNIT-003 checks the merged update bus and a stubbed fault-to-flush signal. Check both with the real core and pad registers in integration.
-- **Capture integration:** TEST-UNIT-004 uses pre-synchronized samples and a stubbed fault source. Check the observation edge with the real pad adapter and core.
+- **Host integration:** TEST-INT-002 checks pin-level loading and payload echo. TEST-INT-001 still needs a multiword payload run under protocol contention; production recovery is covered separately by TEST-SYS-010.
+- **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.
+- **Core, drive and capture integration:** TEST-INT-002 checks observation timing, clearing pending work, and pad release at F + 1. TEST-INT-001 still needs to check same-cycle retry and merged updates under contention.
 - **Provisional encodings:** The ISA map and host numeric values stay provisional into G5 by decision 2 and decision 4. Freeze them when the RTL decoder and assembler exist.
 - **Capture timeout storage:** Keep storing `Rt`. Revisit only after a placed capture-block comparison.
 - **60 MHz margin:** In [EVAL-026](evals/EVAL-026-core-payload-eligibility.md), repaired setup slack was −0.004 ns for the baseline and −0.019 ns for the candidate. Both passed hold at +0.080 ns. The worst repaired paths run from the cycle counter to the register file. Full-chip routed timing remains open.
@@ -58,9 +56,9 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - Lingga accepted [CHG-009](changes/CHG-009-delta-writeback.md) (narrow second register write port) as applied.
 - Lingga approved [CHG-008](changes/CHG-008-stop-ordering.md) with both proposed choices: `DONE` holds the pads, and `DONE`/`FAULTED` keep payload FIFOs until `STOP`. The probe's registered fault-to-pad path meets placed setup; routed timing remains open.
 - Lingga approved [CHG-007](changes/CHG-007-modular-guards.md) (24-bit guard rule). Guard area is not measured; check it in the BLK-CORE timing probe.
-- Lingga approved [CHG-002](changes/CHG-002-loader-recovery.md). Recovery cases are planned. Timeout values remain provisional, and board and firmware timing remain open.
+- Lingga approved [CHG-002](changes/CHG-002-loader-recovery.md). TEST-INT-002 exercises recovery with a simulated host peer. Timeout values, board timing, and firmware behavior remain open.
 - Lingga approved [CHG-006](changes/CHG-006-edge-interval.md) for the draft ISA. CHG-009 settled the writeback and CHG-008 the fault behavior; final opcodes remain open.
 - Lingga approved [CHG-005](changes/CHG-005-host-payload.md) for the draft ISA; CHG-010 settled simultaneous host/core FIFO access.
 - [EVAL-003](evals/EVAL-003-g4-timed-io.md) supports keeping four output slots and one capture slot per context.
 - Final tile fit and routed 60 MHz timing remain unverified. The repaired core probe used about 0.510 mm² of cells, without the host loader and FIFOs.
-- BLK-TIMER and BLK-PROGRAM pass standalone simulation. Their cell area, routed timing, and integration with the host and core remain unverified.
+- BLK-TIMER and BLK-PROGRAM pass standalone tests and the wrapper load and timebase checks. Their cell area and routed timing remain unverified.

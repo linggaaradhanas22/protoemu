@@ -555,3 +555,10 @@ Results: G5 checks as met with no errors and the two known warnings. All seven b
 AI vs human: Lingga approved tagging and pushing G5. OpenCode recorded the approval and handled the git operations.
 Problems: The wrapper still uses the template. Chip integration, board timing, and routed timing remain open.
 Next: Connect the blocks in the wrapper and run TEST-INT-002.
+
+## 2026-11-23: Lingga + OpenCode (TASK-073)
+Did: Wired all seven RTL blocks into the Tiny Tapeout wrapper and listed the sources and pin assignments in `info.yaml`. Added the pin-only nominal SPI smoke test and directed wrapper checks for TEST-INT-002.
+Results: All 10 cocotb cases and all five G4 stop model tests passed. The fault-edge pad trace matched the model: an update due on F reached the pads once, and the update on F + 1 did not. Verilator lint, Icarus Verilog-2005 elaboration, and generic Yosys synthesis passed.
+AI vs human: Lingga approved proceeding with wrapper integration and load/run/stop verification. OpenCode made the changes, ran the checks, and recorded the evidence. No interface, spec, encoding, or gate approval changed.
+Problems: Simulated host recovery does not verify RP2350 firmware or the board. Full-chip fit, gate-level behavior, and routed timing at 60 MHz remain unverified.
+Next: Run TEST-INT-001 on the wrapper under timed-I/O contention.

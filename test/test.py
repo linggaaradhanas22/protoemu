@@ -1,40 +1,137 @@
-# SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
 
+from binascii import crc_hqx
+
 import cocotb
-from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles
+from cocotb.triggers import Timer
+
+
+# Draft transport and ISA values. These fixtures do not freeze either encoding.
+BEGIN, DATA, COMMIT, START, STOP, WRITE, READ = range(1, 8)
+OK, COMPLETE, BAD, STATE, FULL, EMPTY = range(6)
+HALTED, RUNNING, DONE, FAULTED = range(4)
+HALT, RET, SAVE_NOW = 0, 8, 15
+
+
+def frame(code, body=b''):
+    payload = bytes([code]) + len(body).to_bytes(2, 'little') + body
+    return payload + word16(crc_hqx(payload, 0xffff))
+
+
+def bits(data):
+    return [byte >> bit & 1 for byte in data for bit in range(7, -1, -1)]
+
+
+def word16(value):
+    return value.to_bytes(2, 'little')
+
+
+def image(words):
+    return b''.join(word.to_bytes(3, 'little') for word in words)
+
+
+def pad(pin, delay, value=1):
+    return 18 | pin << 5 | value << 8 | 1 << 9 | delay << 10
+
+
+def edge_save(pin):
+    return 25 | pin << 5 | 1 << 8  # rising edge
+
+
+class PinHost:
+    READY = 0x10
+    MISO = 0x08
+
+    def __init__(self, dut, half=30, guard=120):
+        self.dut = dut
+        self.half = half
+        self.guard = guard
+        self.edges = 0
+
+    @property
+    def pins(self):
+        return int(self.dut.uio_out.value), int(self.dut.uio_oe.value)
+
+    @property
+    def ready(self):
+        return bool(int(self.dut.uo_out.value) & self.READY)
+
+    async def step(self, n=1, **pins):
+        assert n >= 0
+        for pin, value in pins.items():
+            getattr(self.dut, pin).value = value
+        for _ in range(n):
+            # Average period is 16.6667 ns, with 1 ps simulation resolution.
+            await Timer(8333, unit='ps')
+            self.dut.clk.value = 1
+            await Timer(8333 + (self.edges % 3 != 0), unit='ps')
+            self.dut.clk.value = 0
+            self.edges += 1
+
+    async def reset(self):
+        self.dut.clk.value = 0
+        await self.step(4, rst_n=0, ena=1, ui_in=1, uio_in=0)
+        assert self.pins == (0, 0) and not self.ready
+        await self.step(120, rst_n=1)
+
+    async def transfer(self, stream, *, close=True):
+        await self.step(self.guard, ui_in=0)
+        incoming = []
+        for bit in stream:
+            await self.step(self.half, ui_in=bit << 2)
+            incoming.append(int(bool(int(self.dut.uo_out.value) & self.MISO)))
+            await self.step(self.half, ui_in=2 | bit << 2)
+        await self.step(self.guard, ui_in=0)
+        if close:
+            await self.step(self.guard, ui_in=1)
+        return incoming
+
+    async def request(self, op, body=b'', *, close=True):
+        assert not self.ready
+        incoming = await self.transfer(bits(frame(op, body)), close=close)
+        assert not any(incoming), 'MISO drove data during a request'
+
+    async def wait_reply(self):
+        for _ in range(24):
+            if self.ready:
+                return
+            await self.step()
+        raise AssertionError('READY did not assert')
+
+    async def reply(self, code=OK, body=b''):
+        await self.wait_reply()
+        expected = bits(frame(code, body))
+        assert await self.transfer([1] * len(expected)) == expected
+        assert not self.ready, 'READY did not clear after an exact reply'
+
+    async def command(self, op, response=OK, *, body=b'', returned=b''):
+        await self.request(op, body)
+        await self.reply(response, returned)
+
+    async def load(self, words, *, entry1=0, owner0=1, owner1=0):
+        cfg = bytes((len(words), 3 if entry1 else 1, 0, entry1, owner0, owner1, 0))
+        await self.command(BEGIN, body=cfg)
+        await self.command(DATA, body=image(words))
+        await self.command(COMMIT, COMPLETE)
 
 
 @cocotb.test()
-async def test_project(dut):
-    dut._log.info("Start")
+async def test_pin_load_run_smoke(dut):
+    """TEST-INT-002: Pin-only load, capture, payload echo and stop at nominal SPI rate."""
+    host = PinHost(dut)
+    await host.reset()
+    await host.load([edge_save(1), pad(0, 12), 23 | 1 << 5, 24 | 1 << 5, HALT])
+    await host.command(WRITE, body=b'\0' + word16(0x926b))
+    assert host.pins == (0, 0)
+    await host.command(START)
+    assert host.pins == (0, 0)
 
-    # Set the clock period to 10 us (100 KHz)
-    clock = Clock(dut.clk, 10, unit="us")
-    cocotb.start_soon(clock.start())
-
-    # Reset
-    dut._log.info("Reset")
-    dut.ena.value = 1
-    dut.ui_in.value = 0
-    dut.uio_in.value = 0
-    dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
-    dut.rst_n.value = 1
-
-    dut._log.info("Test project behavior")
-
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
-
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
-
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
-
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+    # Two synchronizer edges and one observation edge, then the programmed offset.
+    await host.step(14, uio_in=2)
+    assert host.pins == (0, 0)
+    await host.step()
+    assert host.pins == (1, 1)
+    await host.command(READ, body=b'\0', returned=word16(0x926b))
+    assert host.pins == (1, 1), 'DONE did not hold the last pad drive'
+    await host.command(STOP, returned=bytes((DONE, 0, 0, 0)))
+    assert host.pins == (0, 0)

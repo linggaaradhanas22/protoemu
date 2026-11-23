@@ -1,26 +1,30 @@
-# Sample testbench for a Tiny Tapeout project
+# Protoemu RTL tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
-
-## Setting up
-
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+The bench uses [cocotb](https://docs.cocotb.org/en/stable/) to test the individual RTL blocks and the Tiny Tapeout wrapper.
 
 ## How to run
 
-To run the RTL simulation:
+From the repository root in WSL:
 
 ```sh
-make -B
+bash scripts/sim.sh
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+Run the nominal 60 MHz chip clock and 1 MHz SPI smoke test or the directed RTL boundary cases individually:
+
+```sh
+bash scripts/sim.sh COCOTB_TEST_FILTER=test_pin_load_run_smoke
+bash scripts/sim.sh COCOTB_TEST_FILTER=test_load_run_stop_boundary
+```
+
+The nominal smoke test uses external pins only. The directed cases use a faster SPI stimulus to place a frame close on a specific clock edge and observe internal handshakes. They do not measure board SPI margins or exercise production firmware.
+
+To run gate-level simulation, first harden the current wrapper and copy its gate-level netlist to `gate_level_netlist.v` in this directory. Gate-level simulation runs the pin-only smoke test, not the RTL-only tests.
 
 Then run:
 
 ```sh
+cd test
 make -B GATES=yes
 ```
 

@@ -320,16 +320,18 @@ Exercise capture-derived deadlines in the encoded programs near wrap. Check that
 Mix compact and vector instructions in one loaded image. Schedule a vector that drives some pads and releases others when only one queue slot is free. Check that it occupies one slot and all selected pads update together at its deadline.
 
 ### TEST-INT-002 — Load, run and stop across the pad boundary
-- Status: planned
+- Status: passing
 - Level: integration
 - Verifies: ARCH-B, BLK-HOST, BLK-PROGRAM, BLK-PADS, BLK-CORE, BLK-DRIVE, BLK-CAPTURE
-- Run: test_load_run_stop_boundary
+- Run: test_pin_load_run_smoke, test_load_run_stop_boundary
 Load a short program over the dedicated SPI pins, check the `READY`-gated reply, then start it. Stop with a pad update due on the edge after the validated `STOP` frame closes. Repeat around synchronized deselect, reset and core fault with a capture pending. Also try malformed and truncated reloads. Pass if partial images cannot fetch, accepted starts fetch only committed words, and safe/flush wins on each specified safe edge. A subsequent shorter image must not execute residual words or complete old operations.
 Lose a valid `START` reply after execution and corrupt a valid payload-write reply in separate runs. Check that the host does not repeat either request. Assert recovery reset with a pad update due, check safe outputs and cleared work, then reload and start explicitly.
 Save a timestamp before stopping. After reload, check that a timed instruction cannot use the old saved timestamp before a new capture has saved a time.
 Repeat with `edge_delta` waiting on a transition. Stop and reload. Check that the pending capture does not retire and the old timestamp cannot be used.
 Stop with a payload instruction blocked. Check that reload cannot complete the old transfer or expose stale FIFO words.
 Fault one context with a drive, capture, guard and host payload pending in the other, and with a halted context's update still queued (CHG-008). Pass if work due on the fault edge completes once, everything later is discarded, and the pads go safe on the next edge. Compare with `models/benchmarks/g4_stop.py`.
+
+RTL evidence: `bash scripts/sim.sh` passed both cases. The pin-only case uses 1 MHz SPI at a 60 MHz chip clock and checks the synchronized observation edge, payload echo, and pad hold in `DONE`. The directed cases align a due update with each safe edge, check clean reload and no stale fetch or pending work, and compare the fault pad trace with the directed EVAL-012 model. A cocotb host peer applies the lost/corrupt reply recovery sequence without replay. Production RP2350 driver recovery and physical timing are not covered.
 
 ## Unit tests
 

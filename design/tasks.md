@@ -572,3 +572,12 @@ The standalone loader passed Verilator lint, Verilog-2005 elaboration, generic Y
 - Works on: TASK-071, TEST-UNIT-007
 - Blocked by: none
 Lingga approved G5 and asked to publish the gate tag. The trace check reports G5 met with no errors and the two known warnings. G6 is now the current stage. The chip wrapper and encodings are unchanged.
+
+### TASK-073 — Integrate the chip wrapper and check load, run and stop
+- Status: done
+- Owner: agent
+- Works on: TEST-INT-002, BLK-HOST, BLK-PROGRAM, BLK-PADS, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-TIMER
+- Blocked by: none
+Wire the agreed interfaces in the Tiny Tapeout top module. Load a directed program over the real SPI pins and test publication, execution, stop priority and clean recovery.
+
+The wrapper and Tiny Tapeout source list are in place. Verilator lint, Icarus Verilog-2005 elaboration, generic Yosys synthesis, and all 10 cocotb cases passed. Both TEST-INT-002 cases passed, and the five G4 stop model tests passed. No block interfaces or provisional encodings changed.
