@@ -599,3 +599,12 @@ All 11 TEST-INT-001 scenarios and all 11 cocotb cases passed. The 12 relevant Py
 Check the dedicated host pins and rotate an input, a push-pull output, and an open-drain output across all eight pads. Compare external output values and enables with the reference on every clock, including each safe edge and `DONE` hold.
 
 TEST-SYS-014 passed all 13 cases, and the full cocotb regression passed all 12 tests. The system test uses external pins only and compares the pad trace with the G4 model. No RTL, pin assignment, or encoding changed. Board electrical checks remain open.
+
+### TASK-076 — Verify reset convergence and state independence
+- Status: blocked
+- Owner: agent
+- Works on: TEST-SYS-002, SPEC-RST-001, BLK-HOST, BLK-CORE, BLK-PADS
+- Blocked by: none
+Compare the same post-reset pin sequence from a cold instance and two different warm states. Check external state independence formally with two instances that start in independently unconstrained states.
+
+Cold/warm simulation, the four-clock convergence proof, and 12-step bounded equivalence pass. The unbounded equality proof timed out at 120 s without a counterexample. To close the task, prove that state left uninitialized by reset cannot reach a valid read, then use those results in the two-copy proof.

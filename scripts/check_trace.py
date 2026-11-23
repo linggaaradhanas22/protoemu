@@ -7,7 +7,8 @@ What it does
   * Checks IDs are unique, links point to real items, required links exist,
     status values are valid, replaced decisions say what replaced them.
   * Works out "derived verification" from passing tests (does not trust claims).
-  * Optionally cross-checks TEST status against cocotb results.xml files.
+  * Cross-checks TEST status against available cocotb results.xml files and any
+    required SymbiYosys status file named by a TEST's optional Proof field.
   * Reports progress numbers and whether a stage gate (G1..G7) is met.
   * Regenerates design/trace.md (never edit that file by hand).
 
@@ -39,6 +40,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DESIGN = os.path.join(ROOT, "design")
@@ -253,22 +255,37 @@ def check(items, by_id, dups, results):
         if it.status == "suspect":
             rep.warn(it, "is SUSPECT - re-check it after a change, then restore its status")
 
-    # cocotb results cross-check
-    if results:
-        for it in by_id.values():
-            if it.type != "TEST" or not it.get("run"):
+    # A TEST with a Proof field requires both the simulator and SymbiYosys to pass.
+    for it in by_id.values():
+        if it.type != "TEST" or not (it.get("run") or it.get("proof")):
+            continue
+        names = [r.strip().split("::")[-1].split(".")[-1]
+                 for r in re.split(r"[,\s]+", it.get("run")) if r.strip()]
+        outs = [results.get(n) for n in names]
+        proof = it.get("proof")
+        if proof:
+            path = (Path(ROOT) / proof).resolve()
+            if not path.is_relative_to(Path(ROOT).resolve()):
+                rep.err(it, "Proof status file must be inside the repository")
                 continue
-            names = [r.strip().split("::")[-1].split(".")[-1]
-                     for r in re.split(r"[,\s]+", it.get("run")) if r.strip()]
-            outs = [results.get(n) for n in names]
-            if any(o is None for o in outs):
-                missing = [n for n, o in zip(names, outs) if o is None]
-                if it.status in ("passing", "failing"):
-                    rep.warn(it, f"no result found for {', '.join(missing)} (run the tests)")
+            try:
+                fields = path.read_text(encoding="utf-8").split()
+            except (OSError, UnicodeError):
+                fields = []
+            proof_status = fields[0] if fields else "missing"
+            if it.status == "passing" and proof_status != "PASS":
+                rep.err(it, f"status says 'passing' but the required proof is {proof_status}")
+            outs.append({"PASS": "pass", "FAIL": "fail"}.get(proof_status, "skip"))
+        if any(o is None for o in outs):
+            missing = [n for n, o in zip(names, outs) if o is None]
+            if results and it.status in ("passing", "failing"):
+                rep.warn(it, f"no result found for {', '.join(missing)} (run the tests)")
+            if not (proof and "fail" in outs):
                 continue
-            actual = "failing" if "fail" in outs else ("passing" if all(o == "pass" for o in outs) else None)
-            if actual and it.status in ("passing", "failing", "written") and actual != it.status:
-                rep.err(it, f"status says '{it.status}' but results.xml says '{actual}'")
+        actual = "failing" if "fail" in outs else ("passing" if all(o == "pass" for o in outs) else None)
+        if actual and it.status in ("passing", "failing", "written") and actual != it.status:
+            source = "test evidence" if proof else "results.xml"
+            rep.err(it, f"status says '{it.status}' but {source} says '{actual}'")
     return rep
 
 

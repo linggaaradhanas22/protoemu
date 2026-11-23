@@ -576,3 +576,10 @@ Results: All 13 pin scenarios passed. `uio_out` and `uio_oe` matched the G4 mode
 AI vs human: Lingga approved running TEST-SYS-014. OpenCode implemented the test, ran it, and recorded the evidence. No RTL, agreed spec, or gate approval changed.
 Problems: This test covers the RTL interface, not connector wiring, pull-up values, or routed timing.
 Next: Verify reset convergence and state independence in TEST-SYS-002.
+
+## 2026-11-23: Lingga + OpenCode (TASK-076)
+Did: Added cold and warm reset simulation at 60 MHz and a two-copy formal harness with independent initial state and common inputs.
+Results: The three simulations produced identical traces from reset edge four, and the full cocotb regression passed all 13 tests. The four-clock convergence proof and 12-step bounded check passed. The unbounded proof hit its 120 s limit with no counterexample.
+AI vs human: Lingga approved working on TEST-SYS-002. OpenCode wrote and ran the tests and kept the spec and gate open. No production RTL changed.
+Problems: The proof does not yet cover arbitrary-length host and program activity after reset. Try separate proofs that valid reads cannot observe stale program or payload data.
+Next: Verify reload with a fresh DUT under TEST-SYS-003 while the reset proof remains open.

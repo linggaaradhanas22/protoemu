@@ -10,16 +10,25 @@ From the repository root in WSL:
 bash scripts/sim.sh
 ```
 
-Run the pin smoke test, directed stop cases, shared-issue contention, or external pin matrix individually:
+Run an individual wrapper test:
 
 ```sh
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_pin_load_run_smoke
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_load_run_stop_boundary
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_shared_issue_deadlines
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interface
+bash scripts/sim.sh COCOTB_TEST_FILTER=test_reset_state_independence
 ```
 
 The smoke test and pad rotation matrix use only external pins, with a 60 MHz chip clock and 1 MHz host SPI. The precise release-edge cases use faster host SPI to place a frame close at a specific clock edge. The contention test observes internal handshakes, compares pin and capture traces with the G4 model, and seeds the cycle counter to reach wrap quickly. These tests do not measure board SPI margins or exercise production firmware.
+
+The reset test compares the external pin trace from one cold instance and two warm states. Use the separate SymbiYosys harness for formal checks. Both RTL copies start with independently unconstrained state and receive identical pin inputs. Only the harness reset counter is initialized.
+
+```sh
+bash scripts/formal_reset.sh bounded    # 12-step BMC (includes four reset clocks)
+bash scripts/formal_reset.sh convergence  # Prove the pins are known at reset edge four
+bash scripts/formal_reset.sh unbounded  # Unbounded proof attempt, 120 s limit
+```
 
 To run gate-level simulation, first harden the current wrapper and copy its gate-level netlist to `gate_level_netlist.v` in this directory. Gate-level simulation runs the pin-only smoke test, not the RTL-only tests.
 

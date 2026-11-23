@@ -192,14 +192,20 @@ Review the final setup and hold reports at each corner required by the shuttle f
 Pass if all required corners have nonnegative setup and hold slack and no synchronous path lacks an intended timing constraint.
 
 ### TEST-SYS-002 — Reset from different prior states
-- Status: planned
+- Status: written
 - Level: system
 - Verifies: SPEC-RST-001
+- Run: test_reset_state_independence
+- Proof: test/sim_build/formal/reset_unbounded/status
 Run cold-start and warm-start cases at 60 MHz. Use two different legal programs to reach distinct states before warm reset.
 Hold `rst_n` low for four rising edges. Apply the same pin inputs and host transactions to each case after release.
 Pass if the output enables, driven pin values, and host responses are known and identical for the checked sequence.
 For the formal check, start two copies from independent arbitrary states with the same inputs.
 Check that their observable behavior matches after reset for every common legal input sequence.
+
+RTL simulation passed at 60 MHz with 1 MHz host SPI. The cold instance and two warm states (held pads with a reply pending, and an active program with a queued drive, armed capture and partial request) matched on every checked clock from reset edge four through reload, execution and `STOP`. Run the simulation with `bash scripts/sim.sh COCOTB_TEST_FILTER=test_reset_state_independence`.
+
+`bash scripts/formal_reset.sh convergence` proved that all output pins are zero immediately after the fourth reset clock. `bash scripts/formal_reset.sh bounded` passed all 12 steps, including the first four reset clocks. The formal copies share only external inputs and reset timing. `bash scripts/formal_reset.sh unbounded` timed out after 120 s without a counterexample. The bounded check does not establish state independence through arbitrary SPI transactions; the test stays open until the complete proof passes.
 
 ### TEST-SYS-003 — Reload without retained state
 - Status: planned

@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-23 (TASK-075)
+**Last updated:** 2026-11-23 (TASK-076)
 **Current stage:** G6 (integration and system verification)
 
 ## Gates
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | 🔄 Open; both integration tests and external pin system test passing | `g6-verified` | `--gate G6` |
+| G6 | System verified | 🔄 Open; reset convergence proven, reset state-independence proof open | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,13 +36,14 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Verify reset convergence and state independence (`TEST-SYS-002`), including its formal check.
-2. Check reload on a fresh DUT (`TEST-SYS-003`).
+1. Check reload on a fresh DUT (`TEST-SYS-003`).
+2. Finish the unbounded reset proof (`TEST-SYS-002`). Start with separate valid-read properties for the program store and payload queues.
 3. Close the two provisional encodings when the assembler agrees with the RTL decoder and loader.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
+- **Reset state independence:** Cold and warm pin traces match, and the four-clock convergence proof passes. The unbounded two-copy check timed out without a counterexample. `SPEC-RST-001` is not fully verified.
 - **Pin verification:** TEST-SYS-014 passes the [pin specs](02_spec.md#pins-and-electrical) in RTL simulation. Board wiring and electrical checks remain open under TEST-ACC-004.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
 - **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.

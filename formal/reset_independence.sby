@@ -1,0 +1,38 @@
+[tasks]
+bounded
+convergence
+unbounded
+
+[options]
+bounded: mode bmc
+bounded: depth 12
+convergence: mode prove
+convergence: timeout 30
+unbounded: mode prove
+unbounded: timeout 120
+
+[engines]
+bounded: smtbmc boolector
+convergence: abc pdr
+unbounded: abc pdr
+
+[script]
+read -formal reset_independence.sv tt_um_linggaaradhanas22_protoemu.v
+read -formal cycle_timer.v program_store.v issue_core.v timed_drive.v timed_capture.v
+read -formal pad_adapter.v host_payload.v host_loader.v
+convergence: chparam -set CHECK_FOREVER 0 reset_independence
+prep -top reset_independence
+bounded: memory_map
+bounded: opt
+
+[files]
+formal/reset_independence.sv
+src/tt_um_linggaaradhanas22_protoemu.v
+src/cycle_timer.v
+src/program_store.v
+src/issue_core.v
+src/timed_drive.v
+src/timed_capture.v
+src/pad_adapter.v
+src/host_payload.v
+src/host_loader.v

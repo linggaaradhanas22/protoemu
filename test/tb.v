@@ -35,6 +35,7 @@ module tb ();
   );
 
 `ifndef GL_TEST
+  reset_fixture cold_reset_tb ();
   issue_core_tb core_tb ();
   timed_drive_tb drive_tb ();
   timed_capture_tb capture_tb ();
