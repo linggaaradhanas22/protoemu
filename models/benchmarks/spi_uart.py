@@ -59,7 +59,10 @@ def spi_program(arch, starts, mode, half):
         yield Emit("spi_rx", as_bytes(samples))
 
 
-def spi_check(bus, received, mode, half, starts):
+def spi_check(bus, received, mode, half, starts, *, transmit=None):
+    if transmit is None:
+        transmit = [TX] * len(starts)
+    assert len(transmit) == len(starts)
     idle, late = divmod(mode, 2)
     pin = bus.idle.copy()
     transactions = []
@@ -92,10 +95,10 @@ def spi_check(bus, received, mode, half, starts):
     if received != [list(RX) for _ in starts]:
         errors.append(f"SPI RX mismatch: {received!r}")
     margins = []
-    for first, last, clock, data, returned, sample_ticks, final_clk in transactions:
+    for (first, last, clock, data, returned, sample_ticks, final_clk), sent in zip(transactions, transmit):
         if len(clock) != 32 or len(sample_ticks) != 16 or final_clk != idle:
             errors.append(f"at {first}: expect 32 SCLK edges, 16 samples and return to idle")
-        if tuple(data) != as_bits(TX) or tuple(returned) != as_bits(RX):
+        if tuple(data) != as_bits(sent) or tuple(returned) != as_bits(RX):
             errors.append(f"at {first}: SPI pin data mismatch")
         if clock and (clock[0][0] <= first or clock[-1][0] >= last):
             errors.append(f"at {first}: CS does not enclose SCLK")

@@ -309,7 +309,7 @@ Repeat with a pad update due on each release edge. Check that reset, synchronize
 ## Integration tests
 
 ### TEST-INT-001 — Shared issue under timed-I/O contention
-- Status: planned
+- Status: passing
 - Level: integration
 - Verifies: ARCH-B, DEC-001, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, BLK-TIMER
 - Run: test_shared_issue_deadlines
@@ -318,6 +318,17 @@ Use the BLK-PADS overlap pin map. Preload host payload, then run without host se
 Load the SPI transmit words through host `WRITE`. The program must consume them with `host_get` and send its results with `host_put`. Drain the results with host `READ` after the run. Change a preloaded word in a directed trial and check that the SPI peer observes the new word on the pins.
 Exercise capture-derived deadlines in the encoded programs near wrap. Check that an output delayed by queue pressure still targets the original observation time plus the programmed offset, or faults without a late drive.
 Mix compact and vector instructions in one loaded image. Schedule a vector that drives some pads and releases others when only one queue slot is free. Check that it occupies one slot and all selected pads update together at its deadline.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_shared_issue_deadlines` passed 11 scenarios. The UART RX and 1 MHz SPI overlap runs used three relative start phases at each of two timer epochs. Fast-mode I2C ran alongside SPI at both epochs, with two 600-clock stretches per transaction. A separate run changed the second host transmit word and checked the new value on MOSI. The peer monitors checked protocol timing and payload order. Pin transitions and capture timestamps and values matched the G4 model for the nonfaulting runs.
+
+| RTL scenario | Peak queue entries | Longest runnable-to-issue wait (clocks) | Minimum acceptance-to-deadline margin (clocks) |
+|---|---:|---:|---:|
+| UART RX and SPI, including changed transmit word | 3 | 4 | 13 |
+| Stretched I2C and SPI | 4 | 4 | 11 |
+| Directed full queue across wrap | 4 | 2 | 20 |
+| Intentional overcommit across wrap | 4 | 2 | 54 (accepted updates only) |
+
+In the full-queue case, both contexts observed the same capture edge. The mixed drive/release vector took the last slot. The pending compact update reused a slot on the first due edge and kept its original capture-derived deadline. In the overcommit case, that deadline expired before admission. The core reported a fault and the rejected update never reached the pads. These clock counts are from RTL simulation, not routed timing.
 
 ### TEST-INT-002 — Load, run and stop across the pad boundary
 - Status: passing

@@ -581,3 +581,12 @@ Lingga approved G5 and asked to publish the gate tag. The trace check reports G5
 Wire the agreed interfaces in the Tiny Tapeout top module. Load a directed program over the real SPI pins and test publication, execution, stop priority and clean recovery.
 
 The wrapper and Tiny Tapeout source list are in place. Verilator lint, Icarus Verilog-2005 elaboration, generic Yosys synthesis, and all 10 cocotb cases passed. Both TEST-INT-002 cases passed, and the five G4 stop model tests passed. No block interfaces or provisional encodings changed.
+
+### TASK-074 — Verify shared issue under timed-I/O contention
+- Status: done
+- Owner: agent
+- Works on: TEST-INT-001, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, BLK-TIMER
+- Blocked by: none
+Replay protocol images through the wrapper with the G4 peers. Check deadlines, capture results and host payload order under contention, queue pressure and timestamp wrap.
+
+All 11 TEST-INT-001 scenarios and all 11 cocotb cases passed. The 12 relevant Python model tests passed. Peak occupancy was four entries, longest runnable-to-issue wait was four clocks, and minimum acceptance-to-deadline margin was 11 clocks. No RTL or encoding changed.

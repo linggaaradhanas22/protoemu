@@ -562,3 +562,10 @@ Results: All 10 cocotb cases and all five G4 stop model tests passed. The fault-
 AI vs human: Lingga approved proceeding with wrapper integration and load/run/stop verification. OpenCode made the changes, ran the checks, and recorded the evidence. No interface, spec, encoding, or gate approval changed.
 Problems: Simulated host recovery does not verify RP2350 firmware or the board. Full-chip fit, gate-level behavior, and routed timing at 60 MHz remain unverified.
 Next: Run TEST-INT-001 on the wrapper under timed-I/O contention.
+
+## 2026-11-23: Lingga + OpenCode (TASK-074)
+Did: Added the TEST-INT-001 wrapper test. Replayed UART RX with 1 MHz SPI, and 10 µs stretched Fast-mode I2C with SPI. Added directed cases for concurrent capture, vector drive, same-cycle retry, and overcommit across timer wrap.
+Results: All 11 contention scenarios, all 11 cocotb cases, and 12 Python model tests passed. The queue reached four entries, issue wait reached four clocks, and the smallest acceptance-to-deadline margin was 11 clocks. The intentionally late request faulted without driving its pad.
+AI vs human: Lingga approved continuing with shared-issue verification. OpenCode built and ran the test and recorded the results. No RTL, encoding, or gate approval changed.
+Problems: The contention test seeds the counter for wrap and uses accelerated host SPI. This is not evidence for board SPI rate, tile fit, or routed 60 MHz timing.
+Next: Verify the external pin matrix in TEST-SYS-014.

@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-23 (TASK-073)
+**Last updated:** 2026-11-23 (TASK-074)
 **Current stage:** G6 (integration and system verification)
 
 ## Gates
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | 🔄 Open; TEST-INT-002 passing, contention and system tests pending | `g6-verified` | `--gate G6` |
+| G6 | System verified | 🔄 Open; both integration tests passing, system tests pending | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,16 +36,16 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Run shared-issue contention on the integrated wrapper (`TEST-INT-001`). Check queue pressure, retries, and concurrent capture against the reference model.
+1. Start system verification with the external pin matrix (`TEST-SYS-014`). Reuse the pin host fixture to check all eight pads and unused dedicated pins.
 2. Close the two provisional encodings when the assembler agrees with the RTL decoder and loader.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
 - **Pin verification:** The [pin specs](02_spec.md#pins-and-electrical) are agreed. TEST-SYS-014 is planned for system simulation. TEST-ACC-004 still covers the board wiring and electrical checks.
-- **Host integration:** TEST-INT-002 checks pin-level loading and payload echo. TEST-INT-001 still needs a multiword payload run under protocol contention; production recovery is covered separately by TEST-SYS-010.
+- **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
 - **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.
-- **Core, drive and capture integration:** TEST-INT-002 checks observation timing, clearing pending work, and pad release at F + 1. TEST-INT-001 still needs to check same-cycle retry and merged updates under contention.
+- **Core, drive and capture integration:** TEST-INT-001 checks same-cycle retry, merged updates, and concurrent capture across timer wrap. TEST-INT-002 checks the safe edge and flush. Routed timing remains open.
 - **Provisional encodings:** The ISA map and host numeric values stay provisional into G5 by decision 2 and decision 4. Freeze them when the RTL decoder and assembler exist.
 - **Capture timeout storage:** Keep storing `Rt`. Revisit only after a placed capture-block comparison.
 - **60 MHz margin:** In [EVAL-026](evals/EVAL-026-core-payload-eligibility.md), repaired setup slack was −0.004 ns for the baseline and −0.019 ns for the candidate. Both passed hold at +0.080 ns. The worst repaired paths run from the cycle counter to the register file. Full-chip routed timing remains open.

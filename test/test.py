@@ -109,9 +109,14 @@ class PinHost:
         await self.reply(response, returned)
 
     async def load(self, words, *, entry1=0, owner0=1, owner1=0):
-        cfg = bytes((len(words), 3 if entry1 else 1, 0, entry1, owner0, owner1, 0))
+        await self.load_binary(image(words), (0, entry1) if entry1 else (0,), (owner0, owner1))
+
+    async def load_binary(self, code, entries, owners, open_drain=0):
+        assert len(code) % 3 == 0 and 1 <= len(entries) <= 2
+        entry0, entry1 = (*entries, 0)[:2]
+        cfg = bytes((len(code) // 3, (1 << len(entries)) - 1, entry0, entry1, *owners, open_drain))
         await self.command(BEGIN, body=cfg)
-        await self.command(DATA, body=image(words))
+        await self.command(DATA, body=code)
         await self.command(COMMIT, COMPLETE)
 
 
