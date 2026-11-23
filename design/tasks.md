@@ -617,3 +617,12 @@ Cold/warm simulation, the four-clock convergence proof, and 12-step bounded equi
 Run program A and leave its image and held output intact. Model power loss with a separate, untouched DUT. Reset it, then load and run a different image through the same SPI pins.
 
 TEST-SYS-003 passed, as did all 14 cocotb tests. Both images matched their reference pin traces. Program B returned its own sampled value, not program A's reply. No production RTL changed.
+
+### TASK-078 — Prove reset freshness at the memory read boundaries
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-002, SPEC-RST-001, BLK-HOST, BLK-PROGRAM
+- Blocked by: none
+Check that the real loader and store cannot read an unwritten program word, and that committed FIFO reads cannot observe slots left over from before reset. Keep these checks separate from the proof for all chip pins.
+
+The loader, program store, and both FIFO contexts passed induction. The whole-chip retry with the proven loader and FIFO properties timed out after 120 s without a counterexample. TASK-076 remains blocked. No production RTL changed.

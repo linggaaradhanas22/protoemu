@@ -31,6 +31,17 @@ bash scripts/formal_reset.sh convergence  # Prove the pins are known at reset ed
 bash scripts/formal_reset.sh unbounded  # Unbounded proof attempt, 120 s limit
 ```
 
+The reset read checks use the Yosys slang frontend and Boolector induction:
+
+```sh
+bash scripts/formal_reset.sh program  # Published image length is covered by the written prefix
+bash scripts/formal_reset.sh store    # A valid fetch returns the latest post-reset write
+bash scripts/formal_reset.sh payload  # FIFO reads select only slots written since reset or clear
+bash scripts/formal_reset.sh guided   # Reprove loader and FIFO lemmas, then retry the chip proof
+```
+
+The store proof assumes the written-prefix bound established by the loader proof. The guided chip task uses the proven loader and FIFO invariants, not a substitute program store or an assumed equality of either chip's outputs.
+
 To run gate-level simulation, first harden the current wrapper and copy its gate-level netlist to `gate_level_netlist.v` in this directory. Gate-level simulation runs the pin-only smoke test, not the RTL-only tests.
 
 Then run:

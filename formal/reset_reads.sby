@@ -1,0 +1,28 @@
+[tasks]
+payload
+program
+store
+
+[options]
+mode prove
+timeout 120
+payload: depth 4
+program: depth 5
+store: depth 4
+
+[engines]
+smtbmc boolector
+
+[script]
+payload: read_slang --allow-use-before-declare --top host_payload host_payload.v host_loader.v program_store.v reset_reads.sv
+program: read_slang --allow-use-before-declare --top host_loader host_payload.v host_loader.v program_store.v reset_reads.sv
+store: read_slang --allow-use-before-declare --top program_store host_payload.v host_loader.v program_store.v reset_reads.sv
+prep
+program: memory_map
+program: opt
+
+[files]
+formal/reset_reads.sv
+src/host_loader.v
+src/host_payload.v
+src/program_store.v

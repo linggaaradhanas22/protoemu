@@ -590,3 +590,10 @@ Results: TEST-SYS-003 passed at a 60 MHz chip clock and 1 MHz host SPI. Both pad
 AI vs human: Lingga approved the fresh-DUT reload check. OpenCode added and ran it. No RTL, agreed spec, or gate approval changed.
 Problems: This models power loss in RTL simulation, not a board power cycle. The unbounded reset proof remains open.
 Next: Prove the valid-read properties for the program store and payload queues before retrying TEST-SYS-002.
+
+## 2026-11-23: Lingga + OpenCode (TASK-078)
+Did: Added formal monitors for the loader's written prefix, the store's valid fetches, and the two contexts' readable FIFO slots. Bound the monitors to the unchanged RTL. Retried the full-chip proof using the proven loader and FIFO invariants.
+Results: All three storage checks passed by induction. The four-clock and 12-step checks still pass, and RTL lint is clean. The guided full-chip proof timed out after 120 s without a counterexample.
+AI vs human: Lingga approved the storage proofs and full-chip retry. OpenCode wrote and ran them. No RTL, spec, or gate approval changed.
+Problems: The storage results do not prove equality of all post-reset chip outputs. TEST-SYS-002 remains open.
+Next: Prove equality of valid transactions at block interfaces, then use those results to compose the pin proof.

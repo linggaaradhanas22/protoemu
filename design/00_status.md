@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-23 (TASK-077)
+**Last updated:** 2026-11-23 (TASK-078)
 **Current stage:** G6 (integration and system verification)
 
 ## Gates
@@ -36,13 +36,13 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Continue the unbounded reset proof (`TEST-SYS-002`). Start with separate valid-read properties for the program store and payload queues.
+1. Finish the unbounded reset proof (`TEST-SYS-002`) by proving equality at block interfaces before composing the pin proof.
 2. Close the two provisional encodings when the assembler agrees with the RTL decoder and loader.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **Reset state independence:** Cold and warm pin traces match, and the four-clock convergence proof passes. The unbounded two-copy check timed out without a counterexample. `SPEC-RST-001` is not fully verified.
+- **Reset state independence:** Cold and warm pin traces match. Four-clock convergence and the loader, store, and FIFO freshness proofs pass. Both full-chip proof attempts timed out without a counterexample. `SPEC-RST-001` is not fully verified.
 - **Pin verification:** TEST-SYS-014 passes the [pin specs](02_spec.md#pins-and-electrical) in RTL simulation. Board wiring and electrical checks remain open under TEST-ACC-004.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
 - **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.

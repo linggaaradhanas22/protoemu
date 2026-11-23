@@ -207,6 +207,8 @@ RTL simulation passed at 60 MHz with 1 MHz host SPI. The cold instance and two w
 
 `bash scripts/formal_reset.sh convergence` proved that all output pins are zero immediately after the fourth reset clock. `bash scripts/formal_reset.sh bounded` passed all 12 steps, including the first four reset clocks. The formal copies share only external inputs and reset timing. `bash scripts/formal_reset.sh unbounded` timed out after 120 s without a counterexample. The bounded check does not establish state independence through arbitrary SPI transactions; the test stays open until the complete proof passes.
 
+The `program`, `store`, and `payload` tasks in `scripts/formal_reset.sh` passed by induction. The loader proves that the published word count fits within the prefix it has rewritten since reset. The store uses that guarantee to prove that every valid instruction response returns the last post-reset write to its address. Both payload contexts prove that readable entries were written since reset or clear, including ingress entries exposed by a staged commit. The `guided` two-copy retry, which uses the proven loader and FIFO invariants, also timed out after 120 s without a counterexample. These results cover storage reads, not all pin behavior.
+
 ### TEST-SYS-003 — Reload without retained state
 - Status: passing
 - Level: system
