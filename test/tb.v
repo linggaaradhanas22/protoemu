@@ -8,8 +8,10 @@ module tb ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.
   initial begin
-    $dumpfile("tb.fst");
-    $dumpvars(0, tb);
+    if (!$test$plusargs("NO_WAVES")) begin
+      $dumpfile("tb.fst");
+      $dumpvars(0, tb);
+    end
     #1;
   end
 
@@ -37,6 +39,8 @@ module tb ();
 `ifndef GL_TEST
   reset_fixture cold_reset_tb ();
   reset_fixture fresh_reload_tb ();
+  reset_fixture #(.RUN_CLOCK(1)) uart_rx_tb ();
+  reset_fixture #(.RUN_CLOCK(1)) uart_stream_tb ();
   issue_core_tb core_tb ();
   timed_drive_tb drive_tb ();
   timed_capture_tb capture_tb ();

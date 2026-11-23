@@ -244,13 +244,16 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_uart_tx_framing` pass
 The monitor measured 30 single-bit intervals per rate, including stop-to-start transitions. These results are for RTL simulation, not board or routed timing.
 
 ### TEST-SYS-005 — UART RX baud mismatch and start phase
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-UART-002
+- Run: test_uart_rx_tolerance, test_uart_rx_readn_stream
 At each listed rate, use an independent UART source to send `0x00`, `0xFF`, `0x55`, `0xAA`, `0x80`, and `0x01` without extra idle bits.
 Sweep peer baud error from −2% to +2% in 0.5 percentage point steps. Sweep the initial start edge in steps of one sixteenth of a `clk` period, including just before and after a clock edge.
 Pass if the receive output contains exactly the expected sequence for every case.
 At 115,200 baud, send a continuous 64-byte stream while the host drains with four-word `READN` at 1 MHz SCK (DEC-005). Pass if every byte arrives once and in order with no receive stall.
+
+RTL evidence: `test_uart_rx_tolerance` passed all 810 cases in Verilator: five baud rates, nine baud errors from −2% to +2%, and 18 start phases (16 evenly spaced phases plus 1 ps before and after the sampling edge). Each case returned all six bytes in order with no extra word. `test_uart_rx_readn_stream` passed in Icarus: all 64 consecutive bytes arrived exactly once at 115,200 baud while the host issued reads of up to four words at 1 MHz SCK. The egress FIFO never filled. The RX pad remained an input throughout both tests.
 
 ### TEST-SYS-006 — SPI mode and rate matrix
 - Status: planned

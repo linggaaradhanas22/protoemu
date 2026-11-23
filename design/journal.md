@@ -611,3 +611,10 @@ Results: TEST-SYS-004 passed at all rates. The monitor decoded 25 frames and mea
 AI vs human: Lingga approved continuing with UART TX verification. OpenCode implemented and ran the test. No production RTL, agreed specification, or gate approval changed.
 Problems: The test covers RTL simulation at a 60 MHz clock, not board signal quality or routed timing.
 Next: Verify UART RX baud-error tolerance, start-edge phase, and continuous receive with `READN` in TEST-SYS-005.
+
+## 2026-11-23: Lingga + OpenCode (TASK-081)
+Did: Used a free-running 60 MHz RTL fixture to sweep UART RX baud error and start phase. Ran a separate continuous 64-byte stream with SPI `READN` at 1 MHz while UART traffic was active.
+Results: TEST-SYS-005 passed 810 tolerance cases in Verilator. Icarus returned all 64 stream bytes in order, and the egress FIFO never filled. All 16 selected Icarus regression tests passed. RTL lint passed.
+AI vs human: Lingga approved continuing with UART RX verification. OpenCode implemented and ran the tests and recorded the results. No production RTL, agreed specification, or gate approval changed.
+Problems: The tests verify digital RTL, not board signal quality or firmware throughput.
+Next: Run the SPI mode and rate matrix in TEST-SYS-006.

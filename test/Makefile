@@ -9,6 +9,10 @@ SRC_DIR = $(PWD)/../src
 PROJECT_SOURCES = tt_um_linggaaradhanas22_protoemu.v
 COCOTB_TEST_MODULES = test
 
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += --timing -Wno-TIMESCALEMOD
+endif
+
 ifneq ($(GATES),yes)
 
 # RTL simulation:

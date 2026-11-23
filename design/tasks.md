@@ -646,3 +646,12 @@ The `compose` proof passed the base case and temporal induction. TEST-SYS-002 no
 Load the UART TX example and payload through the SPI pins at all five specified baud rates. Check framing with an independent UART monitor and compare the TX pin and enable to the model on every clock.
 
 TEST-SYS-004 passed at all five rates. The worst measured bit-period error was 0.032%, within the ±1% limit. The UART monitor decoded all 25 frames, and the pin trace matched the G4 model. No production RTL changed.
+
+### TASK-081 — Verify UART receive tolerance and host drain
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-005, SPEC-UART-002, BLK-HOST, BLK-CAPTURE
+- Blocked by: none
+Drive consecutive UART frames across the specified baud and phase matrix. At 115200 baud, check a continuous 64-byte stream while the host drains four-word READN requests at 1 MHz.
+
+TEST-SYS-005 passed all 810 baud-error and phase cases. The continuous 64-byte run passed without a full FIFO. The 16 selected Icarus regression tests passed; Verilator ran the separate tolerance case. No production RTL changed.

@@ -20,9 +20,13 @@ bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interface
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_reset_state_independence
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_reload_without_retained_state
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_uart_tx_framing
+bash scripts/sim.sh COCOTB_TEST_FILTER=test_uart_rx_readn_stream COCOTB_PLUSARGS=+NO_WAVES
+bash scripts/sim.sh SIM=verilator COCOTB_TEST_FILTER=test_uart_rx_tolerance COCOTB_PLUSARGS=+NO_WAVES
 ```
 
 The smoke test and pad rotation matrix use only external pins, with a 60 MHz chip clock and 1 MHz host SPI. The precise release-edge cases use faster host SPI to place a frame close at a specific clock edge. The contention test observes internal handshakes, compares pin and capture traces with the G4 model, and seeds the cycle counter to reach wrap quickly. These tests do not measure board SPI margins or exercise production firmware.
+
+The UART RX matrix takes longer than the other cases. Use a separate `COCOTB_RESULTS_FILE` under `test/sim_build` if you want to preserve existing results. The matrix uses faster host SPI between bursts; the continuous-stream case uses the specified 1 MHz host SPI while UART traffic is active.
 
 The reset test compares the external pin trace from one cold instance and two warm states. Use the separate SymbiYosys harness for formal checks. Both RTL copies start with independently unconstrained state and receive identical pin inputs. Only the harness reset counter is initialized.
 
