@@ -295,12 +295,24 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_bus_timing` passe
 The same monitor rejects Fast-mode traffic under Standard-mode limits and rejects a trace that claims stretching without any. Pad transitions and capture samples matched the G4 reference. Pull-up rise time is ideal in simulation; board rise and fall times remain part of the electrical checks.
 
 ### TEST-SYS-008 — I2C read/write and ACK handling
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-I2C-002
+- Run: test_i2c_transfers
 At both rates, run a multibyte write, a multibyte read, and a write followed by a repeated-START read. Inject an address NACK and a nonfinal write-byte NACK in separate trials.
 Pass if successful transfers match the expected data and START/STOP sequence. Check that the controller ACKs each nonfinal read byte and NACKs the last one.
 In each injected NACK trial, require STOP and a reported failure before the controller sends any further byte.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_transfers` passed all eight cases at 100 kHz and 400 kHz. The target acknowledged the address and data, received `0x96 0x4B`, and returned `0x3A 0xD2`; the controller reported success and pushed both results. The write-then-read case used a repeated START with no intervening STOP, and the separate case used STOP then a new START. In both, the controller acknowledged each nonfinal read byte and NACKed the last one before STOP.
+
+| Trial | Standard 100 kHz | Fast 400 kHz |
+|---|---|---|
+| Multibyte write then STOP, multibyte read | Success, `0x3A 0xD2` | Success, `0x3A 0xD2` |
+| Write then repeated-START read | Success, `0x3A 0xD2` | Success, `0x3A 0xD2` |
+| Address NACK | STOP, failure reported, one result word | Same |
+| Nonfinal data-byte NACK | STOP after the NACKed byte, failure reported, one result word | Same |
+
+The monitor counted the clocks after each byte, so a NACK trial fails if the controller sends another byte or omits STOP. It also rejects a wrong read value or a claimed success after a NACK. Pad transitions and capture samples matched the G4 reference.
 
 ### TEST-SYS-009 — I2C clock stretch
 - Status: planned

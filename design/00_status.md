@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-23 (TASK-083)
+**Last updated:** 2026-11-24 (TASK-084)
 **Current stage:** G6 (integration and system verification)
 
 ## Gates
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | 🔄 Open; reset, reload, pin, UART, SPI and I2C timing system tests pass | `g6-verified` | `--gate G6` |
+| G6 | System verified | 🔄 Open; reset, reload, pin, UART, SPI and I2C transfer system tests pass | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,12 +36,13 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Verify I2C read/write and ACK/NACK handling (`TEST-SYS-008`).
+1. Verify I2C target clock stretching (`TEST-SYS-009`).
 2. Close the two provisional encodings when the assembler agrees with the RTL decoder and loader.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
+- **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. Target clock stretching is untested so far.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
 - **SPI verification:** All four modes passed at 100 kHz and 1 MHz in RTL simulation, with every half-period exactly nominal. Board timing and electrical margins remain unverified.
 - **UART verification:** TX and RX passed in RTL simulation at all five rates. RX passed 810 baud-error and start-phase cases and a 64-byte stream with `READN` at 1 MHz. Board behavior remains unverified.

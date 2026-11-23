@@ -673,3 +673,12 @@ TEST-SYS-006 passed all eight cases. Both directions carried the expected asymme
 Run Standard- and Fast-mode traffic with ideal pull-ups, using consecutive transactions and a repeated START. Measure the resolved bus intervals against the timing table and check that the chip never drives either line high.
 
 TEST-SYS-007 passed all four cases. Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz. The tightest table margin was 13 clocks in Standard mode and 3 clocks in Fast mode, and the chip never drove either line high. The monitor rejects wrong-rate traffic and false stretch claims. The full cocotb regression passed all 19 tests. No production RTL changed.
+
+### TASK-084 — Verify I2C transfers and ACK/NACK handling
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-008, SPEC-I2C-002
+- Blocked by: none
+Run multibyte writes and reads, a repeated-START write-then-read, and two injected NACK trials at both rates. Check data, START/STOP order, read-byte ACKs and failure reporting.
+
+TEST-SYS-008 passed all eight cases. Successful transfers returned the expected bytes, and both NACK trials stopped with a reported failure and no further byte. The full i2c_bus_timing case still passes, and the monitor rejects a wrong ACK pattern. No production RTL changed.

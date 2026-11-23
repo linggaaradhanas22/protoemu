@@ -632,3 +632,10 @@ Results: TEST-SYS-007 passed all four cases. Standard mode ran at 97.9 kHz and F
 AI vs human: Lingga approved continuing with I2C verification. OpenCode implemented and ran the test and recorded the results. No production RTL, agreed specification, or gate approval changed.
 Problems: Pull-ups are ideal in simulation. Board rise and fall times remain open under the electrical checks.
 Next: Verify I2C read/write and ACK/NACK handling in TEST-SYS-008.
+
+## 2026-11-24: Lingga + OpenCode (TASK-084)
+Did: Ran multibyte writes and reads, a write followed by a repeated-START read, an address NACK and a data-byte NACK at 100 kHz and 400 kHz. Compared the bus with the G4 reference and checked ACK bits, START/STOP order and reported results.
+Results: TEST-SYS-008 passed all eight cases. Successful transfers returned `0x3A 0xD2`. Both NACK trials ended with STOP and a reported failure, with no further byte on the bus. TEST-SYS-007 still passes after the test refactor, and the monitor rejects wrong ACK patterns.
+AI vs human: Lingga approved continuing with I2C verification. OpenCode implemented and ran the tests and recorded the results. No production RTL, agreed specification, or gate approval changed.
+Problems: The full suite was last run at TASK-083; this task ran the I2C module alone to keep the edit isolated. Target clock stretching is still untested.
+Next: Verify I2C target clock stretching in TEST-SYS-009.
