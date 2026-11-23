@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ('uart_tx_115200', 'uart_rx_115200', 'spi_mode0_1mhz',
-            'i2c_fast_combined', 'ws2812', 'onewire', 'rc5')
+            'i2c_fast_combined', 'ws2812', 'onewire', 'rc5', 'ps2_receive')
 
 
 def main():

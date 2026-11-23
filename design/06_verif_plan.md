@@ -360,13 +360,19 @@ Pass if the commands produce all expected images and those images pass the appli
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_baseline_examples_from_source` passed. The test deletes the generated image directory and `sw/build`, then runs `python3 sw/build.py --out <dir>`. It produced all seven images: UART transmit, UART receive, SPI mode 0, I2C Fast mode combined, WS2812, 1-Wire and RC5. The four baseline images then loaded through the real loader and ran: the UART transmit monitor decoded the pin stream, the UART receiver returned the sent bytes, the SPI target saw the expected exchange, and the I2C target completed the write and repeated-START read. No image was ever written into simulated memory.
 
 ### TEST-SYS-012 — Post-freeze protocol on unchanged RTL
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-PROG-002
 - Run: test_post_freeze_protocol
 Record the frozen RTL revision and compare the chosen transaction against the documented pin, electrical, timing, and program resource limits. Record the expected payload, pin sequence, and timing tolerances before authoring the program.
 Build and load the program through the released tools. Run it on the frozen revision against an independent peer model or pin-trace checker.
 Pass if the payload and pin timing match and the hardware and programming model remain unchanged. Check that the emulator handles protocol timing and decisions without host assistance during the transaction.
+
+Frozen revision: `42e7f8c`. Lingga chose PS/2 on 2026-11-24, before the program was written. Any RTL change reopens this test.
+
+Chosen transaction: a PS/2 host-to-device receiver on open-drain pads 6 (clock) and 7 (data). Three 11-bit frames carrying `1C 53 A6`, each start 0, eight data bits LSB first, odd parity, stop 1. Host clock 12.5 kHz (80 µs period; 40 µs low, 30 µs high). The device samples 8 cycles after each falling edge, checks parity and stop, and reports each byte over `host_put`. It must not drive either line.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_post_freeze_protocol` passed. The image was built by `sw/build.py` from `sw/examples/ps2_receive.asm` and loaded through the SPI loader. All three bytes decoded correctly, the odd-parity and stop checks passed, the device drove neither line, and no host service was needed during the frames.
 
 ### TEST-SYS-013 — Non-target program benchmarks
 - Status: passing

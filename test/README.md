@@ -27,6 +27,7 @@ bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_transfers COCOTB_PLUSARGS=+NO_WA
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_baseline_examples_from_source COCOTB_PLUSARGS=+NO_WAVES
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_host_load_start_reload COCOTB_PLUSARGS=+NO_WAVES
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_host_timeouts_and_recovery COCOTB_PLUSARGS=+NO_WAVES
+bash scripts/sim.sh COCOTB_TEST_FILTER=test_post_freeze_protocol COCOTB_PLUSARGS=+NO_WAVES
 
 # The RX tolerance matrix needs a faster simulator than Icarus.
 bash scripts/sim.sh SIM=verilator COCOTB_TEST_FILTER=test_uart_rx_tolerance COCOTB_PLUSARGS=+NO_WAVES

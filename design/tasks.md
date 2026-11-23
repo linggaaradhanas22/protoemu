@@ -719,6 +719,15 @@ Model the documented host sequence, load every baseline image, and check partial
 
 TEST-SYS-010 passed both tests. Loads at 1 MHz and 500 kHz finished far inside 1 s, partial images were refused, the reload used the new image, and a reply-ready timeout aborted without replay. The stuck-READY recovery failure is injected at the driver input, not at the chip pins.
 
+### TASK-090 — Verify the post-freeze PS/2 receiver
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-012, SPEC-PROG-002
+- Blocked by: none
+Freeze revision 42e7f8c, author the PS/2 receiver with the released assembler, and check three frames against a stimulus model.
+
+TEST-SYS-012 passed. The frozen revision is 42e7f8c; the PS/2 receiver decoded `1C 53 A6` with odd parity and drove neither line.
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent

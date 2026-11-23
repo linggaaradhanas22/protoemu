@@ -646,3 +646,10 @@ Results: TEST-SYS-009 passed six finite-stretch cases. TEST-SYS-015 passed four 
 AI vs human: Lingga asked to finish every remaining G6 test. OpenCode wrote and ran them. No production RTL, agreed specification, or gate approval changed.
 Problems: The remaining G6 tests need a released toolchain (SPEC-PROG-001), a 60 MHz hardening run (SPEC-PHY-001), and Lingga's post-freeze protocol choice (SPEC-PROG-002).
 Next: Ask Lingga about the toolchain, the clock constraint and the post-freeze protocol.
+
+## 2026-11-24: Lingga + OpenCode (TASK-088 to TASK-090)
+Did: Built the released toolchain (`sw/asm.py`, `sw/build.py`, eight sources), the RP2350 driver model, and the post-freeze PS/2 receiver. Set `CLOCK_PERIOD` to 16.667 ns and filled the project metadata so hardening could run.
+Results: TEST-SYS-011, TEST-SYS-010 and TEST-SYS-012 all pass. The assembler matches the model encoding word for word; both host tests load and recover correctly; the PS/2 receiver decoded `1C 53 A6` with odd parity on frozen revision 42e7f8c. Hardening could not start because Docker Desktop was not running.
+AI vs human: Lingga approved the toolchain, the 60 MHz constraint and the PS/2 choice. OpenCode did the work and recorded the results. CHG-016 (encoding freeze) still awaits approval.
+Problems: TEST-SYS-001 and SPEC-PHY-001 need the routing run; nothing else is open for G6.
+Next: Start Docker Desktop, run hardening, and record routed timing and tile fit.

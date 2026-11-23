@@ -72,6 +72,7 @@ context 1. Pins are `p0`..`p7`. Delays and offsets are in 60 MHz cycles.
 | `examples/ws2812.asm` | WS2812 output, pad 0 |
 | `examples/onewire.asm` | 1-Wire READ ROM, open-drain pad 0 |
 | `examples/rc5.asm` | RC5 receive, pad 6 |
+| `examples/ps2_receive.asm` | PS/2 host-to-device receive, clock on pad 6, data on pad 7 |
 
 Directives: `.entry <label|number>` (repeatable), `.owners <mask0>, <mask1>`,
 `.open_drain <mask>`. `#` starts a comment.
