@@ -604,3 +604,10 @@ Results: Boolector proved the base case and temporal induction. Equal external i
 AI vs human: Lingga approved continuing the proof. OpenCode built and ran it and recorded the result. No production RTL, agreed specification, or gate approval changed.
 Problems: The proof is for digital RTL. It does not cover routed timing or analog reset behavior.
 Next: Verify UART TX framing and bit periods in TEST-SYS-004.
+
+## 2026-11-23: Lingga + OpenCode (TASK-080)
+Did: Loaded the G4 UART TX example over 1 MHz SPI at all five specified baud rates. Compared the value and enable on pad 5 with the model each clock and decoded the observed frames with the UART monitor.
+Results: TEST-SYS-004 passed at all rates. The monitor decoded 25 frames and measured 150 single-bit intervals, including stop-to-start transitions. Maximum bit-period error was 0.032% against the ±1% limit. TX held idle high in `DONE` and released on `STOP`.
+AI vs human: Lingga approved continuing with UART TX verification. OpenCode implemented and ran the test. No production RTL, agreed specification, or gate approval changed.
+Problems: The test covers RTL simulation at a 60 MHz clock, not board signal quality or routed timing.
+Next: Verify UART RX baud-error tolerance, start-edge phase, and continuous receive with `READN` in TEST-SYS-005.

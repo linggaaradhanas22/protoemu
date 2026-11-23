@@ -637,3 +637,12 @@ The loader, program store, and both FIFO contexts passed induction. The whole-ch
 Prove a relation between the two copies at the block boundaries. Compare live data only, and use the relation to prove pin equality after reset.
 
 The `compose` proof passed the base case and temporal induction. TEST-SYS-002 now passes. No production RTL changed.
+
+### TASK-080 — Verify UART transmit framing and bit timing
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-004, SPEC-UART-001
+- Blocked by: none
+Load the UART TX example and payload through the SPI pins at all five specified baud rates. Check framing with an independent UART monitor and compare the TX pin and enable to the model on every clock.
+
+TEST-SYS-004 passed at all five rates. The worst measured bit-period error was 0.032%, within the ±1% limit. The UART monitor decoded all 25 frames, and the pin trace matched the G4 model. No production RTL changed.

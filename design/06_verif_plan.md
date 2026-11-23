@@ -224,11 +224,24 @@ Toggling `ena` alone does not model this test's power loss.
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_reload_without_retained_state`. At 60 MHz with 1 MHz host SPI, program A drove pad 0 high and left an unread reply. Program B loaded on a separate instance that had never been clocked or reset. It sampled pad 3, drove and released open-drain pad 6, drove pad 5 high, and returned its own sample exactly once. Both pin traces matched the reference model clock by clock.
 
 ### TEST-SYS-004 — UART TX framing and bit periods
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-UART-001
+- Run: test_uart_tx_framing
 Load the UART TX example and send consecutive `0x55` bytes at each listed rate. Measure the bit periods between transitions, including the stop-to-start transition.
 Send `0x80` and `0x01` to check bit order. Pass if an independent UART monitor decodes the expected bytes and all measured periods meet the tolerance.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_uart_tx_framing` passed at all five rates. Each run loaded the image and payload over 1 MHz SPI and transmitted `55 55 55 80 01` on pad 5. The UART monitor decoded all five frames, including start, stop and LSB-first order. The TX value and enable matched the G4 model on every checked clock. The pad held idle high in `DONE` and released on `STOP`.
+
+| Baud | Bit period (60 MHz clocks) | Absolute error |
+|---:|---:|---:|
+| 9600 | 6250 | 0% |
+| 19200 | 3125 | 0% |
+| 38400 | 1562 | 0.032% |
+| 57600 | 1042 | 0.032% |
+| 115200 | 521 | 0.032% |
+
+The monitor measured 30 single-bit intervals per rate, including stop-to-start transitions. These results are for RTL simulation, not board or routed timing.
 
 ### TEST-SYS-005 — UART RX baud mismatch and start phase
 - Status: planned

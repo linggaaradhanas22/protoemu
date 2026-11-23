@@ -19,6 +19,7 @@ bash scripts/sim.sh COCOTB_TEST_FILTER=test_shared_issue_deadlines
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interface
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_reset_state_independence
 bash scripts/sim.sh COCOTB_TEST_FILTER=test_reload_without_retained_state
+bash scripts/sim.sh COCOTB_TEST_FILTER=test_uart_tx_framing
 ```
 
 The smoke test and pad rotation matrix use only external pins, with a 60 MHz chip clock and 1 MHz host SPI. The precise release-edge cases use faster host SPI to place a frame close at a specific clock edge. The contention test observes internal handshakes, compares pin and capture traces with the G4 model, and seeds the cycle counter to reach wrap quickly. These tests do not measure board SPI margins or exercise production firmware.
