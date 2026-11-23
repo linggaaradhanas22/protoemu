@@ -625,3 +625,10 @@ Results: TEST-SYS-006 passed all eight cases. The independent target decoded MOS
 AI vs human: Lingga approved continuing with SPI verification. OpenCode implemented and ran the test and recorded the results. No production RTL, agreed specification, or gate approval changed.
 Problems: The result covers digital RTL at a 60 MHz clock. Board timing and electrical margins remain open.
 Next: Verify I2C Standard and Fast mode timing and open-drain drive in TEST-SYS-007.
+
+## 2026-11-23: Lingga + OpenCode (TASK-083)
+Did: Ran Standard- and Fast-mode I2C traffic through the wrapper with ideal pull-ups, as a STOP followed by a new START and as a repeated START. Measured the resolved bus against every row of the timing table.
+Results: TEST-SYS-007 passed all four cases. Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz. The tightest margin was 13 clocks in Standard mode and 3 clocks in Fast mode. The chip only pulled low or released, and the monitor rejects wrong-rate traffic and false stretch claims. The full cocotb regression passed all 19 tests, and RTL lint is clean.
+AI vs human: Lingga approved continuing with I2C verification. OpenCode implemented and ran the test and recorded the results. No production RTL, agreed specification, or gate approval changed.
+Problems: Pull-ups are ideal in simulation. Board rise and fall times remain open under the electrical checks.
+Next: Verify I2C read/write and ACK/NACK handling in TEST-SYS-008.

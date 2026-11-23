@@ -664,3 +664,12 @@ TEST-SYS-005 passed all 810 baud-error and phase cases. The continuous 64-byte r
 Exchange two bytes in each direction at 100 kHz and 1 MHz in modes 0 through 3. Check both data directions and the pin timing against the reference and the independent SPI target.
 
 TEST-SYS-006 passed all eight cases. Both directions carried the expected asymmetric bytes, and every half-period equalled nominal. The monitor rejects a wrong sample edge or half-period. The full cocotb regression passed all 18 tests, and nine Python SPI/UART model tests passed. No production RTL changed.
+
+### TASK-083 — Verify I2C bus timing and open-drain drive
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-007, SPEC-I2C-001
+- Blocked by: none
+Run Standard- and Fast-mode traffic with ideal pull-ups, using consecutive transactions and a repeated START. Measure the resolved bus intervals against the timing table and check that the chip never drives either line high.
+
+TEST-SYS-007 passed all four cases. Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz. The tightest table margin was 13 clocks in Standard mode and 3 clocks in Fast mode, and the chip never drove either line high. The monitor rejects wrong-rate traffic and false stretch claims. The full cocotb regression passed all 19 tests. No production RTL changed.

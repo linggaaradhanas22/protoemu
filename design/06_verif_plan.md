@@ -275,12 +275,24 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_spi_mode_matrix` pass
 The same monitor rejects a deliberately wrong mode or a half-period changed by two clocks, so the pass is not vacuous. These results are for RTL simulation, not board or routed timing.
 
 ### TEST-SYS-007 — I2C timing and open-drain drive
-- Status: planned
+- Status: passing
 - Level: system
 - Verifies: SPEC-I2C-001
+- Run: test_i2c_bus_timing
 Connect an I2C target model and resolve SDA and SCL with ideal pull-ups. Run unstretched traffic in both modes.
 Include consecutive transactions and a repeated START. Measure every applicable interval in the timing table at the resolved signals.
 Pass if all measured intervals meet the limits and the chip never drives either line high.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_bus_timing` passed four cases: Standard and Fast mode, each as a STOP followed by a new START and as a repeated START. The independent target acknowledged every byte and returned `0x3A 0xD2`; the controller reported success. The monitor checked each row of the table at the resolved bus signals, including the 95–100 kHz and 380–400 kHz bit-rate windows, low and high minima, setup and hold times, and bus-free time after STOP. No DUT write drove either line high; the chip only pulled low or released.
+
+| Mode and shape | SCL rate | Shortest SCL low | Shortest SCL high | Tightest table margin |
+|---|---:|---:|---:|---:|
+| Standard, STOP then START | 97.9 kHz | 310 clocks (5.17 µs) | 303 clocks (5.05 µs) | 13 clocks |
+| Standard, repeated START | 97.9 kHz | 310 clocks (5.17 µs) | 303 clocks (5.05 µs) | 13 clocks |
+| Fast, STOP then START | 392.2 kHz | 94 clocks (1.57 µs) | 59 clocks (0.98 µs) | 3 clocks |
+| Fast, repeated START | 392.2 kHz | 94 clocks (1.57 µs) | 59 clocks (0.98 µs) | 3 clocks |
+
+The same monitor rejects Fast-mode traffic under Standard-mode limits and rejects a trace that claims stretching without any. Pad transitions and capture samples matched the G4 reference. Pull-up rise time is ideal in simulation; board rise and fall times remain part of the electrical checks.
 
 ### TEST-SYS-008 — I2C read/write and ACK handling
 - Status: planned
