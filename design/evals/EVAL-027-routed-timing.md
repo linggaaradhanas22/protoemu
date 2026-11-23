@@ -36,6 +36,27 @@ Reports are in [`reports/harden/20261124_0650`](../../reports/harden/20261124_06
 The design does **not** meet SPEC-PHY-001 at 60 MHz. The shortfall is large at
 the slow corner: −4.054 ns, or about 24 % of the 16.667 ns period.
 
+## Diagnosis
+
+Every one of the 1,000 setup paths in the report (the report limit; 1,177
+endpoints fail in total) starts at `rst_n`. The worst path begins with the
+SDC's 3.333 ns input delay, then runs about 17.4 ns through reset-enable logic
+and reaches a flop data pin at about 20.7 ns against a 16.667 ns period.
+
+The cause is the reset style: every block writes `if (!rst_n)` inside a
+`always @(posedge clk)` block, and several fold `rst_n` into a `clear` wire
+that also includes flush and fault. Synthesis therefore treats reset as
+synchronous data and builds a reset-enable mux on every flop, so `rst_n`
+fans out through combinational logic to about 5,000 data inputs.
+
+Changing the flops to asynchronous reset (`always @(posedge clk or negedge
+rst_n)`), while keeping flush, fault and start as synchronous enables, moves
+`rst_n` to the flop reset pins and removes it from the data path. That is an
+RTL change and would reopen the frozen revision for TEST-SYS-012.
+
+Zeroing the `rst_n` input delay alone would not fix it: the logic alone is
+about 17.4 ns.
+
 A 50 MHz constraint would still be short by roughly 0.7 ns at the slow corner if
 nothing else changes. A 40 MHz constraint would leave about +4.3 ns. These
 estimates assume the same netlist and repair; a different clock constraint
@@ -43,7 +64,8 @@ changes placement and resizing, so they are not predictions of a rerun.
 
 The failure is not limited to the previously measured core path. It appears
 across the full chip, which adds the loader, four FIFOs and a 4992-terminal
-clock load to the core probe of EVAL-026.
+clock load to the core probe of EVAL-026. The hold failure at the fast corner
+is one endpoint at −0.0097 ns.
 
 ## Limits
 

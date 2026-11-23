@@ -660,3 +660,10 @@ Results: The flow failed timing. Setup is −4.054 ns at the slow corner with 11
 AI vs human: Lingga approved the constraint change and the run. OpenCode ran it and recorded the numbers. The choice between lowering the clock target and changing the RTL is Lingga's.
 Problems: Rough arithmetic puts a 50 MHz target about 0.7 ns short and 40 MHz about 4.3 ns clear, but a new constraint changes placement, so these are not predictions.
 Next: Ask Lingga whether to lower the clock target or change the RTL.
+
+## 2026-11-24: Lingga + OpenCode (EVAL-027 diagnosis)
+Did: Read the post-route timing reports and classified the failing paths.
+Results: All 1,000 reported setup paths start at `rst_n`; the worst runs about 17.4 ns through reset-enable logic after a 3.333 ns input delay. Resets are written synchronously, so `rst_n` becomes data on roughly 5,000 flop inputs.
+AI vs human: Lingga asked for the diagnosis before choosing a fix.
+Problems: Moving `rst_n` to asynchronous reset pins changes the RTL and reopens the frozen revision.
+Next: Lingga decides between the asynchronous-reset change and a lower clock.

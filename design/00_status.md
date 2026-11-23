@@ -36,14 +36,14 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Decide how to close the 60 MHz shortfall (EVAL-027): lower the clock target, or change the RTL and rerun.
+1. Decide how to close the 60 MHz shortfall (EVAL-027): convert resets to asynchronous and rerun, or lower the clock target.
 2. Approve or reject CHG-016 (encoding freeze).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
 - **Toolchain:** `sw/asm.py`, `sw/build.py` and seven example sources now exist. TEST-SYS-011 passes. CHG-016 asks you to approve freezing the instruction and host encodings.
-- **Routed timing:** the first 60 MHz run failed: setup −4.054 ns at the slow corner (1177 endpoints), hold −0.0097 ns at the fast corner. DRC, LVS and antenna passed; the 8×4 die is 1724 × 711 µm at 56.8 % utilization. See EVAL-027.
+- **Routed timing:** the first 60 MHz run failed: setup −4.054 ns at the slow corner (1177 endpoints), hold −0.0097 ns at the fast corner. DRC, LVS and antenna passed; the 8×4 die is 1724 × 711 µm at 56.8 % utilization. All 1,000 reported setup paths start at `rst_n` because reset is used synchronously. See EVAL-027.
 - **Post-freeze protocol:** TEST-SYS-012 passes with a PS/2 receiver on the frozen revision `42e7f8c`. Any RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
