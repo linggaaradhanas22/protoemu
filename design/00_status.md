@@ -3,8 +3,8 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-24 (TASK-091)
-**Current stage:** G6 (integration and system verification)
+**Last updated:** 2026-11-24 (TASK-092)
+**Current stage:** G6 (integration and system verification); 29 of 30 tests pass, routed timing open
 
 ## Gates
 
@@ -43,7 +43,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 
 ## Open questions for Lingga
 - **Toolchain:** `sw/asm.py`, `sw/build.py` and seven example sources now exist. TEST-SYS-011 passes. CHG-016 asks you to approve freezing the instruction and host encodings.
-- **Routed timing:** hold is fixed, but setup still fails at the slow corner: −4.786 ns, 1,167 endpoints. The reset no longer drives the worst path; the remaining shortfall is the core's combinational execute path, and 996 reports are reset-recovery checks. Lingga chose to pipeline the core later; TEST-SYS-001 stays failing until then. EVAL-028 records all three runs.
+- **Routed timing:** hold is fixed, but setup still fails at the slow corner: −4.786 ns, 1,167 endpoints. The reset no longer drives the worst path; the remaining shortfall is the core's combinational execute path, and 996 reports are reset-recovery checks. Lingga chose to pipeline the core later; TEST-SYS-001 stays failing until then. EVAL-028 records all three runs. The full suite now passes 29 of 30 tests; only this one fails.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

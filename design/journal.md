@@ -695,3 +695,10 @@ Results: Lingga chose to pipeline the core execute stage, scheduled later. TEST-
 AI vs human: Lingga made the decision; OpenCode recorded it.
 Problems: The chip does not meet 60 MHz yet.
 Next: Finish the final regression and commit; pipeline the core in a later session.
+
+## 2026-11-24: Lingga + OpenCode (final G6 regression)
+Did: Ran the complete suite on the final asynchronous-reset RTL.
+Results: 29 of 30 tests pass, including both non-target benchmarks, the toolchain, the host driver, PS/2 and every protocol test. Only `test_routed_timing` fails, because the routed design misses 60 MHz. Trace check is clean; the two known DEC-002 history warnings remain.
+AI vs human: OpenCode ran the suite and recorded it. Lingga had deferred the core pipeline.
+Problems: G6 cannot close until the pipeline lands and hardening passes.
+Next: Pipeline the core execute stage (TASK-092) in a later session.
