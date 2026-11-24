@@ -45,7 +45,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 ## Open questions for Lingga
 - **Toolchain:** `sw/asm.py`, `sw/build.py` and seven example sources now exist. TEST-SYS-011 passes. CHG-016 asks you to approve freezing the instruction and host encodings.
 - **Routed timing:** the first 60 MHz run failed because every setup path starts at `rst_n` (EVAL-027). [CHG-017](changes/CHG-017-async-reset.md) converts the flops to asynchronous resets; the 60 MHz rerun is pending.
-- **Post-freeze protocol:** TEST-SYS-012 passed on revision `42e7f8c`. The asynchronous-reset change (CHG-017) alters the RTL, so the test will rerun on the new revision and the freeze will be re-recorded.
+- **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `59205c9` after the asynchronous-reset change. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
 - **SPI verification:** All four modes passed at 100 kHz and 1 MHz in RTL simulation, with every half-period exactly nominal. Board timing and electrical margins remain unverified.

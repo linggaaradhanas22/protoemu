@@ -371,7 +371,7 @@ Record the frozen RTL revision and compare the chosen transaction against the do
 Build and load the program through the released tools. Run it on the frozen revision against an independent peer model or pin-trace checker.
 Pass if the payload and pin timing match and the hardware and programming model remain unchanged. Check that the emulator handles protocol timing and decisions without host assistance during the transaction.
 
-Frozen revision: `42e7f8c`. Lingga chose PS/2 on 2026-11-24, before the program was written. Any RTL change reopens this test.
+Frozen revision: `59205c9`. Lingga chose PS/2 on 2026-11-24, before the program was written. The asynchronous-reset change (CHG-017) moved the freeze to this revision; the test passed on it. Any further RTL change reopens this test.
 
 Chosen transaction: a PS/2 host-to-device receiver on open-drain pads 6 (clock) and 7 (data). Three 11-bit frames carrying `1C 53 A6`, each start 0, eight data bits LSB first, odd parity, stop 1. Host clock 12.5 kHz (80 µs period; 40 µs low, 30 µs high). The device samples 8 cycles after each falling edge, checks parity and stop, and reports each byte over `host_put`. It must not drive either line.
 
