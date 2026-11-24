@@ -51,8 +51,9 @@ module timed_drive (
         end
 
         // Clearing live is sufficient: invalid slot data cannot reach either interface.
-        always @(posedge clk) begin
-            if (!enabled) live[i] <= 0;
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) live[i] <= 0;
+            else if (flush) live[i] <= 0;
             else if (allocate) begin
                 live[i] <= 1;
                 due_at[i] <= drive_deadline;

@@ -20,16 +20,22 @@ module program_store (
     output reg  [23:0] fetch_instruction
 );
     reg [23:0] words [0:127];
+    reg reset_released;
     wire fetch_enabled = fetch_req_valid && running && image_valid && !load_active;
     wire in_image = {1'b0, fetch_pc} < word_count;
 
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) reset_released <= 1'b0;
+        else reset_released <= 1'b1;
+    end
+
     // The loader must rewrite the whole declared image before making it executable.
     always @(posedge clk) begin
-        if (rst_n && prog_write_valid && load_active && !running && !image_valid)
+        if (reset_released && prog_write_valid && load_active && !running && !image_valid)
             words[prog_write_index] <= prog_write_word;
     end
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             fetch_rsp_valid <= 1'b0;
             fetch_rsp_fault <= 1'b0;

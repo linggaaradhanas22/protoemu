@@ -116,7 +116,7 @@ async def test_baseline_examples_from_source(dut):
                             cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     expected = {'uart_tx_115200', 'uart_rx_115200', 'spi_mode0_1mhz', 'i2c_fast_combined',
-                'ws2812', 'onewire', 'rc5'}
+                'ws2812', 'onewire', 'rc5', 'ps2_receive'}
     assert {path.stem for path in OUT.glob('*.hex')} == expected
 
     host = PinHost(dut)

@@ -41,7 +41,7 @@ module timed_capture (
     assign capture_stamp = capture_ready[capture_ctx] ? result_stamp[capture_ctx] : 24'd0;
 
     // Update at the arm edge too: that transition is outside the observation window.
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) previous <= 0;
         else previous <= pin_sample;
     end
@@ -70,8 +70,14 @@ module timed_capture (
         assign result_stamp[i] = stamp;
 
         // State protects the slot fields until the next arm or observation writes them.
-        always @(posedge clk) begin
-            if (!enabled || (mine && capture_consume && state == RESULT)) begin
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                state <= EMPTY;
+                guard_open <= 0;
+            end else if (flush) begin
+                state <= EMPTY;
+                guard_open <= 0;
+            end else if (mine && capture_consume && state == RESULT) begin
                 state <= EMPTY;
                 guard_open <= 0;
             end else if (mine && capture_arm && !capture_arm_reject) begin

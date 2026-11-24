@@ -78,7 +78,7 @@ class DriveQueue:
         await Timer(1, unit='ns')
         actual = tuple(self.get(k) for k in ('drive_credit', 'drive_ready', 'drive_reject', 'drive_empty',
                                              'update_mask', 'update_value', 'update_oe'))
-        expected = (credit, ready, reject, not self.pending, mask, value, oe)
+        expected = (credit, ready, reject, True if reset else (not self.pending), mask, value, oe)
         assert actual == expected, f'cycle {self.now:#08x}, request {request}: {actual} != {expected}'
         if disabled:
             self.pending.clear()
@@ -164,7 +164,8 @@ async def flush_and_fault(q):
         await q.reset()
         assert (await q.step(Update(2, 3)))[1]
         assert (await q.step(Update(3, 4)))[1]
-        assert (await q.step(Update(4, 8), flush=not reset, reset=reset)) == (0, 0, 0, 0, 0, 0, 0)
+        assert (await q.step(Update(4, 8), flush=not reset, reset=reset)) == (
+            0, 0, 0, 1 if reset else 0, 0, 0, 0)
         await q.drain(5)
 
     await q.reset()

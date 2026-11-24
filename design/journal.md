@@ -667,3 +667,10 @@ Results: All 1,000 reported setup paths start at `rst_n`; the worst runs about 1
 AI vs human: Lingga asked for the diagnosis before choosing a fix.
 Problems: Moving `rst_n` to asynchronous reset pins changes the RTL and reopens the frozen revision.
 Next: Lingga decides between the asynchronous-reset change and a lower clock.
+
+## 2026-11-24: Lingga + OpenCode (CHG-017)
+Did: Converted every flop to an asynchronous `rst_n` reset, kept flush/fault/start synchronous, and added a reset-released gate to the program-store write enable. Updated the four block tests that assumed a synchronous clear.
+Results: RTL lint passes, all block tests pass, and the composed reset proof still passes. The system suite and a new 60 MHz hardening run are running.
+AI vs human: Lingga chose the asynchronous-reset fix on 2026-11-24 and kept the 60 MHz target.
+Problems: TEST-SYS-012 must rerun on the new frozen revision.
+Next: Finish the system suite and the hardening rerun, then record EVAL-028.

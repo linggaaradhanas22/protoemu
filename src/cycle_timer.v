@@ -10,7 +10,7 @@ module cycle_timer #(
     input  wire             rst_n,
     output reg  [WIDTH-1:0] cycle
 );
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n)
             cycle <= 0;
         else

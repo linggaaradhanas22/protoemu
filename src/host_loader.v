@@ -188,8 +188,16 @@ module host_loader (
     end
 
     // Count every sampled bit, including extra clocks after a complete frame.
-    always @(posedge clk) begin
-        if (!enabled) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cs_prev <= 0; sck_prev <= 0; rx_live <= 0; tx_live <= 0;
+            rx_index <= 0; rx_bit <= 0; rx_shift <= 0; rx_length <= 0;
+            rx_bad_length <= 0; rx_overrun <= 0; opcode <= 0;
+            rx_crc <= 16'hffff; received_crc <= 0; word_low <= 0;
+            word_phase <= 0; word_index <= 0; payload_words <= 0;
+            tx_seen <= 0; tx_pos <= 0;
+            prog_write_valid <= 0; prog_write_index <= 0; prog_write_word <= 0;
+        end else if (!selected) begin
             cs_prev <= 0; sck_prev <= 0; rx_live <= 0; tx_live <= 0;
             rx_index <= 0; rx_bit <= 0; rx_shift <= 0; rx_length <= 0;
             rx_bad_length <= 0; rx_overrun <= 0; opcode <= 0;
@@ -256,8 +264,15 @@ module host_loader (
     end
 
     integer j;
-    always @(posedge clk) begin
-        if (!enabled) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            launched <= 0; have_config <= 0; have_data <= 0; image_valid <= 0;
+            word_count <= 0; enable_ctx <= 0; entry0 <= 0; entry1 <= 0;
+            owner0 <= 0; owner1 <= 0; open_drain <= 0; start <= 0; stop_pending <= 0;
+            build_reply <= 0; gather <= 0; deferred_pop <= 0; reply_ctx <= 0;
+            reply_status <= 0; reply_length <= 0; reply_body <= 0; reply_crc <= 16'hffff;
+            crc_index <= 0; host_ready <= 0;
+        end else if (!selected) begin
             launched <= 0; have_config <= 0; have_data <= 0; image_valid <= 0;
             word_count <= 0; enable_ctx <= 0; entry0 <= 0; entry1 <= 0;
             owner0 <= 0; owner1 <= 0; open_drain <= 0; start <= 0; stop_pending <= 0;

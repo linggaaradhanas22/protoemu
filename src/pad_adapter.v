@@ -22,7 +22,7 @@ module pad_adapter (
     assign {selected, host_mosi, host_sck, host_cs_n, pin_sample} = input_sync;
     assign uo_out = {3'b0, ready_q, miso_q, 3'b0};
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             input_meta <= {4'b0001, 8'b0}; // CS idles high during reset.
             input_sync <= {4'b0001, 8'b0};
@@ -33,20 +33,27 @@ module pad_adapter (
     end
 
     // Protocol safety does not suppress host replies after STOP or a core fault.
-    always @(posedge clk) begin
-        if (!rst_n || !selected) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             miso_q <= 0;
             ready_q <= 0;
-        end else begin
-            miso_q <= host_miso;
-            ready_q <= host_ready;
-        end
-        if (!rst_n || !selected || safe) begin
+            uio_out <= 0;
+            uio_oe <= 0;
+        end else if (!selected) begin
+            miso_q <= 0;
+            ready_q <= 0;
             uio_out <= 0;
             uio_oe <= 0;
         end else begin
-            uio_out <= (uio_out & ~update_mask) | (update_value & update_mask & ~open_drain);
-            uio_oe <= (uio_oe & ~update_mask) | (update_oe & update_mask & ~(open_drain & update_value));
+            miso_q <= host_miso;
+            ready_q <= host_ready;
+            if (safe) begin
+                uio_out <= 0;
+                uio_oe <= 0;
+            end else begin
+                uio_out <= (uio_out & ~update_mask) | (update_value & update_mask & ~open_drain);
+                uio_oe <= (uio_oe & ~update_mask) | (update_oe & update_mask & ~(open_drain & update_value));
+            end
         end
     end
 

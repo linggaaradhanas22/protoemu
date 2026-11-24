@@ -285,13 +285,14 @@ module issue_core (
         end
     end
 
-    wire clear = !rst_n || flush || fault_pending || launch;
+    // rst_n clears the flops asynchronously; flush, fault and launch clear them on the clock.
     genvar r;
     generate for (r = 0; r < 16; r = r + 1) begin : reg_slot
         localparam [0:0] BANK = r[3];
         localparam [2:0] NUM = r[2:0];
-        always @(posedge clk) begin
-            if (clear) regs[r] <= 0;
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) regs[r] <= 0;
+            else if (flush || fault_pending || launch) regs[r] <= 0;
             else if (retire && ctx == BANK) begin
                 if (wr_reg && rd == NUM) regs[r] <= word_out;
                 if (wr_offset && NUM == 0) regs[r] <= offset_out[15:0];
@@ -304,19 +305,35 @@ module issue_core (
     end endgenerate
 
     integer i;
-    always @(posedge clk) begin
-        if (clear) begin
-            started <= rst_n && launch;
-            active <= rst_n && launch ? enable_ctx : 2'd0;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            started <= 0;
+            active <= 2'd0;
             fault_pending <= 0;
-            faulted <= rst_n && fault_pending;
-            if (!rst_n || !fault_pending) begin
+            faulted <= 0;
+            fault_ctx <= 0; fault_pc <= 0; fault_cause <= 0;
+            fetch_live <= 0; fetch_ctx <= 0; fetch_overflow <= 0;
+            redirect <= 0; rr_next <= 0; stamp_valid <= 0; guard_open <= 0;
+            pc[0] <= 8'd0;
+            pc[1] <= 8'd0;
+            for (i = 0; i < 2; i = i + 1) begin
+                depth[i] <= 0; ret0[i] <= 0; ret1[i] <= 0;
+                saved_stamp[i] <= 0; wait_kind[i] <= NONE; wait_rd[i] <= 0;
+                wait_op[i] <= 0; wait_mode[i] <= 0; wait_target[i] <= 0;
+                wait_mask[i] <= 0; wait_value[i] <= 0; wait_oe[i] <= 0; wait_word[i] <= 0;
+            end
+        end else if (flush || fault_pending || launch) begin
+            started <= launch;
+            active <= launch ? enable_ctx : 2'd0;
+            fault_pending <= 0;
+            faulted <= fault_pending;
+            if (!fault_pending) begin
                 fault_ctx <= 0; fault_pc <= 0; fault_cause <= 0;
             end
             fetch_live <= 0; fetch_ctx <= 0; fetch_overflow <= 0;
             redirect <= 0; rr_next <= 0; stamp_valid <= 0; guard_open <= 0;
-            pc[0] <= rst_n && launch ? {1'b0, entry0} : 8'd0;
-            pc[1] <= rst_n && launch ? {1'b0, entry1} : 8'd0;
+            pc[0] <= launch ? {1'b0, entry0} : 8'd0;
+            pc[1] <= launch ? {1'b0, entry1} : 8'd0;
             for (i = 0; i < 2; i = i + 1) begin
                 depth[i] <= 0; ret0[i] <= 0; ret1[i] <= 0;
                 saved_stamp[i] <= 0; wait_kind[i] <= NONE; wait_rd[i] <= 0;

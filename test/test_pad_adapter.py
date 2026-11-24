@@ -34,7 +34,11 @@ class Pads:
         for name, value in inputs.items():
             getattr(self.dut, name).value = value
         await Timer(3, unit='ns')
-        assert self.read(PINS + OUTPUTS) == before, 'a port changed without a sampling edge'
+        if inputs.get('rst_n') == 0:
+            # Asynchronous reset clears the registered outputs without a clock edge.
+            assert self.read(OUTPUTS) == (0, 0, 0), 'asynchronous reset must release the outputs'
+        else:
+            assert self.read(PINS + OUTPUTS) == before, 'a port changed without a sampling edge'
         await tick(self.dut.clk)
         assert self.read(('uo_out',))[0] & ~0x18 == 0
         return self.read(PINS), self.read(OUTPUTS)

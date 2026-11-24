@@ -70,8 +70,11 @@ module host_payload (
         assign eg_count[i] = eg_used;
         assign peek_word[i] = {2'b0, host_peek} < eg_used ? egress[peek_addr] : 16'd0;
 
-        always @(posedge clk) begin
-            if (!rst_n || clear) begin
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                in_head <= 0; in_tail <= 0; in_used <= 0; staged <= 0;
+                eg_head <= 0; eg_tail <= 0; eg_used <= 0;
+            end else if (clear) begin
                 in_head <= 0; in_tail <= 0; in_used <= 0; staged <= 0;
                 eg_head <= 0; eg_tail <= 0; eg_used <= 0;
             end else begin

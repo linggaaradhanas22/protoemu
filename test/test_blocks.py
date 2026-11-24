@@ -13,7 +13,7 @@ async def tick(clk):
 
 @cocotb.test()
 async def test_cycle_timer_wrap(dut):
-    """TEST-UNIT-005: synchronous reset and pre-edge counts across wrap."""
+    """TEST-UNIT-005: asynchronous reset and pre-edge counts across wrap."""
     clk = dut.timer_clk
     rst_n = dut.timer_rst_n
     clk.value = 0
@@ -47,8 +47,9 @@ async def test_cycle_timer_wrap(dut):
 
     rst_n.value = 0
     await Timer(5, unit="ns")
-    assert int(dut.cycle.value) == 260
-    assert int(dut.short_cycle.value) == (260 & mask)
+    # The reset is asynchronous: the counter clears without a clock edge.
+    assert int(dut.cycle.value) == 0
+    assert int(dut.short_cycle.value) == 0
     await tick(clk)
     assert int(dut.cycle.value) == int(dut.short_cycle.value) == 0
     await tick(clk)
@@ -91,7 +92,11 @@ async def test_program_store_visibility(dut):
         for name, value in inputs.items():
             getattr(dut, name).value = value
         await Timer(5, unit="ns")
-        assert response() == previous, "response changed before the clock edge"
+        if inputs.get("prog_rst_n") == 0:
+            # Asynchronous reset clears the registered response without a clock edge.
+            assert response() == idle, "asynchronous reset must clear the response"
+        else:
+            assert response() == previous, "response changed before the clock edge"
         await tick(clk)
         assert response() == expected, f"wrong registered response for {inputs}"
         previous = expected
