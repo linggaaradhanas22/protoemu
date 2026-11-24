@@ -19,7 +19,7 @@ module timed_drive (
     wire [3:0] due, free_slot, conflict;
     wire [7:0] due_mask [0:3], due_value [0:3], due_oe [0:3];
 
-    wire enabled = rst_n && !flush;
+    wire enabled = !flush;
     wire [7:0] owner = drive_ctx ? owner1 : owner0;
     wire [23:0] delta = drive_deadline - cycle;
     wire legal = delta != 0 && !delta[23] && drive_mask != 0 &&

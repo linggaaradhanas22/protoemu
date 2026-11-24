@@ -54,7 +54,8 @@ module host_loader (
 
     reg cs_prev, sck_prev;
     reg rx_live, tx_live, launched, have_config, have_data, stop_pending;
-    wire enabled = rst_n && selected;
+    // Reset clears the frame state asynchronously; selection is the synchronous gate.
+    wire enabled = selected;
     wire begin_frame = enabled && cs_prev && !host_cs_n;
     wire close_frame = enabled && !cs_prev && host_cs_n;
     wire rise = !host_cs_n && host_sck && !sck_prev;

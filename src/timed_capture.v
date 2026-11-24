@@ -24,7 +24,7 @@ module timed_capture (
     reg [7:0] previous;
     wire [1:0] occupied, result_bit, result_expired;
     wire [23:0] result_stamp [0:1];
-    wire enabled = rst_n && !flush;
+    wire enabled = !flush;
     wire [23:0] distance = capture_target - cycle;
     wire future_target = distance != 0 && !distance[23];
     wire guarded_level = capture_mode == LEVEL && capture_guarded;

@@ -98,10 +98,10 @@ module issue_core (
     endfunction
 
     wire launch = start && !started && !faulted && !flush;
-    wire go = rst_n && started && !flush && !fault_pending && !faulted;
+    wire go = started && !flush && !fault_pending && !faulted;
     assign done = go && active == 0 && drive_empty;
     assign running = go && !done;
-    assign fault_safe = rst_n && fault_pending;
+    assign fault_safe = fault_pending;
 
     wire [1:0] runnable, pending_future, guard_hit;
     genvar k;

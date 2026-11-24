@@ -45,7 +45,7 @@ module host_payload (
         wire mine = host_ctx == CTX;
         wire aborting = host_abort;
         wire committing = mine && host_commit && !aborting;
-        wire can_write = rst_n && !clear && !aborting && !committing;
+        wire can_write = !clear && !aborting && !committing;
         wire write_one = mine && host_write && write_ready[i];
         wire stage_one = mine && host_stage && stage_ready[i] && !write_one;
         wire last_word = committing && host_commit_word && staged < 4 && in_used + {1'b0, staged} < 8;
