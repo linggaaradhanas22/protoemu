@@ -24,6 +24,13 @@ outputs clear immediately instead of at the next rising edge. SPEC-RST-001
 still holds. The block unit tests were updated to expect the asynchronous
 clear.
 
+The first retry still failed setup because `rst_n` reached flop data through
+combinational enables: the loader's `flush` and `enabled`, the drive and
+capture `enabled`, the core's `go` and `fault_safe`, and the payload
+`can_write`. Those signals now depend only on `selected`, `flush`, fault and
+start. Queue capacity no longer drops during reset; the flops are held by
+their reset pins instead.
+
 ## Evidence
 
 - EVAL-027: all 1,000 reported setup paths start at `rst_n`; the worst spends

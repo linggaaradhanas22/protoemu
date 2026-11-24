@@ -674,3 +674,10 @@ Results: RTL lint passes, all block tests pass, and the composed reset proof sti
 AI vs human: Lingga chose the asynchronous-reset fix on 2026-11-24 and kept the 60 MHz target.
 Problems: TEST-SYS-012 must rerun on the new frozen revision.
 Next: Finish the system suite and the hardening rerun, then record EVAL-028.
+
+## 2026-11-24: Lingga + OpenCode (CHG-017 follow-up)
+Did: The first asynchronous-reset hardening run still showed 1177 setup violations starting at `rst_n`. Traced them to combinational enables that still included `rst_n`: the loader's `flush`/`enabled`, drive and capture `enabled`, the core's `go` and `fault_safe`, and the payload `can_write`. Removed `rst_n` from all of them and updated the drive-queue model accordingly.
+Results: Lint, all block tests, reset, host and PS/2 tests pass. A second 60 MHz hardening run, RC5 and the UART tolerance sweep are running.
+AI vs human: Lingga approved the reset change; this refinement stays inside it.
+Problems: The first retry only fixed hold (0 violations) and left setup at −3.985 ns because of these enables.
+Next: Record the second hardening result as EVAL-028.

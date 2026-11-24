@@ -60,7 +60,7 @@ class DriveQueue:
 
         disabled = flush or reset or self.fault_pending
         due = [e for e in self.pending if e.deadline == self.now and not disabled]
-        credit = not disabled and len(self.pending) - len(due) < 4
+        credit = not (flush or self.fault_pending) and len(self.pending) - len(due) < 4
         mask, value, oe = 0, 0, 0
         for e in due:
             assert not mask & e.mask
@@ -164,8 +164,8 @@ async def flush_and_fault(q):
         await q.reset()
         assert (await q.step(Update(2, 3)))[1]
         assert (await q.step(Update(3, 4)))[1]
-        assert (await q.step(Update(4, 8), flush=not reset, reset=reset)) == (
-            0, 0, 0, 1 if reset else 0, 0, 0, 0)
+        expected = ((1, 1, 0, 1, 0, 0, 0) if reset else (0, 0, 0, 0, 0, 0, 0))
+        assert (await q.step(Update(4, 8), flush=not reset, reset=reset)) == expected
         await q.drain(5)
 
     await q.reset()
