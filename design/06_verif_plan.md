@@ -192,7 +192,7 @@ Check that `project.clock_hz` is `60000000` and the timing constraint for `clk` 
 Review the final setup and hold reports at each corner required by the shuttle flow.
 Pass if all required corners have nonnegative setup and hold slack and no synchronous path lacks an intended timing constraint.
 
-RTL evidence: the first full-chip run on 2026-11-24 (commit `d16b941`, `CLOCK_PERIOD` 16.667 ns) failed. Setup was −4.054 ns with 1177 violating endpoints at `nom_slow_1p08V_125C`; hold was −0.0097 ns at `nom_fast_1p32V_m40C`. Typical and fast setup passed. DRC, LVS and antenna passed. See [EVAL-027](../evals/EVAL-027-routed-timing.md) and [the run summary](../../reports/harden/20261124_0650/README.md). The 60 MHz target is not met, so this test stays failing until the RTL or the clock target changes.
+RTL evidence: the first full-chip run on 2026-11-24 (commit `d16b941`, `CLOCK_PERIOD` 16.667 ns) failed. Setup was −4.054 ns with 1177 violating endpoints at `nom_slow_1p08V_125C`; hold was −0.0097 ns at `nom_fast_1p32V_m40C`. Typical and fast setup passed. DRC, LVS and antenna passed. See [EVAL-027](../evals/EVAL-027-routed-timing.md) and [the run summary](../../reports/harden/20261124_0650/README.md). The asynchronous-reset work (CHG-017) fixed hold but left setup at −4.786 ns with 1167 endpoints; the worst path is now register to register and 996 reports are reset recovery. See [EVAL-028](../evals/EVAL-028-async-reset-timing.md) and [the run summary](../../reports/harden/20261124_1106/README.md). The 60 MHz target is not met, so this test stays failing until the RTL gains a pipeline stage or the clock target changes.
 
 ### TEST-SYS-002 — Reset from different prior states
 - Status: passing
@@ -371,7 +371,7 @@ Record the frozen RTL revision and compare the chosen transaction against the do
 Build and load the program through the released tools. Run it on the frozen revision against an independent peer model or pin-trace checker.
 Pass if the payload and pin timing match and the hardware and programming model remain unchanged. Check that the emulator handles protocol timing and decisions without host assistance during the transaction.
 
-Frozen revision: `59205c9`. Lingga chose PS/2 on 2026-11-24, before the program was written. The asynchronous-reset change (CHG-017) moved the freeze to this revision; the test passed on it. Any further RTL change reopens this test.
+Frozen revision: `1ad975f`. Lingga chose PS/2 on 2026-11-24, before the program was written. The asynchronous-reset work (CHG-017) moved the freeze to this revision; the test passed on it. Any further RTL change reopens this test.
 
 Chosen transaction: a PS/2 host-to-device receiver on open-drain pads 6 (clock) and 7 (data). Three 11-bit frames carrying `1C 53 A6`, each start 0, eight data bits LSB first, odd parity, stop 1. Host clock 12.5 kHz (80 µs period; 40 µs low, 30 µs high). The device samples 8 cycles after each falling edge, checks parity and stop, and reports each byte over `host_put`. It must not drive either line.
 

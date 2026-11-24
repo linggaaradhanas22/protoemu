@@ -737,6 +737,15 @@ Set the clock constraint to 16.667 ns and run the full hardening flow; record ti
 
 The run failed timing: setup −4.054 ns at the slow corner (1177 endpoints) and hold −0.0097 ns at the fast corner. DRC, LVS and antenna passed. Recorded in EVAL-027 and `reports/harden/20261124_0650`. TEST-SYS-001 is marked failing.
 
+### TASK-092 — Pipeline the core execute stage
+- Status: todo
+- Owner: agent
+- Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028
+- Blocked by: none
+Cut the shared execute path with one register stage so the routed design can meet 60 MHz. After the change, rerun the unit and system suites, the reset proof, TEST-SYS-012 on a new frozen revision, and hardening.
+
+Lingga chose this path on 2026-11-24 and asked to do it later. The current RTL stays frozen at `1ad975f` until then; TEST-SYS-001 stays failing at −4.786 ns (EVAL-028).
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent

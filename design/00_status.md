@@ -36,16 +36,15 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Rerun the full regression and a 60 MHz hardening run with asynchronous resets (CHG-017).
-2. Re-record the frozen revision for TEST-SYS-012 after the RTL change.
-3. Approve or reject CHG-016 (encoding freeze).
+1. Pipeline the core execute stage to close the 4.8 ns shortfall (Lingga chose this, scheduled later).
+2. Approve or reject CHG-016 (encoding freeze).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
 - **Toolchain:** `sw/asm.py`, `sw/build.py` and seven example sources now exist. TEST-SYS-011 passes. CHG-016 asks you to approve freezing the instruction and host encodings.
-- **Routed timing:** the first 60 MHz run failed because every setup path starts at `rst_n` (EVAL-027). [CHG-017](changes/CHG-017-async-reset.md) converts the flops to asynchronous resets; the 60 MHz rerun is pending.
-- **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `59205c9` after the asynchronous-reset change. Any further RTL change reopens it.
+- **Routed timing:** hold is fixed, but setup still fails at the slow corner: −4.786 ns, 1,167 endpoints. The reset no longer drives the worst path; the remaining shortfall is the core's combinational execute path, and 996 reports are reset-recovery checks. Lingga chose to pipeline the core later; TEST-SYS-001 stays failing until then. EVAL-028 records all three runs.
+- **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
 - **SPI verification:** All four modes passed at 100 kHz and 1 MHz in RTL simulation, with every half-period exactly nominal. Board timing and electrical margins remain unverified.

@@ -681,3 +681,17 @@ Results: Lint, all block tests, reset, host and PS/2 tests pass. A second 60 MHz
 AI vs human: Lingga approved the reset change; this refinement stays inside it.
 Problems: The first retry only fixed hold (0 violations) and left setup at −3.985 ns because of these enables.
 Next: Record the second hardening result as EVAL-028.
+
+## 2026-11-24: Lingga + OpenCode (EVAL-028)
+Did: Ran two more 60 MHz hardening runs after the reset work, archived the third, and classified the remaining paths.
+Results: Hold is fixed (+0.105 ns worst) in both runs. Setup fell from −4.054 to −3.985 ns with async reset alone, then −4.786 ns after removing rst_n from the enables. The worst path is now register to register at 22.165 ns against 17.38 ns required, through about 15 ALU levels. A further 996 reports are reset recovery.
+AI vs human: OpenCode ran and recorded. The choice between a pipeline stage and a lower clock is Lingga's.
+Problems: 60 MHz still misses by about 4.8 ns; the reset net also needs buffering.
+Next: Ask Lingga whether to pipeline the core or lower the clock.
+
+## 2026-11-24: Lingga + OpenCode (timing decision)
+Did: Presented the three-run timing evidence and the remaining 4.8 ns shortfall.
+Results: Lingga chose to pipeline the core execute stage, scheduled later. TEST-SYS-001 stays failing and G6 stays open until that work lands. The frozen revision stays `1ad975f` in the meantime.
+AI vs human: Lingga made the decision; OpenCode recorded it.
+Problems: The chip does not meet 60 MHz yet.
+Next: Finish the final regression and commit; pipeline the core in a later session.
