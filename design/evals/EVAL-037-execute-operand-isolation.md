@@ -10,9 +10,12 @@ This parallel trial tests whether execute-only operands and address arithmetic c
 (cd ../protoemu-chg022 && bash scripts/lint.sh)
 bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg022 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration
+bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg022
 bash design/evals/EVAL-031/harden.sh 3236099 chg022 --sta-only
 ```
 
 Lint and the three focused tests passed on `3236099`, with no skips. All 11 contention scenarios matched the frozen pin trace. The boundary integration test also passed its STOP, reset, deselect, fault, and reload checks. The cocotb result is in the candidate worktree at `test/sim_build/chg019-compare-3236099d5e39/results.xml` (seed `1795810675`).
 
-Extracted STA is pending. This exploratory run stops after extracted STA. Run the full regression, reset proof, and physical checks before adoption if timing warrants it.
+The candidate reset proof passed its base case and temporal induction with Boolector in 237 s elapsed. The raw status is in `test/sim_build/formal/chg019.4j8AXa/proof/status` in the candidate worktree. The proof checks reset independence, not equivalence to frozen RTL.
+
+Extracted STA is pending. This exploratory run stops after extracted STA. Run the full regression and physical checks before adoption if timing warrants it.

@@ -839,4 +839,4 @@ From the CHG-019 global-route checkpoint, run design and timing repair with a 0.
 - Owner: agent
 - Works on: CHG-022, EVAL-037, BLK-CORE, TEST-UNIT-001, TEST-INT-001, TEST-SYS-001
 - Blocked by: none
-Compare candidate `3236099` to its CHG-021 parent. Lint and all three focused simulations passed. All 11 contention cases matched the frozen pins. Extracted timing is pending.
+Compare candidate `3236099` to its CHG-021 parent. Lint, all three focused simulations, and the composed reset proof passed. All 11 contention cases matched the frozen pins. Extracted timing is pending.

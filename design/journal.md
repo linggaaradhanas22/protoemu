@@ -821,3 +821,10 @@ Results: The frozen baseline reset proof passed in 186 s. The CHG-021 proof pass
 AI vs human: Lingga authorized routine timing work without more approvals while preserving the target and existing constraints. OpenCode recorded and started the isolated trials. No production RTL, encoding, constraint, or gate approval changed.
 Problems: The timing trials are still in progress. The separate baseline reset simulation passed and TEST-SYS-002 is passing for frozen RTL. No routed closure result yet.
 Next: Compare extracted slack at all corners and trace remaining critical paths. Run full sign-off checks on any promising result before adoption.
+
+## 2026-11-28: OpenCode (TASK-102 candidate reset result)
+Did: Reran the composed reset proof on CHG-022 at `3236099`.
+Results: The base case and induction passed in 237 s. The three focused simulations passed earlier, including all 11 frozen pin contention scenarios.
+AI vs human: OpenCode ran the check under Lingga's timing-closure authorization. No production RTL or constraints changed.
+Problems: Routed slack remains open. Passing reset does not establish timing or full equivalence.
+Next: Compare CHG-022 extracted results to its CHG-021 parent before choosing the next change.
