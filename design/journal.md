@@ -849,3 +849,10 @@ Results: CHG-021 slow setup regressed to −4.295 ns with 1,120 violating endpoi
 AI vs human: OpenCode ran these isolated trials under Lingga's timing-closure authorization. No candidate merged and no timing constraints changed.
 Problems: CHG-021 misses 60 MHz. The remaining physical results and the other timing trials are not yet available.
 Next: Compare CHG-022, CHG-023, and CHG-021 with physical repair before choosing the next base.
+
+## 2026-11-28: OpenCode (TASK-104 candidate reset result)
+Did: Checked the composed reset proof for CHG-023 at `c32e04f`.
+Results: The base case and induction passed in 198 s.
+AI vs human: OpenCode recorded the proof under Lingga's timing-closure authorization. No candidate merged.
+Problems: This proof checks reset independence. It does not establish timing closure or equivalence to frozen RTL.
+Next: Compare the extracted timing reports before choosing the next trial.

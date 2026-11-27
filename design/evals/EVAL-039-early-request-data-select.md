@@ -16,4 +16,6 @@ bash design/evals/EVAL-031/harden.sh c32e04f chg023 --sta-only
 
 Lint and all three focused tests passed, with no failures or skips. All 11 contention scenarios matched the frozen pin trace. The integration test also passed its STOP, reset, deselect, fault, and reload checks. The cocotb result is in `test/sim_build/chg019-compare-c32e04f8b669/results.xml` in the candidate worktree (seed `1795815589`).
 
-The reset proof and extracted timing are pending. This STA-only run skips the later physical sign-off steps.
+The candidate reset proof passed its base case and temporal induction with Boolector in 198 s. The status is in `test/sim_build/formal/chg019.gVoyUJ/proof/status` in the candidate worktree. This establishes reset independence for CHG-023, not equivalence to frozen RTL.
+
+Extracted timing is pending. This STA-only run skips the later physical sign-off steps.

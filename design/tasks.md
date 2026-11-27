@@ -855,4 +855,4 @@ Apply the EVAL-036 repair to CHG-021's own global-route checkpoint. Compare extr
 - Owner: agent
 - Works on: CHG-023, EVAL-039, BLK-CORE, TEST-INT-001, TEST-SYS-001
 - Blocked by: none
-Compare candidate `c32e04f` against its CHG-022 parent. Lint and the three focused simulations passed. All 11 contention scenarios matched the frozen pins. The candidate reset proof and extracted STA are pending.
+Compare candidate `c32e04f` against its CHG-022 parent. Lint, the three focused simulations, and the composed reset proof passed. All 11 contention scenarios matched the frozen pins. Extracted STA is pending.
