@@ -1,0 +1,30 @@
+CHG-021 (2cdabb7), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+1000 violating paths in report (not unique endpoints)
+ 452 core -> core: -4.294703 ns (core.wait_kind[0][0] -> core.wait_target[1][2])
+  70 capture -> core: -4.277988 ns (capture.slot[0].state[1] -> core.wait_rd[1][0])
+ 100 core -> capture: -3.840746 ns (core.wait_kind[0][0] -> capture.slot[1].deadline[21])
+ 200 core -> drive: -3.694581 ns (core.wait_kind[0][0] -> drive.due_at[2][10])
+ 176 core -> host: -2.600398 ns (core.wait_kind[0][0] -> host.payload.context_fifo[1].eg_used[3])
+   2 capture -> host: -1.722917 ns (capture.slot[0].state[1] -> host.payload.context_fifo[0].eg_used[3])
+1000 asynchronous checks, 0 failing, worst +9.744747 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.531623 ns
+
+Targeted OpenROAD STA reproduced the unfiltered worst slack (-4.294703 ns).
+
+  Predicate              Mapped cell   Worst setup in (ns)   Worst setup out (ns)
+  core.guard_hit[0]         _60063_              -2.594561              -3.658505
+  core.pending_future[0]   _60064_              -2.523283              -3.453465
+  core.guard_hit[1]         _60065_              -2.501674              -3.108461
+  core.pending_future[1]   _60066_              -2.510893              -2.728072
+
+Each worst incoming path launches from core.wait_kind[0][0] (_58687_).
+Each worst outgoing path ends at core.wait_target[1][2] (_58739_).
+The global worst path reaches the _40651_/S operand mux select just before
+its output at 11.994918 ns, then reaches the destination data pin after
+the _29977_/S write mux. The operand mux's inputs come from core.regs[3]
+and core.regs[11].

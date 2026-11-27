@@ -842,3 +842,10 @@ Results: Worst slow setup improved from −3.072 ns to −2.372 ns. There are st
 AI vs human: OpenCode ran the trials under Lingga's timing-closure authorization. No production settings or RTL changed.
 Problems: The CHG-019 repair trial still misses 60 MHz. It did not run Magic DRC or LVS.
 Next: Compare the CHG-021 and CHG-022 timing reports and the CHG-021 repair run when available.
+
+## 2026-11-28: OpenCode (TASK-099 and TASK-104, timing exploration)
+Did: Compared CHG-021 extracted STA and mapped the worst paths. Built CHG-023 to select request data before late retry qualification, then started the pin, reset, and timing checks.
+Results: CHG-021 slow setup regressed to −4.295 ns with 1,120 violating endpoints. The worst path crosses retry arbitration and an execute operand mux. CHG-023 passed lint and three focused simulations, including all 11 frozen pin contention scenarios.
+AI vs human: OpenCode ran these isolated trials under Lingga's timing-closure authorization. No candidate merged and no timing constraints changed.
+Problems: CHG-021 misses 60 MHz. The remaining physical results and the other timing trials are not yet available.
+Next: Compare CHG-022, CHG-023, and CHG-021 with physical repair before choosing the next base.

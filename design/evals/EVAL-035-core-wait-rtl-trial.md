@@ -30,4 +30,28 @@ The candidate reset proof passed the base case and induction with Boolector in 1
 
 All 16 selected cocotb tests passed, with no failures or skips. The side-by-side simulation matched frozen `1ad975f` at the pins in all 11 contention scenarios. The boundary integration test also passed its STOP, reset, deselect, fault, and reload checks. Results are in `test/sim_build/chg019-compare-2cdabb707767/results.xml` in the candidate worktree (seed `1795810410`).
 
-Routed timing is pending. Once routed, compare all corners and map the paths into and out of the new wait bits. Check whether the wait comparisons still dominate and whether the bottleneck moves to the incoming target, the timer increment, the wait-write select, or the issue logic.
+## Extracted timing
+
+The run at `$HOME/protoemu-chg021.9sQ8oO/runs/chg021` finished routing and extracted STA. The [metrics](EVAL-035/sta-metrics.json) come from the STA step's `state_out.json`, before the later physical sign-off checks finish.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Setup violations |
+|---|---:|---:|---:|
+| Fast | +7.969 | +0.101 | 0 |
+| Typical | +3.404 | +0.277 | 0 |
+| Slow | −4.295 | +0.592 | 1,120 |
+
+Worst setup regressed by 1.117 ns versus CHG-020 and 1.223 ns versus CHG-019. It remains 0.491 ns better than frozen `1ad975f`. Slow total negative slack is −2,739.481 ns. Hold passed at all corners. Routing DRC and the critical disconnected-pin check passed. The 8×4 die is unchanged. No slew violations were reported. Capacitance violations remain at all corners: 46 fast, 43 typical, and 38 slow.
+
+The worst path is `core.wait_kind[0][0]` to `core.wait_target[1][2]`. It crosses the high-fanout arbitration path and the select pin of `_40651_`, a mux between bits from `core.regs[3]` and `core.regs[11]`. The shared timer no longer launches the worst paths in the capped report. Targeted STA also finds setup failures into and out of all four new predicate flops. See the [path summary](EVAL-035/path-counts.txt). Do not adopt standard CHG-021 on this evidence. Compare the operand split and physical repair trials before choosing a base for further work.
+
+```sh
+run="$HOME/protoemu-chg021.9sQ8oO/runs/chg021"
+slow="$run/55-openroad-stapostpnr/nom_slow_1p08V_125C"
+python3 design/evals/EVAL-030/compare.py design/evals/EVAL-033/candidate-metrics.json design/evals/EVAL-035/sta-metrics.json
+python3 design/evals/EVAL-029/summarize_paths.py "$slow/max.rpt" "$run"/52-openroad-fillinsertion/*.nl.v
+python3 design/evals/EVAL-029/summarize_paths.py "$slow/min.rpt" "$run"/52-openroad-fillinsertion/*.nl.v
+pdk_root=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["PDK_ROOT"])' "$run/resolved.json")
+docker run --rm --network none -v "$run:/run:ro" -v "$pdk_root/ihp-sg13cmos5l:/pdk:ro" \
+  -v "$PWD/design/evals/EVAL-035:/eval:ro" --entrypoint openroad ghcr.io/librelane/librelane:3.1.0.dev4 \
+  -no_init -exit /eval/check_wait_sta.tcl
+```

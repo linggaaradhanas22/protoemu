@@ -816,7 +816,7 @@ The arithmetic checks and all eight directed traces matched. CHG-021 proposes an
 - Blocked by: none
 Check the scheduler cut on an isolated branch. Compare exact edges against frozen RTL and compare routed timing against CHG-019 and CHG-020. Do not merge.
 
-Candidate `2cdabb7` passed lint, all 16 selected simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. The 60 MHz hardening run is still in progress.
+Candidate `2cdabb7` passed lint, all 16 selected simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted slow setup regressed to −4.295 ns with 1,120 violating endpoints. Later physical checks are still in progress.
 
 ### TASK-100 — Recheck baseline sign-off prerequisites
 - Status: done
@@ -849,3 +849,10 @@ Compare candidate `3236099` to its CHG-021 parent. Lint, all three focused simul
 - Works on: EVAL-035, EVAL-036, EVAL-038, CHG-021, TEST-SYS-001
 - Blocked by: none
 Apply the EVAL-036 repair to CHG-021's own global-route checkpoint. Compare extracted setup, hold, and critical paths against both unrepaired CHG-021 and repaired CHG-019.
+
+### TASK-104 — Select request data before late retry qualification
+- Status: doing
+- Owner: agent
+- Works on: CHG-023, EVAL-039, BLK-CORE, TEST-INT-001, TEST-SYS-001
+- Blocked by: none
+Compare candidate `c32e04f` against its CHG-022 parent. Lint and the three focused simulations passed. All 11 contention scenarios matched the frozen pins. The candidate reset proof and extracted STA are pending.
