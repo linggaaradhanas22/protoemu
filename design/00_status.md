@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-27 (TASK-094)
+**Last updated:** 2026-11-27 (TASK-095)
 **Current stage:** G6 (integration and system verification); routed timing and reset proof rerun open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate formal reset proof remains open.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Decide [CHG-019](changes/CHG-019-local-control-distribution.md): prototype same-cycle local enable and flush distribution.
+1. Finish the approved [CHG-019](changes/CHG-019-local-control-distribution.md) trial. Compare the candidate with the frozen RTL and review extracted timing before adopting it ([EVAL-031](evals/EVAL-031-local-flush.md)).
 2. Reconsider the core pipeline (TASK-092) only if it is still needed after that trial.
 3. Repeat the composed reset proof before sign-off (TEST-SYS-002).
 
@@ -46,6 +46,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 
 ## Open questions for Lingga
 - **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
+- **CHG-019 candidate:** Verilator lint passed. Synthesis shows 52 fewer capture data pins reachable from `host.enabled`; the core and host counts are unchanged. Routed timing and behavior checks are pending. Frozen RTL on `main` is unchanged.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

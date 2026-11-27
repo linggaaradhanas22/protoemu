@@ -762,6 +762,13 @@ Try post-global-route design and timing repair from the EVAL-029 checkpoint. Com
 
 The isolated run `runs/chg018-postgrt.tH08eA` finished. Slow setup improved from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The candidate was not adopted. EVAL-030 records the extracted timing and physical results.
 
+### TASK-095 — Prototype local control for CHG-019
+- Status: doing
+- Owner: agent
+- Works on: CHG-019, EVAL-031, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: none
+Build and check an isolated candidate without adding a cycle to run or flush control. Compare pin traces, reset evidence, synthesized control paths, and extracted timing before recommending adoption.
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent

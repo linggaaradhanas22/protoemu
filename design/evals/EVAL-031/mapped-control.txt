@@ -1,0 +1,13 @@
+Source: host.enabled, follow combinational connections to sequential D pins.
+
+Frozen 1ad975f (archived baseline)
+  Direct pin loads: 1
+  Reachable D sinks: 1863 (capture 159, core 574, drive 212, host 867, other 51)
+
+Candidate 52fd92d
+  Direct pin loads: 1
+  Reachable D sinks: 1811 (capture 107, core 574, drive 212, host 867, other 51)
+
+Neither mapped netlist retains the top-level flush alias. The candidate also
+does not retain core.init_regs as a named net. This structural count does not
+model path sensitization, logic depth, or routed delay.

@@ -737,3 +737,10 @@ Results: 29 of 30 checks passed on unchanged RTL. TEST-SYS-001 was the only fail
 AI vs human: OpenCode verified the results. Lingga has not approved CHG-019.
 Problems: Routed setup still fails. The formal reset proof remains inconclusive despite the passing reset simulation.
 Next: Await the CHG-019 decision; repeat the formal reset proof before sign-off.
+
+## 2026-11-27: Lingga + OpenCode (TASK-095, EVAL-031 exploration)
+Did: Built a local-write candidate on `experiment/chg019` (`52fd92d`) and started an isolated hardening run, a side-by-side pin comparison, and reset proof.
+Results: Lint passed. The synthesized capture D sinks reachable from `host.enabled` dropped from 159 to 107. The core and host counts did not change. No routed result yet.
+AI vs human: Lingga approved the prototype, not adoption. OpenCode implemented and tested it outside `main`.
+Problems: The remaining shared control paths may still dominate. The frozen RTL and G6 status are unchanged.
+Next: Collect the candidate's pin and reset results, then compare routed timing and decide whether further changes are warranted.
