@@ -779,3 +779,10 @@ Results: Lint and TEST-UNIT-003 passed. The directed full-queue test retired two
 AI vs human: Lingga approved the prototype, not adoption. OpenCode implemented and tested it outside `main`.
 Problems: The 60 MHz result is not yet known. G6 and the frozen RTL on `main` are unchanged.
 Next: Record the wider functional checks and compare routed timing against CHG-019 before recommending adoption or another change.
+
+## 2026-11-27: OpenCode (TASK-097 candidate reset proof)
+Did: Checked the formal reset result for candidate `7a44efc`.
+Results: The base case and induction passed in 165 s. The result applies to CHG-020, not the frozen RTL on `main`.
+AI vs human: OpenCode recorded the proof. Lingga approved the prototype only.
+Problems: The baseline proof timeout and G6 status are unchanged.
+Next: Record the pin comparison and routed timing when those runs finish.

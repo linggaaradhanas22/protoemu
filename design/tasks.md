@@ -787,7 +787,7 @@ Trace the worst shared-counter and drive-queue paths to the actual compare, issu
 - Blocked by: none
 Prototype the lookahead on the CHG-019 candidate. Check exact edges and reroute before recommending any merge.
 
-`7a44efc` passed lint and the drive unit test, including full-queue reuse across timer wrap. The broader pin comparison, reset proof, and hardening are underway.
+`7a44efc` passed lint, the drive unit test (including full-queue reuse across timer wrap), and the formal reset proof. The broader pin comparison and hardening are underway.
 
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done

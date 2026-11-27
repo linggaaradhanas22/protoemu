@@ -28,4 +28,6 @@ bash design/evals/EVAL-031/harden.sh 7a44efc chg020
 
 Lint and TEST-UNIT-003 passed. The added case fills all four slots, retires two disjoint updates on cycle `0xFFFFFF`, and accepts a replacement into a retiring slot on that same edge. The old updates merge into mask `0x21` on `0xFFFFFF`. The replacement drives mask `0x08` on `0x000000`, one cycle after admission. The unit test also passed its existing reject, flush, fault, and seeded randomized cases.
 
-The pin comparison against frozen RTL, candidate reset proof, and extracted timing are pending. Compare routed slack and path groups against EVAL-031, including any critical path into the new match registers. Candidate results do not change sign-off on `main`.
+The candidate reset proof passed. Boolector passed the base case and temporal induction in 165 s. The run used a 600 s timeout at the existing proof depth. The proof compares live drive slots, including their new match bits, and checks reset independence for the candidate only. Its `PASS` record is in the candidate worktree at `test/sim_build/formal/chg019.9z8zAM/proof/status`.
+
+The pin comparison against frozen RTL and extracted timing are pending. Compare routed slack and path groups against EVAL-031, including any critical path into the new match registers. The proof does not resolve the separate timeout on `main`.
