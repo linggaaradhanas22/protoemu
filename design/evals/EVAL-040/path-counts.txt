@@ -1,0 +1,15 @@
+CHG-022 (3236099) with post-global-route repair, slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+844 violating paths in report (not unique endpoints)
+ 476 core -> core: -2.506200 ns (core.fetch_ctx -> core.regs[11][2])
+ 276 core -> host: -2.190749 ns (core.fetch_ctx -> host.payload.context_fifo[1].in_used[2])
+   3 core -> capture: -0.694852 ns (core.fetch_ctx -> capture.slot[1].guard_open)
+   2 host -> capture: -0.470749 ns (host.stop_pending -> capture.capture_pin[1])
+   8 host -> core: -0.445320 ns (host.stop_pending -> core.fetch_instruction[17])
+  79 core -> drive: -0.394007 ns (core.fetch_ctx -> drive.value[3][4])
+1000 asynchronous checks, 0 failing, worst +8.499956 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.533939 ns

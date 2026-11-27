@@ -860,11 +860,13 @@ Worst slow setup improved to −3.361 ns with 1,106 violating endpoints, still b
 Compare candidate `c32e04f` against its CHG-022 parent. Lint, the three focused simulations, and the composed reset proof passed. All 11 contention scenarios matched the frozen pins. Extracted STA is pending.
 
 ### TASK-105 — Apply post-global-route repair to CHG-022
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-022, EVAL-037, EVAL-040, TEST-SYS-001
 - Blocked by: none
 Apply the EVAL-036 repair to the CHG-022 checkpoint and compare extracted slack and failing paths.
+
+Slow setup regressed to −2.506 ns with 844 violating endpoints. The worst path did not change. Keep standard CHG-022 as the reference.
 
 ### TASK-106 — Separate the execute read-bank selector
 - Status: doing

@@ -884,3 +884,10 @@ Results: Worst slow setup improved by 0.934 ns to −3.361 ns, with 1,106 violat
 AI vs human: OpenCode ran the trial under Lingga's timing-closure authorization. No RTL or constraints changed.
 Problems: Repaired CHG-021 still misses 60 MHz and trails standard CHG-022. The trial did not run Magic DRC or LVS.
 Next: Compare the outstanding CHG-022 repair, CHG-023, and CHG-024 timing results.
+
+## 2026-11-28: OpenCode (TASK-105 physical timing result)
+Did: Compared extracted timing after extra global-route repair on CHG-022 and archived the metrics and slow paths.
+Results: Worst slow setup lost 0.274 ns, ending at −2.506 ns with 844 violating endpoints. The same fetch-context path still dominates. Hold and routing DRC passed.
+AI vs human: OpenCode ran the trial under Lingga's timing-closure authorization. No RTL or constraints changed, and the repair was not adopted.
+Problems: Both CHG-022 runs still miss 60 MHz. The repair reduced capacitance violations but worsened setup at every corner.
+Next: Compare CHG-023 and CHG-024 against standard CHG-022.
