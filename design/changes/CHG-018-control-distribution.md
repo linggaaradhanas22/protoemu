@@ -1,5 +1,5 @@
 # CHG-018 — Repair enable and flush distribution before pipelining
-- Status: approved
+- Status: done
 - Size: medium
 - Affects: BLK-HOST, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, TEST-SYS-001
 
@@ -16,3 +16,5 @@ Accept only with positive routed setup and hold, zero setup and hold violations,
 ## Approval
 
 Lingga approved the physical fanout trial. Use per-run overrides and keep TASK-092 paused while measuring the result. This approval does not apply to a later RTL change.
+
+The trial completed in [EVAL-030](../evals/EVAL-030-post-route-repair.md). The candidate misses slow-corner setup by 4.205 ns and was not adopted. The change is closed as an experiment, not as timing closure. Follow-up RTL work requires approval of [CHG-019](CHG-019-local-control-distribution.md).

@@ -723,3 +723,10 @@ Results: Both repair passes completed; final routing and extracted timing are pe
 AI vs human: Lingga approved CHG-018 for a physical-only trial. OpenCode set per-run overrides and ran the checks.
 Problems: 60 MHz is not yet verified. TEST-SYS-002 is suspect after the inconclusive proof rerun. The timing test also uses a tile area smaller than the IHP template; no test threshold changed.
 Next: Record the candidate's extracted timing and physical checks, compare path groups, and repeat the reset proof before sign-off.
+
+## 2026-11-27: OpenCode (TASK-094 results)
+Did: Archived extracted timing and compared path groups after the CHG-018 reroute.
+Results: Slow setup improved by 0.581 ns to −4.205 ns, with 1,164 violating endpoints. The worst path still starts at `host.enabled`. Hold, reported recovery/removal, routing DRC, Magic DRC, LVS, and antenna checks passed.
+AI vs human: Lingga approved the physical trial. OpenCode analyzed the result and proposed CHG-019. Lingga has not approved an RTL change.
+Problems: The candidate was not adopted. G6 remains blocked by setup and the inconclusive reset proof rerun.
+Next: Decide whether to prototype same-cycle local control distribution under CHG-019. Defer the core pipeline until its need can be measured separately.

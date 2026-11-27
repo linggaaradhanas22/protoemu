@@ -1,0 +1,11 @@
+17-openroad-stapostpnr/nom_slow_1p08V_125C/max.rpt
+1000 violating paths in report (not unique endpoints)
+ 474 host -> core: -4.204557 ns (host.enabled -> core.regs[6][1])
+  92 host -> capture: -3.438375 ns (host.enabled -> capture.slot[0].deadline[15])
+ 187 host -> drive: -3.074966 ns (host.enabled -> drive.mask[2][1])
+ 247 host -> host: -3.008909 ns (host.enabled -> host.payload.context_fifo[1].eg_tail[2])
+996 asynchronous checks, 0 failing, worst +9.493164 ns
+
+17-openroad-stapostpnr/nom_fast_1p32V_m40C/min.rpt
+0 violating paths in report (not unique endpoints)
+996 asynchronous checks, 0 failing, worst +3.162488 ns

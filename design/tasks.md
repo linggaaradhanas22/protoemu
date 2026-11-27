@@ -740,8 +740,8 @@ The run failed timing: setup −4.054 ns at the slow corner (1177 endpoints) and
 ### TASK-092 — Pipeline the core execute stage
 - Status: blocked
 - Owner: agent
-- Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028, EVAL-029, CHG-018
-- Blocked by: CHG-018
+- Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028, EVAL-029, EVAL-030, CHG-019
+- Blocked by: CHG-019
 Evaluate a register cut if the execute path still needs it after the control-distribution decision. After any RTL change, rerun the unit and system suites, the reset proof, TEST-SYS-012 on a new frozen revision, and hardening.
 
 Lingga chose a core pipeline on 2026-11-24 and directed work to continue on 2026-11-27. The pre-edit review (EVAL-029) found cross-block control failures a core-only stage cannot fix. Pause the RTL change pending Lingga's decision. Baseline: frozen RTL `1ad975f`, with TEST-SYS-001 failing at −4.786 ns.
@@ -754,13 +754,13 @@ Lingga chose a core pipeline on 2026-11-24 and directed work to continue on 2026
 Recorded the approved instruction and host encoding tables without changing RTL, assembler behavior, or pin timing. TEST-SYS-011, TEST-UNIT-001, TEST-UNIT-002, TEST-UNIT-007, TEST-UNIT-008, TEST-INT-001, and TEST-INT-002 passed.
 
 ### TASK-094 — Reroute with physical enable and flush repair
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-018, EVAL-029, EVAL-030, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
 Try post-global-route design and timing repair from the EVAL-029 checkpoint. Compare all routed corners and the failing path groups without changing RTL, template files, or cycle behavior.
 
-The isolated run is `runs/chg018-postgrt.tH08eA` in the WSL build directory. Both repair passes completed. Extracted timing and physical results are pending.
+The isolated run `runs/chg018-postgrt.tH08eA` finished. Slow setup improved from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The candidate was not adopted. EVAL-030 records the extracted timing and physical results.
 
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done

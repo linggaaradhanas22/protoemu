@@ -36,14 +36,14 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Finish the approved [CHG-018](changes/CHG-018-control-distribution.md) fanout trial (TASK-094, [EVAL-030](evals/EVAL-030-post-route-repair.md)).
-2. Compare the rerouted paths with EVAL-029 before deciding whether to pipeline the core (TASK-092).
+1. Decide [CHG-019](changes/CHG-019-local-control-distribution.md): prototype same-cycle local enable and flush distribution.
+2. Reconsider the core pipeline (TASK-092) only if it is still needed after that trial.
 3. Repeat the composed reset proof before sign-off (TEST-SYS-002).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **Routed timing:** setup fails at the slow corner: −4.786 ns, 1,167 endpoints. [EVAL-029](evals/EVAL-029-routed-path-attribution.md) maps the worst path to `host.enabled` and finds failures in several blocks. Hold and the reported recovery/removal checks pass. A core pipeline alone cannot fix the cross-block failures. No RTL or flow settings changed; TEST-SYS-001 still fails.
+- **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
