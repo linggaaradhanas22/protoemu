@@ -6,6 +6,8 @@ every session. Only Lingga marks a gate ✅.
 **Last updated:** 2026-11-27 (TASK-094)
 **Current stage:** G6 (integration and system verification); routed timing and reset proof rerun open
 
+The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate formal reset proof remains open.
+
 ## Gates
 
 | Gate | Name | Status | Tag | Check |

@@ -730,3 +730,10 @@ Results: Slow setup improved by 0.581 ns to −4.205 ns, with 1,164 violating en
 AI vs human: Lingga approved the physical trial. OpenCode analyzed the result and proposed CHG-019. Lingga has not approved an RTL change.
 Problems: The candidate was not adopted. G6 remains blocked by setup and the inconclusive reset proof rerun.
 Next: Decide whether to prototype same-cycle local control distribution under CHG-019. Defer the core pipeline until its need can be measured separately.
+
+## 2026-11-27: OpenCode (full regression result)
+Did: Checked the completed `bash scripts/sim.sh` run and reran the G6 trace check.
+Results: 29 of 30 checks passed on unchanged RTL. TEST-SYS-001 was the only failure and read the baseline timing report (−4.786 ns), not the unadopted CHG-018 candidate (−4.205 ns). The trace checker found no errors.
+AI vs human: OpenCode verified the results. Lingga has not approved CHG-019.
+Problems: Routed setup still fails. The formal reset proof remains inconclusive despite the passing reset simulation.
+Next: Await the CHG-019 decision; repeat the formal reset proof before sign-off.
