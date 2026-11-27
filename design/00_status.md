@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-097)
+**Last updated:** 2026-11-28 (TASK-098)
 **Current stage:** G6 (integration and system verification); routed timing and reset proof rerun open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate formal reset proof remains open.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Decide whether to model next-cycle wait-target predicates for the core scheduler. See [EVAL-033](evals/EVAL-033-drive-lookahead-trial.md).
+1. Decide whether to approve the isolated RTL trial in [CHG-021](changes/CHG-021-core-wait-lookahead.md). The [scheduler model](evals/EVAL-034-core-wait-lookahead.md) passed.
 2. Keep the general execute pipeline (TASK-092) deferred pending Lingga's decision.
 3. Repeat the composed reset proof on the frozen RTL before sign-off (TEST-SYS-002).
 
@@ -48,6 +48,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
 - **CHG-019 candidate:** The [completed trial](evals/EVAL-031-local-flush.md) improved worst setup to −3.072 ns, but 1,116 slow-corner endpoints still fail. The reported worst paths now start at the shared cycle counter; drive-to-drive paths also fail. The candidate passed the selected simulation and reset checks but was not merged. Frozen RTL on `main` is unchanged.
 - **CHG-020 candidate:** Slow-corner setup is −3.178 ns with 1,115 violating endpoints. Worst slack is 0.106 ns worse than CHG-019. The two core wait-target comparisons account for all 1,000 failing paths in the capped report. Selected RTL checks and the candidate reset proof passed. Keep the candidate unmerged. Frozen RTL on `main` is unchanged.
+- **Core wait lookahead:** All eight modeled scheduler traces matched, including wrap, same-edge retry, and pad release. CHG-021 is a proposal, not a timing result. No RTL trial has started.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

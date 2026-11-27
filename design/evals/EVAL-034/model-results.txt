@@ -1,0 +1,11 @@
+4-bit: 256 held-target and 112 legal new-target checks passed
+8-bit: 65,536 held-target and 32,512 legal new-target checks passed
+24-bit: 16,440 held-target and 6,165 legal new-target checks passed
+full queue retry on retirement across wrap: 3 edges matched
+new guard can retire on its first eligible edge: 2 edges matched
+guard hit sticks while issue is busy: 4 edges matched
+same-edge FIFO ready can win over a guard hit: 4 edges matched
+new DRIVE expires even with same-edge credit: 3 edges matched
+STOP suppresses due update and waiter: 2 edges matched
+deselect suppresses due update and waiter: 2 edges matched
+reset suppresses due update and waiter: 2 edges matched

@@ -791,6 +791,15 @@ Prototype the lookahead on the CHG-019 candidate. Check exact edges and reroute 
 
 `7a44efc` passed lint, the formal reset proof, and all 16 selected RTL tests. The top-level comparison found no pin mismatch with the frozen RTL. Routed slow-corner setup failed at −3.178 ns with 1,115 violating endpoints. EVAL-033 attributes the capped failing paths to the two core wait-target comparisons. No RTL merged.
 
+### TASK-098 — Model next-cycle core wait predicates
+- Status: done
+- Owner: agent
+- Works on: EVAL-033, EVAL-034, CHG-021, BLK-CORE, BLK-TIMER, BLK-DRIVE, SPEC-PHY-001
+- Blocked by: none
+Compare the current scheduler predicates with a one-cycle lookahead model. Check when a wait target first takes effect, same-edge retry, timer wrap, and pad release. Do not edit RTL or start hardening.
+
+The arithmetic checks and all eight directed traces matched. CHG-021 proposes an isolated RTL trial. No RTL changed.
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent

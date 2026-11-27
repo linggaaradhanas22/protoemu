@@ -800,3 +800,10 @@ Results: CHG-020 fails slow setup at −3.178 ns with 1,115 violating endpoints.
 AI vs human: OpenCode analyzed the routed prototype. Lingga approved that prototype only. No candidate merged and no new RTL trial started.
 Problems: TEST-SYS-001 still fails. The separate baseline reset proof timeout keeps TEST-SYS-002 suspect. G6 stays blocked.
 Next: Ask Lingga to approve a model of next-cycle wait-target predicates before any follow-on RTL trial. Keep TASK-092 deferred.
+
+## 2026-11-28: Lingga + OpenCode (TASK-098, EVAL-034 exploration)
+Did: Compared the existing wait predicates with a one-edge lookahead in a reduced scheduler model.
+Results: All arithmetic checks passed. The eight directed traces matched on 22 edges, including queue reuse across wrap, guard hits while busy, and pad release on stop, deselect, reset, or fault.
+AI vs human: Lingga approved modeling only. OpenCode ran the model and recorded CHG-021 as a proposal. No RTL changed.
+Problems: The model does not measure setup or prove RTL behavior. G6 remains blocked by routed timing and the baseline reset proof timeout.
+Next: Ask Lingga whether to approve the isolated CHG-021 trial. Keep TASK-092 deferred.
