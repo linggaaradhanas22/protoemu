@@ -758,3 +758,10 @@ Results: All 16 selected tests passed. The shell reported a quoting error after 
 AI vs human: OpenCode recorded the candidate results. Lingga has not approved adoption.
 Problems: This is not routed timing evidence. No main branch test or gate status changed.
 Next: Compare extracted timing with the frozen baseline and CHG-018 trial.
+
+## 2026-11-27: OpenCode (TASK-095 routed result)
+Did: Archived the CHG-019 metrics and compared the extracted paths with the frozen baseline and CHG-018.
+Results: Worst setup improved by 1.714 ns versus the frozen baseline to −3.072 ns, with 1,116 violating endpoints. The worst paths now start at the shared cycle counter. Hold, reported recovery/removal, routing DRC, Magic DRC, LVS, and antenna checks passed.
+AI vs human: Lingga approved the prototype only. OpenCode measured it and left `main` unchanged.
+Problems: The 60 MHz target still fails. The baseline reset proof rerun remains open.
+Next: Trace the shared-counter and drive-queue paths (TASK-096) before proposing an RTL change.

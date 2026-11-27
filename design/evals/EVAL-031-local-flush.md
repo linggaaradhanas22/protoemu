@@ -1,5 +1,5 @@
 # EVAL-031 — Cut shared flush loads without adding a cycle
-- Status: running
+- Status: done
 - Traces to: SPEC-PHY-001, SPEC-RST-001, BLK-CORE, BLK-DRIVE, BLK-CAPTURE
 - Compares: Frozen RTL `1ad975f` versus the `experiment/chg019` candidate
 - Model: Cycle-level RTL simulation and LibreLane hardening at 16.667 ns, 8×4 tiles
@@ -32,4 +32,18 @@ The candidate reset proof passed. The loader and payload lemmas and the four-clo
 
 The broader candidate suite reported 16 passed, 0 failed, and 0 skipped on `e309ee8`. It covered pin load/run, stop/reset/deselect/fault ordering, SPI modes, I2C transfers and stretch timeout, toolchain images, PS/2, and the core, drive, and capture units. The [simulation result](EVAL-031/simulation-summary.txt) separates the cocotb results from the wrapper exit status. The timer-wrap comparison uses the separate `ec46d55` run described above, which mirrored the timer stimulus.
 
-The isolated physical run is `$HOME/protoemu-chg019.CyAASO/runs/chg019`. Routed timing results are not yet recorded. No candidate result changes a sign-off status on `main`.
+## Routed results
+
+The isolated run at `$HOME/protoemu-chg019.CyAASO/runs/chg019` saved final views and exited with a slow-corner setup error. See the [raw metrics](EVAL-031/candidate-metrics.json) and [path counts](EVAL-031/path-counts.txt).
+
+| Corner | Frozen setup (ns) | CHG-018 setup (ns) | CHG-019 setup (ns) | CHG-019 hold (ns) | CHG-019 setup violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +7.673 | +7.911 | +8.396 | +0.101 | 0 |
+| Typical | +3.052 | +3.434 | +4.147 | +0.283 | 0 |
+| Slow | −4.786 | −4.205 | −3.072 | +0.605 | 1,116 |
+
+Worst setup slack improved by 1.714 ns versus the frozen baseline and by 1.133 ns versus the CHG-018 trial. The paths from `host.enabled` no longer appear among the 1,000 paths in the capped slow-corner report; that does not prove they meet timing. The shared cycle counter, named `capture.cycle[4]` in the mapped netlist, launches 903 of those paths. The worst two end in the host egress FIFO and the core register file. Paths starting at drive deadline registers also fail, including paths that stay inside the drive block.
+
+Hold and the reported reset recovery/removal checks pass. Routing DRC, Magic DRC, LVS, and antenna checks pass; KLayout DRC was not run. The die still fits the same IHP 8×4 template. The candidate has two slow-corner maximum slew violations and capacitance violations at all three corners.
+
+Keep the candidate as a comparison point, not a merge or sign-off candidate. Map the worst timer and drive paths through their actual logic before choosing a register cut. First check whether deadline comparisons and same-edge drive credit are the long part of the paths; if so, evaluate computing their predicates one cycle earlier without moving any observable edge. A core-only pipeline would not address the drive-to-drive failures. No candidate result changes a sign-off status on `main`.

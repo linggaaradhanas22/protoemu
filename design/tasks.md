@@ -741,7 +741,7 @@ The run failed timing: setup −4.054 ns at the slow corner (1177 endpoints) and
 - Status: blocked
 - Owner: agent
 - Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028, EVAL-029, EVAL-030, CHG-019
-- Blocked by: CHG-019
+- Blocked by: TASK-096
 Evaluate a register cut if the execute path still needs it after the control-distribution decision. After any RTL change, rerun the unit and system suites, the reset proof, TEST-SYS-012 on a new frozen revision, and hardening.
 
 Lingga chose a core pipeline on 2026-11-24 and directed work to continue on 2026-11-27. The pre-edit review (EVAL-029) found cross-block control failures a core-only stage cannot fix. Pause the RTL change pending Lingga's decision. Baseline: frozen RTL `1ad975f`, with TEST-SYS-001 failing at −4.786 ns.
@@ -763,11 +763,20 @@ Try post-global-route design and timing repair from the EVAL-029 checkpoint. Com
 The isolated run `runs/chg018-postgrt.tH08eA` finished. Slow setup improved from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The candidate was not adopted. EVAL-030 records the extracted timing and physical results.
 
 ### TASK-095 — Prototype local control for CHG-019
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-019, EVAL-031, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
 Build and check an isolated candidate without adding a cycle to run or flush control. Compare pin traces, reset evidence, synthesized control paths, and extracted timing before recommending adoption.
+
+The candidate passed the selected functional checks and reset proof. Routed setup improved but still fails at −3.072 ns with 1,116 violating endpoints. No RTL merged.
+
+### TASK-096 — Attribute the remaining deadline timing paths
+- Status: todo
+- Owner: agent
+- Works on: BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-TIMER, SPEC-PHY-001, EVAL-031
+- Blocked by: none
+Trace the worst shared-counter and drive-queue paths to the actual compare, issue, and write-enable logic. Identify a small candidate that preserves same-edge deadline, retry, and fault behavior. Report which paths it targets before proposing an RTL change.
 
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done

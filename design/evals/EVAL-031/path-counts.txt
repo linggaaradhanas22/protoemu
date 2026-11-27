@@ -1,0 +1,16 @@
+55-openroad-stapostpnr/nom_slow_1p08V_125C/max.rpt
+1000 violating paths in report (not unique endpoints)
+ 278 capture -> host: -3.071982 ns (capture.cycle[4] -> host.payload.context_fifo[0].egress[1][2])
+ 470 capture -> core: -3.070641 ns (capture.cycle[4] -> core.regs[4][7])
+  83 capture -> drive: -2.474236 ns (capture.cycle[4] -> drive.value[2][3])
+  66 drive -> drive: -2.381336 ns (drive.due_at[0][0] -> drive.due_at[2][11])
+  72 capture -> capture: -2.353671 ns (capture.cycle[4] -> capture.slot[0].deadline[17])
+  25 drive -> capture: -2.324057 ns (drive.due_at[0][0] -> capture.slot[0].deadline[9])
+   6 core -> core: -1.955639 ns (core.fault_pending -> core.wait_target[0][12])
+996 asynchronous checks, 0 failing, worst +8.537460 ns
+
+55-openroad-stapostpnr/nom_fast_1p32V_m40C/min.rpt
+0 violating paths in report (not unique endpoints)
+996 asynchronous checks, 0 failing, worst +3.326466 ns
+
+The capture.cycle[4] label is the shared cycle counter output, not capture slot state.

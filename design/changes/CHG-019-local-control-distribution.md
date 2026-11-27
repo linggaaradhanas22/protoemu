@@ -1,5 +1,5 @@
 # CHG-019 — Distribute run and flush control locally
-- Status: approved
+- Status: done
 - Size: medium
 - Affects: BLK-HOST, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 
@@ -16,3 +16,5 @@ Compare the candidate against `1ad975f` for cycle-level behavior, including coin
 ## Approval
 
 Lingga approved an isolated prototype on 2026-11-27. This does not authorize adopting the prototype or changing the 60 MHz target. The frozen RTL is unchanged on `main`.
+
+The prototype passed the selected functional checks and reset proof. [EVAL-031](../evals/EVAL-031-local-flush.md) measured a 1.714 ns setup gain over the frozen baseline, but the prototype still misses 60 MHz by 3.072 ns. The trial is complete and was not merged.
