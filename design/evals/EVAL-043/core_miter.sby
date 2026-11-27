@@ -1,0 +1,19 @@
+[options]
+mode prove
+depth 4
+timeout 300
+
+[engines]
+smtbmc boolector
+
+[script]
+read_slang --allow-use-before-declare --top core_miter parent.v candidate.v core_miter.sv
+prep -top core_miter
+memory_map
+opt
+check -assert
+
+[files]
+parent.v
+candidate.v
+core_miter.sv

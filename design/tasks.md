@@ -887,4 +887,11 @@ Change only the ABC buffering limit in an isolated physical run. Compare routed 
 - Owner: agent
 - Works on: CHG-025, EVAL-043, BLK-CORE, TEST-SYS-001, TEST-SYS-002
 - Blocked by: none
-Candidate `ad992dc` passed lint and the directed core test. Compare frozen pins, reset independence, and extracted timing against the CHG-023 parent.
+Candidate `ad992dc` passed lint, three focused tests, and the composed reset proof. All 11 contention scenarios matched frozen pins. The core-level proof against CHG-023 passed. Extracted timing is pending.
+
+### TASK-109 — Add the timing immediate after the target base
+- Status: doing
+- Owner: agent
+- Works on: CHG-026, EVAL-044, BLK-CORE, TEST-SYS-001
+- Blocked by: none
+Candidate `2c308f8` passed lint and core equivalence against CHG-025. Compare extracted timing and frozen pin traces before selecting this arithmetic change.

@@ -898,3 +898,17 @@ Results: CHG-023 reached −2.090 ns slow setup with 552 violating endpoints. Ho
 AI vs human: OpenCode ran the isolated trials under Lingga's timing-closure authorization. No candidate was merged. The clock constraint, tile footprint, and public encodings did not change.
 Problems: CHG-023 still misses 60 MHz. The follow-up runs have not produced extracted timing.
 Next: Compare CHG-024 and the new trial results. Verify the exact candidate before adoption if it closes timing.
+
+## 2026-11-28: OpenCode (TASK-108 functional checks)
+Did: Compared CHG-025 at `ad992dc` against frozen pins and proved the core equivalent to its CHG-023 parent for valid transfers. Reran the composed reset proof separately.
+Results: All three focused simulations passed, including all 11 pin-contention cases. The reset proof passed in 165 s. The core proof passed by induction in 11 s and verified that speculative payload stays hidden until a wait is installed.
+AI vs human: OpenCode ran these checks under Lingga's timing-closure authorization. No production RTL was changed.
+Problems: Extracted timing is still pending. The core comparison does not prove full-chip equivalence against the frozen revision.
+Next: Compare the routed result with CHG-023 and trace the longest remaining path.
+
+## 2026-11-28: OpenCode (TASK-109 target arithmetic trial)
+Did: Started CHG-026 from CHG-025 to shorten the decode-to-target path. The stamp and offset sum no longer waits for the decoded immediate.
+Results: Lint and the core-level equivalence proof passed, with induction and base case taking 19 s total. Focused simulation and routing started.
+AI vs human: OpenCode ran this isolated trial under Lingga's timing-closure authorization. No production RTL, timing constraint, or encoding changed.
+Problems: The routing result is not known. The added sum could shift the worst path or increase area.
+Next: Compare all routed metrics against the respective parents. Keep G6 blocked until the exact candidate passes 60 MHz setup and full verification.
