@@ -1,6 +1,6 @@
 # ARCH-B instruction encoding for review
 
-This is the draft encoding for the tested subset, not a release ISA. Lingga approved carrying both timed drive formats forward in [DEC-004](../04_decisions/DEC-004-hybrid-pad-isa.md) and [CHG-004](../changes/CHG-004-hybrid-pad-isa.md). The block contracts are agreed; the encoding and other items below are not frozen.
+This is the G4 design record. For the released encoding, use the [toolchain reference](../../sw/README.md#instruction-set), frozen by [CHG-016](../changes/CHG-016-frozen-encoding.md). Lingga approved carrying both timed drive formats forward in [DEC-004](../04_decisions/DEC-004-hybrid-pad-isa.md) and [CHG-004](../changes/CHG-004-hybrid-pad-isa.md).
 
 ## Traceability to the G2 specification
 
@@ -53,7 +53,7 @@ Each instruction is one 24-bit word in little-endian byte order. Bits `[4:0]` ho
 | 30 | `ult` | Destination (3), unsigned immediate (16) |
 | 31 | `mov` | Destination (3), source (3) |
 
-Opcode 12 (`report`) belongs to the earlier benchmark decoder and is invalid in this draft. The earlier five-pad `out` and sentinel-based `shift_out` (3 and 4) are superseded. Do not assign unlisted opcodes until the instruction gaps are resolved.
+Opcode 12 (`report`) belongs to the earlier benchmark decoder. The earlier five-pad `out` and sentinel-based `shift_out` (3 and 4) are superseded. The released decoder rejects all unlisted opcodes.
 
 ## Programmer-visible behavior
 
@@ -64,12 +64,14 @@ Opcode 12 (`report`) belongs to the earlier benchmark decoder and is invalid in 
 - **Sampling:** `cap` observes the synchronized pin on the target cycle. Mode 0 replaces the destination with the bit. Mode 1 shifts the destination left and inserts the bit at bit 0. Mode 2 shifts right and ORs the bit into bit 7, as used for UART bytes in the probe. Mode 3 is invalid. These modes do not overwrite saved time. Mode 2 is not a general 16-bit right-insert operation.
 - **Driving:** `pad` and `pad2` carry explicit value and enable bits. `drivev` reads a mask from source bits `[7:0]` and values from `[15:8]`. Its instruction carries one enable per pad. A zero mask faults. `shift_pin` and `shift_pair` schedule the source MSB and shift the source left only after admission. With order `1`, `shift_pin` schedules the source LSB and shifts right with zero fill instead ([CHG-012](../changes/CHG-012-shift-lsb.md)); `shift_pair` is MSB-first only. They request enable for their pads. Use the explicit-enable instructions to release a push-pull pad. Open-drain mode converts high to release. A pair cannot repeat a pin. A request waiting for a queue slot retains its deadline and payload. The queue admits a vector as one event. Splitting a wide update into pairs does not guarantee admission of all pairs.
 
-- **Host payload:** `host_get Rd` pops one 16-bit word from the issuing context's ingress FIFO and writes `Rd`. `host_put Rs` appends the source word to that context's egress FIFO. Empty ingress or full egress stalls only the issuing context. Retain the destination or source word and retry without refetching. Transfer once when the instruction retires. See [CHG-005](../changes/CHG-005-host-payload.md). The opcodes shown are provisional.
+- **Host payload:** `host_get Rd` pops one 16-bit word from the issuing context's ingress FIFO and writes `Rd`. `host_put Rs` appends the source word to that context's egress FIFO. Empty ingress or full egress stalls only the issuing context. Retain the destination or source word and retry without refetching. Transfer once when the instruction retires. See [CHG-005](../changes/CHG-005-host-payload.md).
 - **Timed waits:** `wait_to` waits like `wait_save` with a saved time, guarded at its target. It expires `Rt × 64` cycles after that target. The expiry must be in the future half at the first execute, or the instruction faults. `Rt = 0` disables expiry. On a match it saves the observation time and clears the offset pair. On expiry it writes `Rt = 0` and changes nothing else; the program branches with `jnz Rt`. Expiry is not a fault. See [CHG-013](../changes/CHG-013-timed-wait.md).
 - **Edges and elapsed time:** `edge_save` and `edge_delta` wait for falling (`0`), rising (`1`) or either (`2`) edge. Mode `3` is invalid. On success, save the synchronized observation timestamp and clear the offset pair. `edge_delta` requires a valid previous timestamp and returns the modular difference in `Rd` (low 16 bits) and `Rd+1` (zero-extended high bits). `Rd` is `R1` through `R4` in the trial layout. A difference of zero or at least `2^23` faults. These operations have no built-in timeout. See [CHG-006](../changes/CHG-006-edge-interval.md).
-- **Arithmetic for measured intervals:** `shr` shifts right with zero fill. `addoff_r` adds an unsigned register value to the offset pair and faults if the result exceeds its range. `xor` updates the destination with its XOR against the source. `ult` replaces the destination with `1` if its previous value is less than the immediate, or `0` otherwise. `mov` copies a register. Opcodes 25–31 are provisional.
+- **Arithmetic for measured intervals:** `shr` shifts right with zero fill. `addoff_r` adds an unsigned register value to the offset pair and faults if the result exceeds its range. `xor` updates the destination with its XOR against the source. `ult` replaces the destination with `1` if its previous value is less than the immediate, or `0` otherwise. `mov` copies a register.
 
-## Gaps before RTL or a release encoding
+## G4 review record
+
+This table records the questions at G4, before the RTL and toolchain existed.
 
 | Gap | Evidence needed |
 |---|---|

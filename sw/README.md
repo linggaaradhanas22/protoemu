@@ -61,6 +61,9 @@ opcode; operands follow from bit 5, least-significant field first.
 Registers are written `r0`..`r15`: `r0`..`r7` are context 0 and `r8`..`r15`
 context 1. Pins are `p0`..`p7`. Delays and offsets are in 60 MHz cycles.
 
+The [host loader contract](../design/05_microarch/BLK-HOST.md#unit-test-plan-and-rtl)
+lists the command and reply status bytes also frozen by CHG-016.
+
 ## Sources
 
 | File | Purpose |

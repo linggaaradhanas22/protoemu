@@ -30,7 +30,7 @@ Accept an image and configuration from the RP2350 while halted. Publish completi
 
 Use RP2350 SPI0, mode 0 at 1 MHz ([DEC-005](../04_decisions/DEC-005-loader-rate.md); 250 kHz before [CHG-011](../changes/CHG-011-loader-rate.md)). SCK is idle low; bits go most-significant first, with sampling on rising SCK. The ASIC samples synchronized host inputs on its 60 MHz clock. Hold `CS` high between frames. Issue one command per request frame. When `READY` is high between frames, the next frame reads the pending reply and the loader ignores MOSI. Preload the first reply bit before the first rising SCK. Keep the pending reply until the host clocks a complete reply. EVAL-004 modeled 2 µs lead and lag guards on `CS` and a further 20 µs inter-frame budget; confirm the settings in firmware.
 
-A request contains an opcode byte, a 16-bit little-endian body length, the body, then CRC-16/CCITT-FALSE over the preceding bytes (initial `0xFFFF`; CRC bytes little-endian). Replies use the same framing with a status byte instead of the opcode. Numeric opcode and status values are still draft.
+A request contains an opcode byte, a 16-bit little-endian body length, the body, then CRC-16/CCITT-FALSE over the preceding bytes (initial `0xFFFF`; CRC bytes little-endian). Replies use the same framing with a status byte instead of the opcode. [CHG-016](../changes/CHG-016-frozen-encoding.md) freezes these numeric values.
 
 | Command | Contract |
 |---|---|
@@ -84,7 +84,7 @@ On timeout or an invalid reply, abort the transfer, return `CS` high and SCK low
 
 [`src/host_loader.v`](../../src/host_loader.v) receives synchronized SPI signals. It streams tentative `DATA` words to BLK-PROGRAM and validates the bit count, body length, and CRC at frame close. `COMMIT` publishes a complete image. `START` issues a separate pulse. A valid `STOP` asserts `flush` and `safe` for the next edge, then prepares its reply. The adapter will register `MISO` and `READY` at the wrapper boundary.
 
-The RTL uses the provisional command values `BEGIN` through `WRITEN` (1–9 in command-table order) and reply values `OK`, `COMPLETE`, `BAD`, `STATE`, `FULL`, `EMPTY` (0–5). The provisional `STOP` body is four bytes: run state (`HALTED`, `RUNNING`, `DONE`, `FAULTED` = 0–3), fault context, fault PC, and cause. The fault fields are zero when there is no fault. These values are not frozen.
+The frozen command bytes are `BEGIN`=1, `DATA`=2, `COMMIT`=3, `START`=4, `STOP`=5, `WRITE`=6, `READ`=7, `READN`=8, and `WRITEN`=9. The frozen reply status bytes are `OK`=0, `COMPLETE`=1, `BAD`=2, `STATE`=3, `FULL`=4, and `EMPTY`=5. The provisional `STOP` body is four bytes: run state (`HALTED`, `RUNNING`, `DONE`, `FAULTED` = 0–3), fault context, fault PC, and cause. The fault fields are zero when there is no fault.
 
 The payload queues are in [`src/host_payload.v`](../../src/host_payload.v). Staging writes a contiguous prefix into unused ingress slots without moving the committed tail. Commit publishes that prefix and can add the next word if a core pop has already freed room. A pop on the validation edge does not create space for that edge. Abort discards the tentative words. Egress peek leaves the head in place until the loader requests release.
 

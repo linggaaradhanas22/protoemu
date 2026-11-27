@@ -1,6 +1,6 @@
 # ARCH-B microarchitecture
 
-Lingga agreed the G4 block contracts in TASK-050. [DEC-001](../04_decisions/DEC-001-architecture.md) chooses a shared instruction store and issue path with independent timed I/O. The ISA encoding is still provisional.
+Lingga agreed the G4 block contracts in TASK-050. [DEC-001](../04_decisions/DEC-001-architecture.md) chooses a shared instruction store and issue path with independent timed I/O. [CHG-016](../changes/CHG-016-frozen-encoding.md) freezes the instruction, host command and reply status encodings.
 
 [G4 review package](g4-review.md) · [Draft ISA and open instructions](isa-draft.md) · [Chip and block sequences](sequences.md)
 

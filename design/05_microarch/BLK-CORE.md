@@ -10,7 +10,7 @@ Run two contexts through one fetch/execute path. Each context owns its PC, regis
 
 ![Decode, fetch slot and round-robin select over two context states, with ALU, deadline adder and fault record, connected to the program store, timer, drive, capture and host.](diagrams/blk-core_v1.svg)
 
-[Editable draw.io source](diagrams/blk-core_v1.drawio). Solid arrows carry data, dashed arrows control and status; blue blocks are clocked at 60 MHz, grey blocks are combinational, white blocks are neighbours. The core's pipeline timing and final opcodes are still open; the drawing may change after the full-core timing check.
+[Editable draw.io source](diagrams/blk-core_v1.drawio). Solid arrows carry data, dashed arrows control and status; blue blocks are clocked at 60 MHz, grey blocks are combinational, white blocks are neighbours. Routed pipeline timing is still open.
 
 [Issue-core sequence](sequences.md#issue-core)
 
@@ -24,7 +24,7 @@ Run two contexts through one fetch/execute path. Each context owns its PC, regis
 | `drive_req/status`, `capture_req/status` | Out/In | See BLK-DRIVE and BLK-CAPTURE | Requests are owned by the issuing context |
 | `payload` | In/Out | Draft `ready/valid` plus 16-bit word per direction and context tag | Buffered host data; waiting affects only the requesting context |
 
-Draft schedule: a registered fetch slot followed by an execute slot. A taken branch adds a redirect slot in the current model; keep that cost for the first replay. The evaluated state size is eight 16-bit registers and two return addresses per context. The [draft ISA](isa-draft.md) defines decode and the stack and image-bound faults. Final opcode values and the R0/R6 offset-register assignment stay provisional until RTL.
+The baseline schedule uses a registered fetch slot followed by an execute slot. A taken branch adds a redirect slot. Each context has eight 16-bit registers and two return addresses. The [released ISA](../../sw/README.md#instruction-set) defines the frozen opcode and operand fields ([CHG-016](../changes/CHG-016-frozen-encoding.md)). The [ISA design record](isa-draft.md) describes stack and image-bound faults. The RTL uses R0/R6 for the offset pair.
 
 ## Captured time
 
