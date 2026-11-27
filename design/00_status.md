@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-27 (TASK-095)
+**Last updated:** 2026-11-27 (TASK-096)
 **Current stage:** G6 (integration and system verification); routed timing and reset proof rerun open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate formal reset proof remains open.
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Trace the remaining shared-counter and drive-queue paths before choosing the next RTL trial (TASK-096).
-2. Reconsider the core pipeline (TASK-092) only if that analysis shows where it helps.
+1. Decide whether to prototype [CHG-020](changes/CHG-020-drive-due-lookahead.md): compute the drive queue's deadline matches one cycle ahead, without moving pad updates (TASK-097).
+2. Reconsider the core pipeline (TASK-092) only after the drive trial shows which paths remain.
 3. Repeat the composed reset proof before sign-off (TEST-SYS-002).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
@@ -47,6 +47,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 ## Open questions for Lingga
 - **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
 - **CHG-019 candidate:** The [completed trial](evals/EVAL-031-local-flush.md) improved worst setup to −3.072 ns, but 1,116 slow-corner endpoints still fail. The reported worst paths now start at the shared cycle counter; drive-to-drive paths also fail. The candidate passed the selected simulation and reset checks but was not merged. Frozen RTL on `main` is unchanged.
+- **Remaining setup paths:** [EVAL-032](evals/EVAL-032-drive-due-path.md) traced 884 of the 1,000 reported failing paths through one drive queue deadline comparison. The lookahead model passed, but no one has measured RTL timing for it yet.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

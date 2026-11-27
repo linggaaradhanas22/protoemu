@@ -741,7 +741,7 @@ The run failed timing: setup −4.054 ns at the slow corner (1177 endpoints) and
 - Status: blocked
 - Owner: agent
 - Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028, EVAL-029, EVAL-030, CHG-019
-- Blocked by: TASK-096
+- Blocked by: TASK-097
 Evaluate a register cut if the execute path still needs it after the control-distribution decision. After any RTL change, rerun the unit and system suites, the reset proof, TEST-SYS-012 on a new frozen revision, and hardening.
 
 Lingga chose a core pipeline on 2026-11-24 and directed work to continue on 2026-11-27. The pre-edit review (EVAL-029) found cross-block control failures a core-only stage cannot fix. Pause the RTL change pending Lingga's decision. Baseline: frozen RTL `1ad975f`, with TEST-SYS-001 failing at −4.786 ns.
@@ -772,11 +772,20 @@ Build and check an isolated candidate without adding a cycle to run or flush con
 The candidate passed the selected functional checks and reset proof. Routed setup improved but still fails at −3.072 ns with 1,116 violating endpoints. No RTL merged.
 
 ### TASK-096 — Attribute the remaining deadline timing paths
-- Status: todo
+- Status: done
 - Owner: agent
-- Works on: BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-TIMER, SPEC-PHY-001, EVAL-031
+- Works on: BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-TIMER, SPEC-PHY-001, EVAL-031, EVAL-032
 - Blocked by: none
 Trace the worst shared-counter and drive-queue paths to the actual compare, issue, and write-enable logic. Identify a small candidate that preserves same-edge deadline, retry, and fault behavior. Report which paths it targets before proposing an RTL change.
+
+884 reported failing paths traverse one drive deadline comparison. The lookahead model preserves the one-slot recurrence. No RTL changed.
+
+### TASK-097 — Prototype drive deadline lookahead
+- Status: blocked
+- Owner: agent
+- Works on: CHG-020, EVAL-032, BLK-DRIVE, TEST-UNIT-003, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: CHG-020
+Prototype the lookahead on the CHG-019 candidate. Check exact edges and reroute before recommending any merge.
 
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done

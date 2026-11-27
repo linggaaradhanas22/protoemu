@@ -765,3 +765,10 @@ Results: Worst setup improved by 1.714 ns versus the frozen baseline to −3.072
 AI vs human: Lingga approved the prototype only. OpenCode measured it and left `main` unchanged.
 Problems: The 60 MHz target still fails. The baseline reset proof rerun remains open.
 Next: Trace the shared-counter and drive-queue paths (TASK-096) before proposing an RTL change.
+
+## 2026-11-27: OpenCode (TASK-096, EVAL-032 exploration)
+Did: Traced the routed timer and queue paths down to the comparator inputs and checked the one-slot lookahead recurrence in Python.
+Results: 884 of 1,000 reported failing paths crossed the same drive deadline comparator. The lookahead model passed 65,536 small-width cases and 8,192 selected 24-bit cases. No RTL changed.
+AI vs human: Lingga approved the path analysis. OpenCode prepared CHG-020, which has not been approved for an RTL trial.
+Problems: The 60 MHz target still fails. Lookahead can introduce a new path into the deadline-match flops; the model does not measure it.
+Next: Ask Lingga whether to prototype CHG-020 on top of the CHG-019 candidate.
