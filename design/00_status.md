@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-105)
+**Last updated:** 2026-11-28 (TASK-104, TASK-107, TASK-108)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -39,8 +39,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Record the remaining physical results for [CHG-021](evals/EVAL-035-core-wait-rtl-trial.md) (TASK-099).
-2. Compare [early request data selection](evals/EVAL-039-early-request-data-select.md) against CHG-022 (TASK-104).
-3. Evaluate the [separate read-bank selector](evals/EVAL-041-fetch-read-bank-split.md) against standard CHG-022 (TASK-106). Run full sign-off on any candidate that meets timing.
+2. Evaluate the [separate read-bank selector](evals/EVAL-041-fetch-read-bank-split.md) and [ABC fanout](evals/EVAL-042-abc-buffer-fanout.md) against standard CHG-022 (TASK-106 and TASK-107).
+3. Compare [early wait-payload capture](evals/EVAL-043-early-wait-payload.md) against CHG-023 (TASK-108). Run full sign-off on any candidate that meets timing.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
@@ -51,9 +51,10 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-020 candidate:** Slow-corner setup is −3.178 ns with 1,115 violating endpoints. Worst slack is 0.106 ns worse than CHG-019. The two core wait-target comparisons account for all 1,000 failing paths in the capped report. Selected RTL checks and the candidate reset proof passed. Keep the candidate unmerged. Frozen RTL on `main` is unchanged.
 - **CHG-021 candidate:** Extracted slow setup regressed to −4.295 ns with 1,120 violating endpoints. The worst path crosses retry arbitration and an execute operand mux. All 16 selected simulations and the candidate reset proof passed. Do not adopt the standard run.
 - **Physical repair on CHG-021:** [EVAL-038](evals/EVAL-038-chg021-post-global-route-repair.md) recovered 0.934 ns, but slow setup remains −3.361 ns with 1,106 violating endpoints. CHG-022 remains the better starting point.
-- **CHG-022 candidate:** Best measured routed slack so far: −2.232 ns with 842 violating endpoints. Hold and routing DRC passed. Most failing paths launch from the fetch context flop. [Post-global-route repair](evals/EVAL-040-chg022-post-global-route-repair.md) worsened setup to −2.506 ns with 844 violating endpoints.
-- **CHG-023 candidate:** Candidate `c32e04f` passed lint, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
+- **CHG-022 candidate:** Standard routing gave −2.232 ns with 842 violating endpoints. [Post-global-route repair](evals/EVAL-040-chg022-post-global-route-repair.md) worsened setup to −2.506 ns with 844 violating endpoints. Most failures launch from the fetch context flop.
+- **CHG-023 candidate:** Best measured routed setup so far: −2.090 ns with 552 violating endpoints. Hold and routing DRC passed. An opcode bit launches most reported failures. The candidate passed three focused simulations and the reset proof and remains unmerged.
 - **CHG-024 candidate:** Candidate `9cee7ed` passed the three focused simulations and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
+- **CHG-025 candidate:** `ad992dc` removes late stall qualification from wait-payload writes. Lint and the directed core test passed. Wider functional checks and extracted timing are pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

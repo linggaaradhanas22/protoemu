@@ -29,8 +29,15 @@ template="tt/tech/$PDK/def/tt_block_8x4_pgvdd.def"
 mkdir -p "$trial/${template%/*}" "$trial/runs/$tag"
 cp "$BUILD_DIR/$template" "$trial/$template"
 cp "$BUILD_DIR/src/config_merged.json" "$trial/src/config_merged.json"
+
+synth_override=()
+if [[ -n ${4:-} ]]; then
+    cp -- "$4" "$trial/src/trial.abc"
+    synth_override=(-c "SYNTH_ABC_STRATEGY_SCRIPT=$trial/src/trial.abc")
+fi
 cd "$trial"
 
 librelane --docker-mount "$pdk_version_root" --docker-no-tty --dockerized \
     --pdk-root "$pdk_version_root" --manual-pdk -p "$PDK" --condensed \
-    --run-tag "$tag" --force-run-dir "$trial/runs/$tag" "${flow_limit[@]}" src/config_merged.json
+    --run-tag "$tag" --force-run-dir "$trial/runs/$tag" "${flow_limit[@]}" \
+    "${synth_override[@]}" src/config_merged.json

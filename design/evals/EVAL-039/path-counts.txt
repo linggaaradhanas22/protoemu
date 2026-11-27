@@ -1,0 +1,18 @@
+CHG-023 (c32e04f), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+552 violating paths in report (not unique endpoints)
+ 453 core -> core: -2.090101 ns (core.fetch_instruction[0] -> core.wait_mode[0][1])
+  99 core -> capture: -1.902999 ns (core.fetch_instruction[0] -> capture.slot[1].deadline[21])
+1000 asynchronous checks, 0 failing, worst +9.072154 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.359015 ns
+
+Of the 552 violating Startpoint blocks, 528 launch from
+core.fetch_instruction[0] and 24 from core.fault_pending. The worst
+path starts at _59174_/Q and crosses the opcode decode at _38910_/Y
+and _39042_/S. Its downstream cone includes saved stamp and shared
+timer bits. It reaches the _29521_ write mux for core.wait_mode[0][1]
+at 19.457294 ns.

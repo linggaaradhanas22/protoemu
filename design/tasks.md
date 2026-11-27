@@ -853,11 +853,11 @@ Apply the EVAL-036 repair to CHG-021's own global-route checkpoint. Compare extr
 Worst slow setup improved to −3.361 ns with 1,106 violating endpoints, still behind repaired CHG-019 and standard CHG-022. No adoption.
 
 ### TASK-104 — Select request data before late retry qualification
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-023, EVAL-039, BLK-CORE, TEST-INT-001, TEST-SYS-001
 - Blocked by: none
-Compare candidate `c32e04f` against its CHG-022 parent. Lint, the three focused simulations, and the composed reset proof passed. All 11 contention scenarios matched the frozen pins. Extracted STA is pending.
+Candidate `c32e04f` passed lint, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Worst routed setup improved to −2.090 ns with 552 violating endpoints. The worst path now runs from an opcode bit to a wait-payload flop. Keep the candidate isolated.
 
 ### TASK-105 — Apply post-global-route repair to CHG-022
 - Status: done
@@ -874,3 +874,17 @@ Slow setup regressed to −2.506 ns with 844 violating endpoints. The worst path
 - Works on: CHG-024, EVAL-041, BLK-CORE, TEST-SYS-001, TEST-SYS-002
 - Blocked by: none
 Candidate `9cee7ed` passed lint, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Compare extracted timing to see whether the new read-bank flop reduces the fetch context's load.
+
+### TASK-107 — Test ABC buffer fanout on CHG-022
+- Status: doing
+- Owner: agent
+- Works on: EVAL-042, CHG-022, TEST-SYS-001
+- Blocked by: none
+Change only the ABC buffering limit in an isolated physical run. Compare routed setup, hold, electrical checks, and buffer depth with standard CHG-022.
+
+### TASK-108 — Capture wait payload before stall qualification
+- Status: doing
+- Owner: agent
+- Works on: CHG-025, EVAL-043, BLK-CORE, TEST-SYS-001, TEST-SYS-002
+- Blocked by: none
+Candidate `ad992dc` passed lint and the directed core test. Compare frozen pins, reset independence, and extracted timing against the CHG-023 parent.

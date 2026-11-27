@@ -891,3 +891,10 @@ Results: Worst slow setup lost 0.274 ns, ending at −2.506 ns with 844 violatin
 AI vs human: OpenCode ran the trial under Lingga's timing-closure authorization. No RTL or constraints changed, and the repair was not adopted.
 Problems: Both CHG-022 runs still miss 60 MHz. The repair reduced capacitance violations but worsened setup at every corner.
 Next: Compare CHG-023 and CHG-024 against standard CHG-022.
+
+## 2026-11-28: OpenCode (TASK-104 timing result and follow-up trials)
+Did: Compared extracted CHG-023 timing. Started a synthesis fanout trial on CHG-022 and an early wait-payload RTL trial on CHG-023.
+Results: CHG-023 reached −2.090 ns slow setup with 552 violating endpoints. Hold and routing DRC passed. The worst path starts at an opcode bit and ends at a wait-payload flop. CHG-025 passed lint and the directed core test.
+AI vs human: OpenCode ran the isolated trials under Lingga's timing-closure authorization. No candidate was merged. The clock constraint, tile footprint, and public encodings did not change.
+Problems: CHG-023 still misses 60 MHz. The follow-up runs have not produced extracted timing.
+Next: Compare CHG-024 and the new trial results. Verify the exact candidate before adoption if it closes timing.
