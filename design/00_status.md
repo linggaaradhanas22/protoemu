@@ -3,8 +3,8 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-27 (TASK-092, TASK-093)
-**Current stage:** G6 (integration and system verification); 29 of 30 tests pass, routed timing open
+**Last updated:** 2026-11-27 (TASK-094)
+**Current stage:** G6 (integration and system verification); routed timing and reset proof rerun open
 
 ## Gates
 
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | ⛔ Blocked: routed design misses 60 MHz (EVAL-028, EVAL-029); every other system test passes | `g6-verified` | `--gate G6` |
+| G6 | System verified | ⛔ Blocked: 60 MHz setup fails; reset induction rerun timed out | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,8 +36,9 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Decide [CHG-018](changes/CHG-018-control-distribution.md): try physical fanout repair without changing cycle timing.
-2. Reroute and check whether remaining paths need the core pipeline (TASK-092).
+1. Finish the approved [CHG-018](changes/CHG-018-control-distribution.md) fanout trial (TASK-094, [EVAL-030](evals/EVAL-030-post-route-repair.md)).
+2. Compare the rerouted paths with EVAL-029 before deciding whether to pipeline the core (TASK-092).
+3. Repeat the composed reset proof before sign-off (TEST-SYS-002).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
@@ -48,7 +49,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
 - **SPI verification:** All four modes passed at 100 kHz and 1 MHz in RTL simulation, with every half-period exactly nominal. Board timing and electrical margins remain unverified.
 - **UART verification:** TX and RX passed in RTL simulation at all five rates. RX passed 810 baud-error and start-phase cases and a 64-byte stream with `READN` at 1 MHz. Board behavior remains unverified.
-- **Reset state independence:** TEST-SYS-002 passes. Cold and warm traces match, and the composed proof establishes pin equality from the fourth reset clock onward without a time bound.
+- **Reset state independence:** Cold and warm RTL traces still match. The previous composed proof passed, but the TASK-094 rerun passed only the base case before induction timed out without a counterexample. TEST-SYS-002 is suspect until the proof is repeated.
 - **Pin verification:** TEST-SYS-014 passes the [pin specs](02_spec.md#pins-and-electrical) in RTL simulation. Board wiring and electrical checks remain open under TEST-ACC-004.
 - **Non-target benchmarks:** WS2812, 1-Wire and RC5 all passed through the loader, including the RC5 wrap case. They are still built from model sources, not the released toolchain.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.

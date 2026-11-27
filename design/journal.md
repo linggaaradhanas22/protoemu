@@ -716,3 +716,10 @@ Results: The worst path is `host.enabled` to `core.regs[0][7]` at −4.786 ns. H
 AI vs human: Lingga authorized continuing after the encoding freeze. OpenCode attributed the paths, paused the pipeline, and proposed CHG-018. Lingga has not approved CHG-018.
 Problems: A core-only pipeline cannot close all failing paths. No RTL or flow settings changed, and G6 remains blocked.
 Next: Ask Lingga to approve a physical enable/flush fanout trial before deciding whether to pipeline.
+
+## 2026-11-27: Lingga + OpenCode (TASK-094, EVAL-030 exploration)
+Did: Started post-global-route design and timing repair from the archived checkpoint in a separate LibreLane run. No RTL, clock, or Tiny Tapeout configuration changed.
+Results: Both repair passes completed; final routing and extracted timing are pending. Five focused RTL simulations passed, including the safe-edge and PS/2 cases. The composed reset proof passed its base case and timed out in induction.
+AI vs human: Lingga approved CHG-018 for a physical-only trial. OpenCode set per-run overrides and ran the checks.
+Problems: 60 MHz is not yet verified. TEST-SYS-002 is suspect after the inconclusive proof rerun. The timing test also uses a tile area smaller than the IHP template; no test threshold changed.
+Next: Record the candidate's extracted timing and physical checks, compare path groups, and repeat the reset proof before sign-off.

@@ -195,7 +195,7 @@ Pass if all required corners have nonnegative setup and hold slack and no synchr
 RTL evidence: the first full-chip run on 2026-11-24 (commit `d16b941`, `CLOCK_PERIOD` 16.667 ns) failed. Setup was −4.054 ns with 1177 violating endpoints at `nom_slow_1p08V_125C`; hold was −0.0097 ns at `nom_fast_1p32V_m40C`. Typical and fast setup passed. DRC, LVS and antenna passed. See [EVAL-027](../evals/EVAL-027-routed-timing.md) and [the run summary](../../reports/harden/20261124_0650/README.md). The asynchronous-reset work (CHG-017) fixed hold but left setup at −4.786 ns with 1167 endpoints; the worst path is now register to register and 996 reports are reset recovery. See [EVAL-028](../evals/EVAL-028-async-reset-timing.md) and [the run summary](../../reports/harden/20261124_1106/README.md). The 60 MHz target is not met, so this test stays failing until the RTL gains a pipeline stage or the clock target changes.
 
 ### TEST-SYS-002 — Reset from different prior states
-- Status: passing
+- Status: suspect
 - Level: system
 - Verifies: SPEC-RST-001
 - Run: test_reset_state_independence
@@ -213,6 +213,8 @@ RTL simulation passed at 60 MHz with 1 MHz host SPI. The cold instance and two w
 The `program`, `store`, and `payload` tasks passed by induction. The loader proves that the published word count fits within the prefix it has rewritten since reset. The store uses that guarantee to prove that every valid instruction response returns the last post-reset write to its address. Both payload contexts prove that readable entries were written since reset or clear, including ingress entries exposed by a staged commit.
 
 `bash scripts/formal_reset.sh compose` passed the base case and temporal induction with Boolector. The proof uses the independently proven loader and FIFO invariants and compares live state at the block boundaries. Both complete RTL copies start in independently arbitrary states and share only external inputs and reset timing. The proof establishes equality of `uo_out`, `uio_out`, and `uio_oe` from the fourth reset clock onward for any common digital input sequence, with no bound on its length. It does not cover analog effects or routed timing.
+
+TASK-094 reran the unchanged RTL: the reset simulation and the composed proof's base case passed, but induction hit the 120-second limit without a counterexample. The latest proof is inconclusive; repeat it before sign-off.
 
 ### TEST-SYS-003 — Reload without retained state
 - Status: passing

@@ -1,5 +1,5 @@
 # CHG-018 — Repair enable and flush distribution before pipelining
-- Status: proposed
+- Status: approved
 - Size: medium
 - Affects: BLK-HOST, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, TEST-SYS-001
 
@@ -15,4 +15,4 @@ Accept only with positive routed setup and hold, zero setup and hold violations,
 
 ## Approval
 
-Pending Lingga. No RTL or hardening configuration has changed. TASK-092 stays paused until the repair order is agreed.
+Lingga approved the physical fanout trial. Use per-run overrides and keep TASK-092 paused while measuring the result. This approval does not apply to a later RTL change.

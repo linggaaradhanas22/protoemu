@@ -753,6 +753,15 @@ Lingga chose a core pipeline on 2026-11-24 and directed work to continue on 2026
 - Blocked by: none
 Recorded the approved instruction and host encoding tables without changing RTL, assembler behavior, or pin timing. TEST-SYS-011, TEST-UNIT-001, TEST-UNIT-002, TEST-UNIT-007, TEST-UNIT-008, TEST-INT-001, and TEST-INT-002 passed.
 
+### TASK-094 — Reroute with physical enable and flush repair
+- Status: doing
+- Owner: agent
+- Works on: CHG-018, EVAL-029, EVAL-030, SPEC-PHY-001, TEST-SYS-001
+- Blocked by: none
+Try post-global-route design and timing repair from the EVAL-029 checkpoint. Compare all routed corners and the failing path groups without changing RTL, template files, or cycle behavior.
+
+The isolated run is `runs/chg018-postgrt.tH08eA` in the WSL build directory. Both repair passes completed. Extracted timing and physical results are pending.
+
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
 - Owner: agent
