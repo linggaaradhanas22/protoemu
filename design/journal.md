@@ -772,3 +772,10 @@ Results: 884 of 1,000 reported failing paths crossed the same drive deadline com
 AI vs human: Lingga approved the path analysis. OpenCode prepared CHG-020, which has not been approved for an RTL trial.
 Problems: The 60 MHz target still fails. Lookahead can introduce a new path into the deadline-match flops; the model does not measure it.
 Next: Ask Lingga whether to prototype CHG-020 on top of the CHG-019 candidate.
+
+## 2026-11-27: Lingga + OpenCode (TASK-097, EVAL-033 exploration)
+Did: Built `7a44efc` on `experiment/chg020`. Started pin comparison, reset proof, and hardening in isolation.
+Results: Lint and TEST-UNIT-003 passed. The directed full-queue test retired two updates at `0xFFFFFF`, reused a slot on that edge, and drove its replacement at `0x000000`.
+AI vs human: Lingga approved the prototype, not adoption. OpenCode implemented and tested it outside `main`.
+Problems: The 60 MHz result is not yet known. G6 and the frozen RTL on `main` are unchanged.
+Next: Record the wider functional checks and compare routed timing against CHG-019 before recommending adoption or another change.

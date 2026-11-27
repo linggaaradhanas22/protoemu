@@ -781,11 +781,13 @@ Trace the worst shared-counter and drive-queue paths to the actual compare, issu
 884 reported failing paths traverse one drive deadline comparison. The lookahead model preserves the one-slot recurrence. No RTL changed.
 
 ### TASK-097 — Prototype drive deadline lookahead
-- Status: blocked
+- Status: doing
 - Owner: agent
-- Works on: CHG-020, EVAL-032, BLK-DRIVE, TEST-UNIT-003, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
-- Blocked by: CHG-020
+- Works on: CHG-020, EVAL-032, EVAL-033, BLK-DRIVE, TEST-UNIT-003, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: none
 Prototype the lookahead on the CHG-019 candidate. Check exact edges and reroute before recommending any merge.
+
+`7a44efc` passed lint and the drive unit test, including full-queue reuse across timer wrap. The broader pin comparison, reset proof, and hardening are underway.
 
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
