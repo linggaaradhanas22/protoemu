@@ -844,11 +844,13 @@ Worst slow setup improved to −2.372 ns, but 1,106 endpoints still violate setu
 Candidate `3236099` passed lint, the focused simulations, and the composed reset proof. All 11 contention cases matched frozen pins. Worst setup improved to −2.232 ns with 842 violating endpoints. The fetch context now dominates the failing paths. No merge.
 
 ### TASK-103 — Combine physical repair and core wait lookahead
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: EVAL-035, EVAL-036, EVAL-038, CHG-021, TEST-SYS-001
 - Blocked by: none
 Apply the EVAL-036 repair to CHG-021's own global-route checkpoint. Compare extracted setup, hold, and critical paths against both unrepaired CHG-021 and repaired CHG-019.
+
+Worst slow setup improved to −3.361 ns with 1,106 violating endpoints, still behind repaired CHG-019 and standard CHG-022. No adoption.
 
 ### TASK-104 — Select request data before late retry qualification
 - Status: doing

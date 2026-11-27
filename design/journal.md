@@ -877,3 +877,10 @@ Results: The base case and induction passed in 234 s, including the assertion th
 AI vs human: OpenCode recorded the proof under Lingga's timing-closure authorization. No RTL was merged.
 Problems: The result checks reset and read-bank agreement, not full equivalence or timing closure.
 Next: Use extracted timing to check the two selector paths against CHG-022.
+
+## 2026-11-28: OpenCode (TASK-103 physical timing result)
+Did: Compared CHG-021 with post-global-route repair against its standard run and prior timing trials.
+Results: Worst slow setup improved by 0.934 ns to −3.361 ns, with 1,106 violating endpoints. The worst path still launches from `core.wait_kind[0][0]`. Hold and routing DRC passed.
+AI vs human: OpenCode ran the trial under Lingga's timing-closure authorization. No RTL or constraints changed.
+Problems: Repaired CHG-021 still misses 60 MHz and trails standard CHG-022. The trial did not run Magic DRC or LVS.
+Next: Compare the outstanding CHG-022 repair, CHG-023, and CHG-024 timing results.
