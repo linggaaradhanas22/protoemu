@@ -701,6 +701,15 @@ Load the WS2812, 1-Wire and RC5 programs through the SPI loader and check their 
 
 TEST-SYS-013 passed all three benchmarks. WS2812 decoded all 48 pulses, 1-Wire returned the full ROM, and RC5 reported both frames including the wrap run. No production RTL changed.
 
+### TASK-087 — Verify the I2C stretch timeout
+- Status: done
+- Owner: agent
+- Works on: TEST-SYS-015, SPEC-I2C-003, CHG-013
+- Blocked by: none
+Hold SCL indefinitely at the ninth and seventeenth clock at both rates and check the timeout report, line release, and concurrent SPI traffic.
+
+TEST-SYS-015 passed all four cases. The timeout fired 59,982 cycles after the hold against a 60,000-cycle limit, and six SPI exchanges ran correctly. No production RTL changed.
+
 ### TASK-088 — Build the released toolchain
 - Status: done
 - Owner: agent
@@ -800,11 +809,34 @@ Compare the current scheduler predicates with a one-cycle lookahead model. Check
 
 The arithmetic checks and all eight directed traces matched. CHG-021 proposes an isolated RTL trial. No RTL changed.
 
-### TASK-087 — Verify the I2C stretch timeout
+### TASK-099 — Prototype core wait lookahead
+- Status: doing
+- Owner: agent
+- Works on: CHG-021, EVAL-034, EVAL-035, BLK-CORE, TEST-UNIT-001, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: none
+Check the scheduler cut on an isolated branch. Compare exact edges against frozen RTL and compare routed timing against CHG-019 and CHG-020. Do not merge.
+
+Candidate `2cdabb7` passed lint, the directed core unit test, and the composed reset proof. The pin comparison and 60 MHz hardening are in progress.
+
+### TASK-100 — Recheck baseline sign-off prerequisites
 - Status: done
 - Owner: agent
-- Works on: TEST-SYS-015, SPEC-I2C-003, CHG-013
+- Works on: TEST-SYS-001, TEST-SYS-002, EVAL-030, SPEC-PHY-001
 - Blocked by: none
-Hold SCL indefinitely at the ninth and seventeenth clock at both rates and check the timeout report, line release, and concurrent SPI traffic.
+Check the IHP 8×4 footprint using both dimensions. Rerun the composed reset proof on the frozen RTL separately from CHG-021.
 
-TEST-SYS-015 passed all four cases. The timeout fired 59,982 cycles after the hold against a 60,000-cycle limit, and six SPI exchanges ran correctly. No production RTL changed.
+The corrected footprint check accepts the measured baseline and two candidate footprints and rejects a rotated die or a mismatched tile count. TEST-SYS-001 still fails on setup. The frozen RTL passed both the composed proof (186 s) and the paired reset simulation. TEST-SYS-002 is passing for the frozen RTL.
+
+### TASK-101 — Try post-global-route repair on CHG-019
+- Status: doing
+- Owner: agent
+- Works on: EVAL-036, CHG-019, TEST-SYS-001
+- Blocked by: none
+From the CHG-019 global-route checkpoint, run design and timing repair with a 0.20 ns setup margin. Compare extracted STA without changing production settings.
+
+### TASK-102 — Separate execute operands from retry arbitration
+- Status: doing
+- Owner: agent
+- Works on: CHG-022, EVAL-037, BLK-CORE, TEST-UNIT-001, TEST-INT-001, TEST-SYS-001
+- Blocked by: none
+Compare candidate `3236099` to its CHG-021 parent. Lint and all three focused simulations passed. All 11 contention cases matched the frozen pins. Extracted timing is pending.

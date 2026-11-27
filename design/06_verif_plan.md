@@ -194,12 +194,14 @@ Pass if all required corners have nonnegative setup and hold slack and no synchr
 
 RTL evidence: the first full-chip run on 2026-11-24 (commit `d16b941`, `CLOCK_PERIOD` 16.667 ns) failed. Setup was −4.054 ns with 1177 violating endpoints at `nom_slow_1p08V_125C`; hold was −0.0097 ns at `nom_fast_1p32V_m40C`. Typical and fast setup passed. DRC, LVS and antenna passed. See [EVAL-027](../evals/EVAL-027-routed-timing.md) and [the run summary](../../reports/harden/20261124_0650/README.md). The asynchronous-reset work (CHG-017) fixed hold but left setup at −4.786 ns with 1167 endpoints; the worst path is now register to register and 996 reports are reset recovery. See [EVAL-028](../evals/EVAL-028-async-reset-timing.md) and [the run summary](../../reports/harden/20261124_1106/README.md). The 60 MHz target is not met, so this test stays failing until the RTL gains a pipeline stage or the clock target changes.
 
+TASK-100 corrected the footprint assertion to check the IHP 8×4 die dimensions. The same frozen report clears that check and still fails on −4.786 ns slow-corner setup. The timing requirements and assertions are unchanged.
+
 ### TEST-SYS-002 — Reset from different prior states
-- Status: suspect
+- Status: passing
 - Level: system
 - Verifies: SPEC-RST-001
 - Run: test_reset_state_independence
-- Proof: test/sim_build/formal/reset_compose/status
+- Proof: reports/formal/20261128-frozen-reset/status
 Run cold-start and warm-start cases at 60 MHz. Use two different legal programs to reach distinct states before warm reset.
 Hold `rst_n` low for four rising edges. Apply the same pin inputs and host transactions to each case after release.
 Pass if the output enables, driven pin values, and host responses are known and identical for the checked sequence.
@@ -214,7 +216,9 @@ The `program`, `store`, and `payload` tasks passed by induction. The loader prov
 
 `bash scripts/formal_reset.sh compose` passed the base case and temporal induction with Boolector. The proof uses the independently proven loader and FIFO invariants and compares live state at the block boundaries. Both complete RTL copies start in independently arbitrary states and share only external inputs and reset timing. The proof establishes equality of `uo_out`, `uio_out`, and `uio_oe` from the fourth reset clock onward for any common digital input sequence, with no bound on its length. It does not cover analog effects or routed timing.
 
-TASK-094 reran the unchanged RTL: the reset simulation and the composed proof's base case passed, but induction hit the 120-second limit without a counterexample. The latest proof is inconclusive; repeat it before sign-off.
+TASK-094 reran the unchanged RTL: the reset simulation and the composed proof's base case passed, but induction hit the 120-second limit without a counterexample.
+
+TASK-100 reran the unchanged proof with a 600 s limit on frozen RTL `1ad975f`. Boolector passed the base case and induction in 186 s. The paired reset simulation also passed. See the [run record](../reports/formal/20261128-frozen-reset/README.md). Rerun both checks on any adopted RTL.
 
 ### TEST-SYS-003 — Reload without retained state
 - Status: passing

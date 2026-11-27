@@ -807,3 +807,17 @@ Results: All arithmetic checks passed. The eight directed traces matched on 22 e
 AI vs human: Lingga approved modeling only. OpenCode ran the model and recorded CHG-021 as a proposal. No RTL changed.
 Problems: The model does not measure setup or prove RTL behavior. G6 remains blocked by routed timing and the baseline reset proof timeout.
 Next: Ask Lingga whether to approve the isolated CHG-021 trial. Keep TASK-092 deferred.
+
+## 2026-11-28: Lingga + OpenCode (TASK-099, EVAL-035 exploration)
+Did: Built CHG-021 as `2cdabb7` on `experiment/chg021` and started the pin comparison, candidate reset proof, and 60 MHz hardening. Moved the unchanged TASK-087 entry between TASK-086 and TASK-088.
+Results: Lint and TEST-UNIT-001 passed. The directed test checked a retry at `0xFFFFFF`, rejection at the `0x000000` deadline, and a fence hit at that same wrap edge.
+AI vs human: Lingga approved the isolated trial and requested numeric task order. OpenCode implemented and tested the candidate without changing production RTL.
+Problems: Routed timing and the wider candidate checks are pending. The baseline reset proof timeout still blocks G6 separately.
+Next: Record the completed checks and compare routed slack and path groups with CHG-019 and CHG-020.
+
+## 2026-11-28: Lingga + OpenCode (TASK-099 through TASK-102, timing exploration)
+Did: Reran the baseline reset proof, corrected the timing test footprint check, and started two independent timing trials. EVAL-036 runs physical repair from the CHG-019 checkpoint. EVAL-037 isolates execute operands on a branch based on CHG-021.
+Results: The frozen baseline reset proof passed in 186 s. The CHG-021 proof passed in 128 s. The footprint check accepts all three archived IHP 8×4 reports. The frozen report still fails setup. CHG-022 passed lint and the core unit test.
+AI vs human: Lingga authorized routine timing work without more approvals while preserving the target and existing constraints. OpenCode recorded and started the isolated trials. No production RTL, encoding, constraint, or gate approval changed.
+Problems: The timing trials are still in progress. The separate baseline reset simulation passed and TEST-SYS-002 is passing for frozen RTL. No routed closure result yet.
+Next: Compare extracted slack at all corners and trace remaining critical paths. Run full sign-off checks on any promising result before adoption.

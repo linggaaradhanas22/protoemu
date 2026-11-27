@@ -9,6 +9,12 @@ if [[ ! "$tag" =~ ^chg[0-9]+$ ]]; then
     echo "Expected a run tag of the form chgNNN" >&2
     exit 2
 fi
+flow_limit=()
+case ${3:-} in
+    '') ;;
+    --sta-only) flow_limit=(--to OpenROAD.STAPostPNR -j 8) ;;
+    *) echo "Expected --sta-only or no third argument" >&2; exit 2 ;;
+esac
 baseline="$BUILD_DIR/runs/wokwi"
 cmp reports/harden/20261124_1106/metrics.json "$baseline/final/metrics.json"
 git diff --exit-code 1ad975f "$revision" -- src/config.json info.yaml
@@ -27,4 +33,4 @@ cd "$trial"
 
 librelane --docker-mount "$pdk_version_root" --docker-no-tty --dockerized \
     --pdk-root "$pdk_version_root" --manual-pdk -p "$PDK" --condensed \
-    --run-tag "$tag" --force-run-dir "$trial/runs/$tag" src/config_merged.json
+    --run-tag "$tag" --force-run-dir "$trial/runs/$tag" "${flow_limit[@]}" src/config_merged.json

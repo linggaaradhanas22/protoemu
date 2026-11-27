@@ -3,10 +3,10 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-098)
-**Current stage:** G6 (integration and system verification); routed timing and reset proof rerun open
+**Last updated:** 2026-11-28 (TASK-099 through TASK-102)
+**Current stage:** G6 (integration and system verification); routed timing remains open
 
-The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate formal reset proof remains open.
+The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
 
 ## Gates
 
@@ -17,7 +17,7 @@ The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseli
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | ⛔ Blocked: 60 MHz setup fails; reset induction rerun timed out | `g6-verified` | `--gate G6` |
+| G6 | System verified | ⛔ Blocked: routed 60 MHz setup fails | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -38,9 +38,9 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Decide whether to approve the isolated RTL trial in [CHG-021](changes/CHG-021-core-wait-lookahead.md). The [scheduler model](evals/EVAL-034-core-wait-lookahead.md) passed.
-2. Keep the general execute pipeline (TASK-092) deferred pending Lingga's decision.
-3. Repeat the composed reset proof on the frozen RTL before sign-off (TEST-SYS-002).
+1. Compare pin and routed results for [CHG-021](evals/EVAL-035-core-wait-rtl-trial.md) (TASK-099).
+2. Compare extracted results from [physical repair](evals/EVAL-036-post-global-route-repair.md) and [operand isolation](evals/EVAL-037-execute-operand-isolation.md) (TASK-101 and TASK-102). Use measured paths to choose the next change under Lingga's timing authorization.
+3. Recheck reset for any candidate that advances toward adoption. The baseline rerun is complete (TASK-100).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
@@ -48,13 +48,13 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
 - **CHG-019 candidate:** The [completed trial](evals/EVAL-031-local-flush.md) improved worst setup to −3.072 ns, but 1,116 slow-corner endpoints still fail. The reported worst paths now start at the shared cycle counter; drive-to-drive paths also fail. The candidate passed the selected simulation and reset checks but was not merged. Frozen RTL on `main` is unchanged.
 - **CHG-020 candidate:** Slow-corner setup is −3.178 ns with 1,115 violating endpoints. Worst slack is 0.106 ns worse than CHG-019. The two core wait-target comparisons account for all 1,000 failing paths in the capped report. Selected RTL checks and the candidate reset proof passed. Keep the candidate unmerged. Frozen RTL on `main` is unchanged.
-- **Core wait lookahead:** All eight modeled scheduler traces matched, including wrap, same-edge retry, and pad release. CHG-021 is a proposal, not a timing result. No RTL trial has started.
+- **CHG-021 candidate:** Candidate `2cdabb7` passed lint, the directed core test, and the composed reset proof. Full pin comparison and routing are pending. `main` still uses the frozen RTL.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
 - **SPI verification:** All four modes passed at 100 kHz and 1 MHz in RTL simulation, with every half-period exactly nominal. Board timing and electrical margins remain unverified.
 - **UART verification:** TX and RX passed in RTL simulation at all five rates. RX passed 810 baud-error and start-phase cases and a 64-byte stream with `READN` at 1 MHz. Board behavior remains unverified.
-- **Reset state independence:** Cold and warm RTL traces still match. The previous composed proof passed, but the TASK-094 rerun passed only the base case before induction timed out without a counterexample. TEST-SYS-002 is suspect until the proof is repeated.
+- **Reset state independence:** The baseline proof rerun passed its base case and induction in 186 s with a 600 s limit. The paired simulation passed. TEST-SYS-002 is passing for frozen RTL.
 - **Pin verification:** TEST-SYS-014 passes the [pin specs](02_spec.md#pins-and-electrical) in RTL simulation. Board wiring and electrical checks remain open under TEST-ACC-004.
 - **Non-target benchmarks:** WS2812, 1-Wire and RC5 all passed through the loader, including the RC5 wrap case. They are still built from model sources, not the released toolchain.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
