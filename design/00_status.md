@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Compare pin and routed results for [CHG-021](evals/EVAL-035-core-wait-rtl-trial.md) (TASK-099).
+1. Compare routed results for [CHG-021](evals/EVAL-035-core-wait-rtl-trial.md) (TASK-099).
 2. Compare extracted results from [physical repair](evals/EVAL-036-post-global-route-repair.md) and [operand isolation](evals/EVAL-037-execute-operand-isolation.md) (TASK-101 and TASK-102). Use measured paths to choose the next change under Lingga's timing authorization.
 3. Recheck reset for any candidate that advances toward adoption. The baseline rerun is complete (TASK-100).
 
@@ -48,7 +48,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
 - **CHG-019 candidate:** The [completed trial](evals/EVAL-031-local-flush.md) improved worst setup to −3.072 ns, but 1,116 slow-corner endpoints still fail. The reported worst paths now start at the shared cycle counter; drive-to-drive paths also fail. The candidate passed the selected simulation and reset checks but was not merged. Frozen RTL on `main` is unchanged.
 - **CHG-020 candidate:** Slow-corner setup is −3.178 ns with 1,115 violating endpoints. Worst slack is 0.106 ns worse than CHG-019. The two core wait-target comparisons account for all 1,000 failing paths in the capped report. Selected RTL checks and the candidate reset proof passed. Keep the candidate unmerged. Frozen RTL on `main` is unchanged.
-- **CHG-021 candidate:** Candidate `2cdabb7` passed lint, the directed core test, and the composed reset proof. Full pin comparison and routing are pending. `main` still uses the frozen RTL.
+- **CHG-021 candidate:** Candidate `2cdabb7` passed lint, all 16 selected simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Routed timing is pending. `main` still uses the frozen RTL.
 - **CHG-022 candidate:** Candidate `3236099` passed three focused simulations and the composed reset proof. Extracted timing is pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.

@@ -816,7 +816,7 @@ The arithmetic checks and all eight directed traces matched. CHG-021 proposes an
 - Blocked by: none
 Check the scheduler cut on an isolated branch. Compare exact edges against frozen RTL and compare routed timing against CHG-019 and CHG-020. Do not merge.
 
-Candidate `2cdabb7` passed lint, the directed core unit test, and the composed reset proof. The pin comparison and 60 MHz hardening are in progress.
+Candidate `2cdabb7` passed lint, all 16 selected simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. The 60 MHz hardening run is still in progress.
 
 ### TASK-100 — Recheck baseline sign-off prerequisites
 - Status: done

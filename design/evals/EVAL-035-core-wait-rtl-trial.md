@@ -28,4 +28,6 @@ Lint and TEST-UNIT-001 passed. A stalled drive with deadline `0x000000` retried 
 
 The candidate reset proof passed the base case and induction with Boolector in 128 s. The proof ran at the existing depth with a 600 s limit. The status is in `test/sim_build/formal/chg019.OzCXyt/proof/status` in the candidate worktree. This is a reset independence proof, not a proof of equivalence with frozen RTL.
 
-The wider pin comparison and routed timing are pending. Once routed, compare all corners and map the paths into and out of the new wait bits. Check whether the wait comparisons still dominate and whether the bottleneck moves to the incoming target, the timer increment, the wait-write select, or the issue logic. Keep the baseline reset proof and the candidate results separate.
+All 16 selected cocotb tests passed, with no failures or skips. The side-by-side simulation matched frozen `1ad975f` at the pins in all 11 contention scenarios. The boundary integration test also passed its STOP, reset, deselect, fault, and reload checks. Results are in `test/sim_build/chg019-compare-2cdabb707767/results.xml` in the candidate worktree (seed `1795810410`).
+
+Routed timing is pending. Once routed, compare all corners and map the paths into and out of the new wait bits. Check whether the wait comparisons still dominate and whether the bottleneck moves to the incoming target, the timer increment, the wait-write select, or the issue logic.

@@ -828,3 +828,10 @@ Results: The base case and induction passed in 237 s. The three focused simulati
 AI vs human: OpenCode ran the check under Lingga's timing-closure authorization. No production RTL or constraints changed.
 Problems: Routed slack remains open. Passing reset does not establish timing or full equivalence.
 Next: Compare CHG-022 extracted results to its CHG-021 parent before choosing the next change.
+
+## 2026-11-28: OpenCode (TASK-099 candidate simulation result)
+Did: Checked the frozen pin comparison and cocotb results for CHG-021 at `2cdabb7`.
+Results: All 16 selected tests passed, with no skips. All 11 contention scenarios matched the frozen pin trace. The boundary test also passed.
+AI vs human: OpenCode recorded the results under Lingga's timing-closure authorization. No candidate merged.
+Problems: Simulation and the earlier reset proof do not establish routed timing.
+Next: Compare extracted results from the three timing trials.
