@@ -835,3 +835,10 @@ Results: All 16 selected tests passed, with no skips. All 11 contention scenario
 AI vs human: OpenCode recorded the results under Lingga's timing-closure authorization. No candidate merged.
 Problems: Simulation and the earlier reset proof do not establish routed timing.
 Next: Compare extracted results from the three timing trials.
+
+## 2026-11-28: OpenCode (TASK-101 and TASK-103, physical timing exploration)
+Did: Compared extracted timing after extra global-route repair on CHG-019. Started the same repair from CHG-021's checkpoint.
+Results: Worst slow setup improved from −3.072 ns to −2.372 ns. There are still 1,106 violating endpoints. The worst path crosses the context 1 wait-target comparison. Hold and routing DRC passed.
+AI vs human: OpenCode ran the trials under Lingga's timing-closure authorization. No production settings or RTL changed.
+Problems: The CHG-019 repair trial still misses 60 MHz. It did not run Magic DRC or LVS.
+Next: Compare the CHG-021 and CHG-022 timing reports and the CHG-021 repair run when available.

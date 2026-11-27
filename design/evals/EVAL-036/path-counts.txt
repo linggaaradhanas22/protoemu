@@ -1,0 +1,19 @@
+CHG-019 after post-global-route repair, slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+1000 violating paths in report (not unique endpoints)
+ 488 capture -> core: -2.371966 ns (capture.cycle[18] -> core.regs[4][7])
+ 275 capture -> host: -1.969385 ns (capture.cycle[18] -> host.payload.context_fifo[0].egress[6][9])
+  91 capture -> capture: -1.643100 ns (capture.cycle[18] -> capture.slot[0].deadline[17])
+ 146 capture -> drive: -1.639128 ns (capture.cycle[18] -> drive.value[2][1])
+996 asynchronous checks, 0 failing, worst +8.250518 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+996 asynchronous checks, 0 failing, worst +4.175321 ns
+
+The capture.cycle net is the shared timer. The worst path reaches
+_36281_/Y, _36313_/Y and _36319_/Y before issue logic. The combinational
+fan-in of _36319_/Y consists of the 24 timer and 24 context 1 wait-target
+bits. Of the 1,000 paths with VIOLATED slack in max.rpt, 499 pass through
+_36319_/Y and none pass through the original slot 0 due gate _35888_/X.

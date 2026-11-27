@@ -828,11 +828,13 @@ Check the IHP 8×4 footprint using both dimensions. Rerun the composed reset pro
 The corrected footprint check accepts the measured baseline and two candidate footprints and rejects a rotated die or a mismatched tile count. TEST-SYS-001 still fails on setup. The frozen RTL passed both the composed proof (186 s) and the paired reset simulation. TEST-SYS-002 is passing for the frozen RTL.
 
 ### TASK-101 — Try post-global-route repair on CHG-019
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: EVAL-036, CHG-019, TEST-SYS-001
 - Blocked by: none
 From the CHG-019 global-route checkpoint, run design and timing repair with a 0.20 ns setup margin. Compare extracted STA without changing production settings.
+
+Worst slow setup improved to −2.372 ns, but 1,106 endpoints still violate setup. The worst path goes through the context 1 wait-target comparison. No candidate adopted.
 
 ### TASK-102 — Separate execute operands from retry arbitration
 - Status: doing
@@ -840,3 +842,10 @@ From the CHG-019 global-route checkpoint, run design and timing repair with a 0.
 - Works on: CHG-022, EVAL-037, BLK-CORE, TEST-UNIT-001, TEST-INT-001, TEST-SYS-001
 - Blocked by: none
 Compare candidate `3236099` to its CHG-021 parent. Lint, all three focused simulations, and the composed reset proof passed. All 11 contention cases matched the frozen pins. Extracted timing is pending.
+
+### TASK-103 — Combine physical repair and core wait lookahead
+- Status: doing
+- Owner: agent
+- Works on: EVAL-035, EVAL-036, EVAL-038, CHG-021, TEST-SYS-001
+- Blocked by: none
+Apply the EVAL-036 repair to CHG-021's own global-route checkpoint. Compare extracted setup, hold, and critical paths against both unrepaired CHG-021 and repaired CHG-019.
