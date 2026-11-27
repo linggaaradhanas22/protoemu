@@ -912,3 +912,10 @@ Results: Lint and the core-level equivalence proof passed, with induction and ba
 AI vs human: OpenCode ran this isolated trial under Lingga's timing-closure authorization. No production RTL, timing constraint, or encoding changed.
 Problems: The routing result is not known. The added sum could shift the worst path or increase area.
 Next: Compare all routed metrics against the respective parents. Keep G6 blocked until the exact candidate passes 60 MHz setup and full verification.
+
+## 2026-11-28: OpenCode (TASK-109 pin comparison)
+Did: Checked the focused simulation results for CHG-026 at `2c308f8`. Started the composed reset proof on the same candidate.
+Results: All three simulations passed. All 11 contention scenarios matched frozen RTL at the pins. The boundary checks passed.
+AI vs human: OpenCode ran the isolated checks under Lingga's timing-closure authorization. No RTL was merged.
+Problems: The reset proof and extracted timing remain pending.
+Next: Compare CHG-026 and CHG-025 using the extracted reports.

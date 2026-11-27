@@ -1,6 +1,6 @@
 # EVAL-044 — Add the timing immediate after the target base
 - Status: running
-- Traces to: BLK-CORE, SPEC-PHY-001
+- Traces to: BLK-CORE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-026 `2c308f8` versus CHG-025 `ad992dc`
 - Model: Core-level Boolector equivalence, Icarus Verilog simulation, LibreLane extracted STA at 16.667 ns on IHP 8×4
 
@@ -11,7 +11,12 @@ Compute `saved_stamp + offset` without waiting for the decoded immediate. Then a
 bash design/evals/EVAL-043/prove_core.sh ad992dc 2c308f8
 bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg026 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration
+bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg026
 bash design/evals/EVAL-031/harden.sh 2c308f8 chg026 --sta-only
 ```
 
-Lint passed. The core-level proof against CHG-025 passed its base case and induction in 19 s. The focused comparison against frozen pins and extracted STA are pending. Check whether the timing gain from the shorter immediate path outweighs the cost of the separate base sum. Rerun reset and full sign-off on the exact candidate if timing warrants adoption.
+Lint passed. The core-level proof against CHG-025 passed its base case and induction in 19 s.
+
+All three focused simulations passed with no failures or skips. The pins matched frozen RTL in all 11 contention scenarios. The integration test passed its STOP, reset, deselect, fault, and reload checks. The candidate worktree records the results in `test/sim_build/chg019-compare-2c308f8bb7ab/results.xml` (seed `1795821786`).
+
+The composed reset proof and extracted timing are pending. Compare routed slack and area with CHG-025. Run full sign-off on the exact candidate if it meets timing.

@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-108 and TASK-109)
+**Last updated:** 2026-11-28 (TASK-109)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -55,7 +55,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-023 candidate:** Best measured routed setup so far: −2.090 ns with 552 violating endpoints. Hold and routing DRC passed. An opcode bit launches most reported failures. The candidate passed three focused simulations and the reset proof and remains unmerged.
 - **CHG-024 candidate:** Candidate `9cee7ed` passed the three focused simulations and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
 - **CHG-025 candidate:** `ad992dc` passed the focused simulations, reset proof, and core-level equivalence proof against CHG-023. All 11 contention scenarios matched frozen pins. Extracted timing is pending.
-- **CHG-026 candidate:** `2c308f8` passed lint and the core-level equivalence proof against CHG-025. Frozen pin comparison and extracted timing are pending.
+- **CHG-026 candidate:** `2c308f8` passed lint, the core-level proof against CHG-025, and all three focused simulations. All 11 contention scenarios matched frozen pins. The reset proof and extracted timing are pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
