@@ -1,0 +1,28 @@
+Candidate RTL: 52fd92d
+Broad testbench revision: e309ee8
+Reference RTL: 1ad975f
+Seed: 1795785836
+Evidence: candidate test/sim_build/chg019-compare/results.xml
+
+test_pin_load_run_smoke              PASS
+test_load_run_stop_boundary          PASS
+test_shared_issue_deadlines          PASS
+test_external_pin_interface          PASS
+test_reset_state_independence        PASS
+test_reload_without_retained_state   PASS
+test_spi_mode_matrix                 PASS
+test_i2c_bus_timing                  PASS
+test_i2c_transfers                   PASS
+test_i2c_stretch                     PASS
+test_i2c_stretch_timeout             PASS
+test_baseline_examples_from_source   PASS
+test_post_freeze_protocol            PASS
+test_issue_context_isolation         PASS
+test_capture_slot_ownership          PASS
+test_timed_drive_queue                PASS
+
+Cocotb: 16 passed, 0 failed, 0 skipped.
+The shell reported an unmatched quote after cocotb finished. The current
+script passes bash -n and exited successfully on the separate contention
+run at ec46d55. A follow-up smoke invocation hit the tool's 45 s limit
+without a result; it is not counted in the 16 tests above.

@@ -30,4 +30,6 @@ TEST-INT-001 passed on `ec46d55` with the frozen reference driven in parallel an
 
 The candidate reset proof passed. The loader and payload lemmas and the four-clock convergence proof passed. The composed proof passed the base case and induction with Boolector in 171 s with a 600 s limit. The script changed the time limit only, not the property or proof depth. The run is in the candidate worktree at `test/sim_build/formal/chg019.xGxlmf/proof`. This does not resolve the separate proof timeout on `main`.
 
-The isolated physical run is `$HOME/protoemu-chg019.CyAASO/runs/chg019`. The broader pin comparison and routed timing results are not yet recorded. No candidate result changes a sign-off status on `main`.
+The broader candidate suite reported 16 passed, 0 failed, and 0 skipped on `e309ee8`. It covered pin load/run, stop/reset/deselect/fault ordering, SPI modes, I2C transfers and stretch timeout, toolchain images, PS/2, and the core, drive, and capture units. The [simulation result](EVAL-031/simulation-summary.txt) separates the cocotb results from the wrapper exit status. The timer-wrap comparison uses the separate `ec46d55` run described above, which mirrored the timer stimulus.
+
+The isolated physical run is `$HOME/protoemu-chg019.CyAASO/runs/chg019`. Routed timing results are not yet recorded. No candidate result changes a sign-off status on `main`.

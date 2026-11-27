@@ -751,3 +751,10 @@ Results: All 11 contention scenarios passed, including timer wrap and queue over
 AI vs human: OpenCode recorded the result. Lingga approved the prototype only; adoption remains undecided.
 Problems: The results apply to the candidate only. The baseline reset proof rerun and 60 MHz timing remain open on `main`.
 Next: Collect the broader simulation and extracted timing results.
+
+## 2026-11-27: OpenCode (TASK-095 broader simulation)
+Did: Checked the broad candidate simulation log against its cocotb XML.
+Results: All 16 selected tests passed. The shell reported a quoting error after the tests finished. The current script passes its syntax check and ran the separate contention comparison successfully.
+AI vs human: OpenCode recorded the candidate results. Lingga has not approved adoption.
+Problems: This is not routed timing evidence. No main branch test or gate status changed.
+Next: Compare extracted timing with the frozen baseline and CHG-018 trial.
