@@ -869,4 +869,4 @@ Apply the EVAL-036 repair to the CHG-022 checkpoint and compare extracted slack 
 - Owner: agent
 - Works on: CHG-024, EVAL-041, BLK-CORE, TEST-SYS-001, TEST-SYS-002
 - Blocked by: none
-Candidate `9cee7ed` passed lint and the core unit test. Compare its pin trace and extracted timing to see whether the new read-bank flop reduces the fetch context's load.
+Candidate `9cee7ed` passed lint and the three focused simulations. All 11 contention scenarios matched the frozen pins. Compare extracted timing to see whether the new read-bank flop reduces the fetch context's load. The reset proof is pending.

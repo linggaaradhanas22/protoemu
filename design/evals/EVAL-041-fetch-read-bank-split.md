@@ -14,4 +14,6 @@ bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg024
 bash design/evals/EVAL-031/harden.sh 9cee7ed chg024 --sta-only
 ```
 
-Lint and the directed core unit test passed. Pin comparison, reset proof, and extracted timing are pending. Check that the mapped netlist keeps the separate selector and whether it reduces the buffer depth on both branches.
+Lint and all three focused tests passed with no failures or skips. All 11 contention scenarios matched frozen `1ad975f` at the pins. The boundary test also passed its STOP, reset, deselect, fault, and reload checks. Cocotb results are in `test/sim_build/chg019-compare-9cee7ed33879/results.xml` in the candidate worktree (seed `1795816606`).
+
+The reset proof and extracted timing are pending. Check that the mapped netlist keeps the separate selector and whether it reduces the buffer depth on both branches.

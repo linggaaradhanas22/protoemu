@@ -863,3 +863,10 @@ Results: CHG-022 gained 2.063 ns over CHG-021, reaching −2.232 ns with 842 vio
 AI vs human: OpenCode ran isolated trials under Lingga's timing-closure authorization. Production RTL and clock constraints did not change.
 Problems: CHG-022 still fails 60 MHz. The run stopped after STA and does not establish full sign-off.
 Next: Compare the outstanding extracted results and check whether the read-bank flop reduces the fetch context's load.
+
+## 2026-11-28: OpenCode (TASK-106 candidate simulation)
+Did: Checked the focused simulation results for CHG-024 at `9cee7ed`.
+Results: Three tests passed with no failures or skips. All 11 contention scenarios matched frozen RTL at the pins. The boundary test also passed.
+AI vs human: OpenCode recorded the results under Lingga's timing-closure authorization. No RTL was merged.
+Problems: The reset proof and extracted timing remain open for this candidate.
+Next: Verify the mapped read-bank flop and compare its slack against CHG-022.
