@@ -26,4 +26,8 @@ Pass the baseline and trial `06-yosys-synthesis/*.nl.v.json` files to `inspect_c
 
 Verilator lint passed on the candidate. The [mapped connectivity check](EVAL-031/mapped-control.txt) shows 52 fewer capture D pins reachable from `host.enabled`. The core and host counts are unchanged; neither their timing nor 60 MHz closure is established by this count.
 
-The isolated physical run is `$HOME/protoemu-chg019.CyAASO/runs/chg019`. The pin comparison and composed reset proof have been launched separately. No candidate result changes a sign-off status on `main`.
+TEST-INT-001 passed on `ec46d55` with the frozen reference driven in parallel and both timers set to the same epochs. All 11 contention scenarios passed, including timer wrap and queue overcommit, with no pin mismatch. Minimum admission slack was 11 clocks in the stretched I2C plus SPI cases. This is functional timing in RTL simulation, not routed clock slack. Reproduce with `bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg019 COCOTB_TEST_MODULES=test_contention`.
+
+The candidate reset proof passed. The loader and payload lemmas and the four-clock convergence proof passed. The composed proof passed the base case and induction with Boolector in 171 s with a 600 s limit. The script changed the time limit only, not the property or proof depth. The run is in the candidate worktree at `test/sim_build/formal/chg019.xGxlmf/proof`. This does not resolve the separate proof timeout on `main`.
+
+The isolated physical run is `$HOME/protoemu-chg019.CyAASO/runs/chg019`. The broader pin comparison and routed timing results are not yet recorded. No candidate result changes a sign-off status on `main`.

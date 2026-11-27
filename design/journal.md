@@ -744,3 +744,10 @@ Results: Lint passed. The synthesized capture D sinks reachable from `host.enabl
 AI vs human: Lingga approved the prototype, not adoption. OpenCode implemented and tested it outside `main`.
 Problems: The remaining shared control paths may still dominate. The frozen RTL and G6 status are unchanged.
 Next: Collect the candidate's pin and reset results, then compare routed timing and decide whether further changes are warranted.
+
+## 2026-11-27: OpenCode (TASK-095 contention and reset results)
+Did: Recorded TEST-INT-001 with the candidate and reference timers set to the same epochs. Reran the candidate reset proof with a longer timeout.
+Results: All 11 contention scenarios passed, including timer wrap and queue overcommit. The candidate pins matched the frozen reference. The candidate reset base case and induction both passed in 171 s.
+AI vs human: OpenCode recorded the result. Lingga approved the prototype only; adoption remains undecided.
+Problems: The results apply to the candidate only. The baseline reset proof rerun and 60 MHz timing remain open on `main`.
+Next: Collect the broader simulation and extracted timing results.
