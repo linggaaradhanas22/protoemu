@@ -894,4 +894,4 @@ Candidate `ad992dc` passed lint, three focused tests, and the composed reset pro
 - Owner: agent
 - Works on: CHG-026, EVAL-044, BLK-CORE, TEST-SYS-001
 - Blocked by: none
-Candidate `2c308f8` passed lint, core equivalence against CHG-025, and all three focused simulations. All 11 contention scenarios matched frozen pins. The composed reset proof and extracted timing are pending.
+Candidate `2c308f8` passed lint, core equivalence against CHG-025, all three focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Extracted timing is pending.

@@ -919,3 +919,10 @@ Results: All three simulations passed. All 11 contention scenarios matched froze
 AI vs human: OpenCode ran the isolated checks under Lingga's timing-closure authorization. No RTL was merged.
 Problems: The reset proof and extracted timing remain pending.
 Next: Compare CHG-026 and CHG-025 using the extracted reports.
+
+## 2026-11-28: OpenCode (TASK-109 reset result)
+Did: Checked the composed reset proof for CHG-026 at `2c308f8`.
+Results: Boolector passed the base case and induction in 197 s.
+AI vs human: OpenCode ran the proof under Lingga's timing-closure authorization. No production RTL changed.
+Problems: The proof checks reset independence. Routed 60 MHz timing remains unverified.
+Next: Compare CHG-026 and CHG-025 using the extracted reports.

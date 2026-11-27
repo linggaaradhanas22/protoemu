@@ -19,4 +19,6 @@ Lint passed. The core-level proof against CHG-025 passed its base case and induc
 
 All three focused simulations passed with no failures or skips. The pins matched frozen RTL in all 11 contention scenarios. The integration test passed its STOP, reset, deselect, fault, and reload checks. The candidate worktree records the results in `test/sim_build/chg019-compare-2c308f8bb7ab/results.xml` (seed `1795821786`).
 
-The composed reset proof and extracted timing are pending. Compare routed slack and area with CHG-025. Run full sign-off on the exact candidate if it meets timing.
+Boolector passed the composed reset proof's base case and induction in 197 s elapsed. The candidate worktree records `PASS` in `test/sim_build/formal/chg019.OLZ9mR/proof/status`. This proof checks reset independence, not equivalence with frozen RTL.
+
+Extracted timing is pending. Compare routed slack and area with CHG-025. Run full sign-off on the exact candidate if it meets timing.
