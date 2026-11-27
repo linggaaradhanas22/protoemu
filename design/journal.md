@@ -786,3 +786,10 @@ Results: The base case and induction passed in 165 s. The result applies to CHG-
 AI vs human: OpenCode recorded the proof. Lingga approved the prototype only.
 Problems: The baseline proof timeout and G6 status are unchanged.
 Next: Record the pin comparison and routed timing when those runs finish.
+
+## 2026-11-27: OpenCode (TASK-097 candidate simulation)
+Did: Checked the CHG-020 simulation log and cocotb XML for `7a44efc`.
+Results: All 16 selected tests passed. The top-level comparison found no pin mismatch with `1ad975f`, including all 11 contention scenarios. GNU Make warned about file timestamps, but compilation and simulation completed.
+AI vs human: OpenCode recorded the results. Lingga approved the prototype only.
+Problems: The results do not establish routed timing. The frozen RTL and G6 status on `main` are unchanged.
+Next: Compare extracted 60 MHz timing against CHG-019 and the frozen baseline.

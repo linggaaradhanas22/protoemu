@@ -30,4 +30,6 @@ Lint and TEST-UNIT-003 passed. The added case fills all four slots, retires two 
 
 The candidate reset proof passed. Boolector passed the base case and temporal induction in 165 s. The run used a 600 s timeout at the existing proof depth. The proof compares live drive slots, including their new match bits, and checks reset independence for the candidate only. Its `PASS` record is in the candidate worktree at `test/sim_build/formal/chg019.9z8zAM/proof/status`.
 
-The pin comparison against frozen RTL and extracted timing are pending. Compare routed slack and path groups against EVAL-031, including any critical path into the new match registers. The proof does not resolve the separate timeout on `main`.
+All 16 selected cocotb tests passed on `7a44efc` with seed `1795793627`. The side-by-side top-level simulation found no pin mismatch against `1ad975f`, including the 11 contention scenarios. The selected suite also covered stop, reset, deselect, fault, reload, SPI, I2C, PS/2, and the core, capture, and drive unit tests. GNU Make warned about file timestamps; Icarus compiled the sources and cocotb reported zero failures and zero skips. Results are in the candidate worktree at `test/sim_build/chg019-compare-7a44efc777de/results.xml`.
+
+Extracted timing is pending. Compare routed slack and path groups against EVAL-031, including any critical path into the new match registers. The candidate results do not resolve the separate proof timeout on `main`.

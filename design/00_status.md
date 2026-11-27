@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Finish the pin comparison and routing for the approved [CHG-020 prototype](evals/EVAL-033-drive-lookahead-trial.md) (TASK-097).
+1. Review routed timing for the approved [CHG-020 prototype](evals/EVAL-033-drive-lookahead-trial.md) when hardening finishes (TASK-097).
 2. Reconsider the core pipeline (TASK-092) only after the drive trial shows which paths remain.
 3. Repeat the composed reset proof before sign-off (TEST-SYS-002).
 
@@ -47,7 +47,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 ## Open questions for Lingga
 - **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
 - **CHG-019 candidate:** The [completed trial](evals/EVAL-031-local-flush.md) improved worst setup to −3.072 ns, but 1,116 slow-corner endpoints still fail. The reported worst paths now start at the shared cycle counter; drive-to-drive paths also fail. The candidate passed the selected simulation and reset checks but was not merged. Frozen RTL on `main` is unchanged.
-- **CHG-020 candidate:** The isolated lookahead RTL passed lint, the drive unit test, and the formal reset proof. The pin comparison and routed timing are pending. Frozen RTL on `main` is unchanged.
+- **CHG-020 candidate:** Lint, the formal reset proof, and all 16 selected cocotb tests passed. The top-level pin comparison found no mismatch with the frozen RTL. Routed timing is pending. Frozen RTL on `main` is unchanged.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
