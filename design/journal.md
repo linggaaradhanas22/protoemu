@@ -793,3 +793,10 @@ Results: All 16 selected tests passed. The top-level comparison found no pin mis
 AI vs human: OpenCode recorded the results. Lingga approved the prototype only.
 Problems: The results do not establish routed timing. The frozen RTL and G6 status on `main` are unchanged.
 Next: Compare extracted 60 MHz timing against CHG-019 and the frozen baseline.
+
+## 2026-11-28: OpenCode (TASK-097 routed results)
+Did: Compared the three routed revisions at all corners. Mapped the slow-corner paths and checked setup into and out of the four new match flops. Archived the metrics and path evidence in EVAL-033.
+Results: CHG-020 fails slow setup at −3.178 ns with 1,115 violating endpoints. Worst slack is 1.608 ns better than frozen RTL and 0.106 ns worse than CHG-019. Two core wait-target comparisons account for all 1,000 reported failing paths. Hold and reported recovery and removal pass.
+AI vs human: OpenCode analyzed the routed prototype. Lingga approved that prototype only. No candidate merged and no new RTL trial started.
+Problems: TEST-SYS-001 still fails. The separate baseline reset proof timeout keeps TEST-SYS-002 suspect. G6 stays blocked.
+Next: Ask Lingga to approve a model of next-cycle wait-target predicates before any follow-on RTL trial. Keep TASK-092 deferred.

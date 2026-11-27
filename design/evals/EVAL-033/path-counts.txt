@@ -1,0 +1,42 @@
+CHG-020 (7a44efc), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+1000 violating paths in report (not unique endpoints)
+ 482 capture -> core: -3.177846 ns (capture.cycle[8] -> core.regs[10][0])
+ 179 capture -> drive: -2.559682 ns (capture.cycle[8] -> drive.due_at[2][17])
+ 273 capture -> host: -2.555185 ns (capture.cycle[8] -> host.payload.context_fifo[0].egress[5][1])
+  66 capture -> capture: -2.149500 ns (capture.cycle[22] -> capture.slot[1].deadline[1])
+1000 asynchronous checks, 0 failing, worst +9.526960 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.639703 ns
+
+The capture.cycle net is the shared timer, not a capture-slot register.
+The failing paths launch from bits 8 (762 paths), 22 (231), and 23 (7).
+
+Match each gate pin against each Startpoint block with VIOLATED slack in max.rpt:
+   Gate pin       Core  Drive  Host  Capture  Total
+   _34458_/Y       363    173   209       24    769
+   _34704_/X       119      6    64       42    231
+   Both                                            0
+
+_34410_ compares capture.cycle[8] with core.wait_target[0][8] via routed
+buffers and a hold cell. Its output reduces through _34413_ to _34458_/Y.
+The combinational fan-in of _34458_/Y contains only shared timer and
+context 0 wait-target bits. _34704_/X has only shared timer and context 1
+wait-target bits in its fan-in. On the worst path, the context 0 prefix
+continues through _34527_/Y and _34783_/X into the issue network.
+
+The capped setup report has two failing paths into deadline_match and none
+starting there. Targeted reports find failing paths for all four flops:
+
+   Slot  Mapped cell  Worst setup into D (ns)  Worst setup out (ns)
+      0       _57073_               -1.587047             -0.918206
+      1       _57071_               -1.890403             -0.899789
+      2       _57072_               -1.187082             -0.929706
+      3       _57074_               -1.199046             -1.405887
+
+All four worst incoming paths launch at capture.cycle[8]. The worst one
+enters the slot 1 match mux _41614_ through S, after _41613_/X. All four
+worst outgoing paths end at core.regs[10][0] (_55396_).

@@ -740,11 +740,13 @@ The run failed timing: setup −4.054 ns at the slow corner (1177 endpoints) and
 ### TASK-092 — Pipeline the core execute stage
 - Status: blocked
 - Owner: agent
-- Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028, EVAL-029, EVAL-030, CHG-019
-- Blocked by: TASK-097
+- Works on: BLK-CORE, SPEC-PHY-001, TEST-SYS-001, EVAL-028, EVAL-029, EVAL-030, CHG-019, EVAL-033
+- Blocked by: Lingga's decision on the next timing trial
 Evaluate a register cut if the execute path still needs it after the control-distribution decision. After any RTL change, rerun the unit and system suites, the reset proof, TEST-SYS-012 on a new frozen revision, and hardening.
 
 Lingga chose a core pipeline on 2026-11-24 and directed work to continue on 2026-11-27. The pre-edit review (EVAL-029) found cross-block control failures a core-only stage cannot fix. Pause the RTL change pending Lingga's decision. Baseline: frozen RTL `1ad975f`, with TEST-SYS-001 failing at −4.786 ns.
+
+TASK-097 is complete. The remaining reported paths pass through the wait-target comparisons before issue. Model a narrower scheduler change before reconsidering an execute pipeline.
 
 ### TASK-093 — Apply the encoding freeze
 - Status: done
@@ -781,13 +783,13 @@ Trace the worst shared-counter and drive-queue paths to the actual compare, issu
 884 reported failing paths traverse one drive deadline comparison. The lookahead model preserves the one-slot recurrence. No RTL changed.
 
 ### TASK-097 — Prototype drive deadline lookahead
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-020, EVAL-032, EVAL-033, BLK-DRIVE, TEST-UNIT-003, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
 Prototype the lookahead on the CHG-019 candidate. Check exact edges and reroute before recommending any merge.
 
-`7a44efc` passed lint, the formal reset proof, and all 16 selected RTL tests. The top-level comparison found no pin mismatch with the frozen RTL. Hardening results are pending.
+`7a44efc` passed lint, the formal reset proof, and all 16 selected RTL tests. The top-level comparison found no pin mismatch with the frozen RTL. Routed slow-corner setup failed at −3.178 ns with 1,115 violating endpoints. EVAL-033 attributes the capped failing paths to the two core wait-target comparisons. No RTL merged.
 
 ### TASK-087 — Verify the I2C stretch timeout
 - Status: done
