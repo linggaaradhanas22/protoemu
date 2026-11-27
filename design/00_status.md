@@ -52,7 +52,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-021 candidate:** Extracted slow setup regressed to −4.295 ns with 1,120 violating endpoints. The worst path crosses retry arbitration and an execute operand mux. All 16 selected simulations and the candidate reset proof passed. Do not adopt the standard run.
 - **CHG-022 candidate:** Best measured routed slack so far: −2.232 ns with 842 violating endpoints. Hold and routing DRC passed. Most failing paths launch from the fetch context flop. Physical repair and a read-bank split are in progress.
 - **CHG-023 candidate:** Candidate `c32e04f` passed lint, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
-- **CHG-024 candidate:** Candidate `9cee7ed` passed the three focused simulations. All 11 contention scenarios matched the frozen pins. Reset proof and extracted timing are pending.
+- **CHG-024 candidate:** Candidate `9cee7ed` passed the three focused simulations and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

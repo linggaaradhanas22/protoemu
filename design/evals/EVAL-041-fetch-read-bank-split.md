@@ -16,4 +16,6 @@ bash design/evals/EVAL-031/harden.sh 9cee7ed chg024 --sta-only
 
 Lint and all three focused tests passed with no failures or skips. All 11 contention scenarios matched frozen `1ad975f` at the pins. The boundary test also passed its STOP, reset, deselect, fault, and reload checks. Cocotb results are in `test/sim_build/chg019-compare-9cee7ed33879/results.xml` in the candidate worktree (seed `1795816606`).
 
-The reset proof and extracted timing are pending. Check that the mapped netlist keeps the separate selector and whether it reduces the buffer depth on both branches.
+Boolector passed the composed reset proof's base case and induction in 234 s elapsed. The proof included the read-bank agreement assertion for live fetches. The candidate worktree records `PASS` in `test/sim_build/formal/chg019.flQXfO/proof/status`. This is a candidate reset proof, not an equivalence proof against frozen RTL.
+
+Extracted timing is pending. Check that the mapped netlist keeps the separate selector and whether it reduces the buffer depth on both branches.

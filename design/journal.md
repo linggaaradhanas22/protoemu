@@ -870,3 +870,10 @@ Results: Three tests passed with no failures or skips. All 11 contention scenari
 AI vs human: OpenCode recorded the results under Lingga's timing-closure authorization. No RTL was merged.
 Problems: The reset proof and extracted timing remain open for this candidate.
 Next: Verify the mapped read-bank flop and compare its slack against CHG-022.
+
+## 2026-11-28: OpenCode (TASK-106 candidate reset result)
+Did: Checked the composed reset proof on CHG-024 at `9cee7ed`.
+Results: The base case and induction passed in 234 s, including the assertion that the selectors agree during a live fetch.
+AI vs human: OpenCode recorded the proof under Lingga's timing-closure authorization. No RTL was merged.
+Problems: The result checks reset and read-bank agreement, not full equivalence or timing closure.
+Next: Use extracted timing to check the two selector paths against CHG-022.
