@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-24 (TASK-092)
+**Last updated:** 2026-11-27 (TASK-092, TASK-093)
 **Current stage:** G6 (integration and system verification); 29 of 30 tests pass, routed timing open
 
 ## Gates
@@ -15,7 +15,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | ⛔ Blocked: routed design misses 60 MHz (EVAL-027); every other system test passes | `g6-verified` | `--gate G6` |
+| G6 | System verified | ⛔ Blocked: routed design misses 60 MHz (EVAL-028, EVAL-029); every other system test passes | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -36,14 +36,13 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Pipeline the core execute stage to close the 4.8 ns shortfall (Lingga chose this, scheduled later).
-2. Approve or reject CHG-016 (encoding freeze).
+1. Decide [CHG-018](changes/CHG-018-control-distribution.md): try physical fanout repair without changing cycle timing.
+2. Reroute and check whether remaining paths need the core pipeline (TASK-092).
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **Toolchain:** `sw/asm.py`, `sw/build.py` and seven example sources now exist. TEST-SYS-011 passes. CHG-016 asks you to approve freezing the instruction and host encodings.
-- **Routed timing:** hold is fixed, but setup still fails at the slow corner: −4.786 ns, 1,167 endpoints. The reset no longer drives the worst path; the remaining shortfall is the core's combinational execute path, and 996 reports are reset-recovery checks. Lingga chose to pipeline the core later; TEST-SYS-001 stays failing until then. EVAL-028 records all three runs. The full suite now passes 29 of 30 tests; only this one fails.
+- **Routed timing:** setup fails at the slow corner: −4.786 ns, 1,167 endpoints. [EVAL-029](evals/EVAL-029-routed-path-attribution.md) maps the worst path to `host.enabled` and finds failures in several blocks. Hold and the reported recovery/removal checks pass. A core pipeline alone cannot fix the cross-block failures. No RTL or flow settings changed; TEST-SYS-001 still fails.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
@@ -55,7 +54,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
 - **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.
 - **Core, drive and capture integration:** TEST-INT-001 checks same-cycle retry, merged updates, and concurrent capture across timer wrap. TEST-INT-002 checks the safe edge and flush. Routed timing remains open.
-- **Provisional encodings:** The ISA map and host numeric values stay provisional into G5 by decision 2 and decision 4. Freeze them when the RTL decoder and assembler exist.
+- **Encoding freeze:** Lingga approved [CHG-016](changes/CHG-016-frozen-encoding.md). The instruction and host command/status bytes are frozen. Host timeout defaults and `STOP` body fields were not part of the freeze.
 - **Capture timeout storage:** Keep storing `Rt`. Revisit only after a placed capture-block comparison.
 - **60 MHz margin:** In [EVAL-026](evals/EVAL-026-core-payload-eligibility.md), repaired setup slack was −0.004 ns for the baseline and −0.019 ns for the candidate. Both passed hold at +0.080 ns. The worst repaired paths run from the cycle counter to the register file. Full-chip routed timing remains open.
 - Lingga approved [CHG-012](changes/CHG-012-shift-lsb.md) (LSB-first `shift_pin`). Its area is not measured.
@@ -66,7 +65,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - Lingga approved [CHG-008](changes/CHG-008-stop-ordering.md) with both proposed choices: `DONE` holds the pads, and `DONE`/`FAULTED` keep payload FIFOs until `STOP`. The probe's registered fault-to-pad path meets placed setup; routed timing remains open.
 - Lingga approved [CHG-007](changes/CHG-007-modular-guards.md) (24-bit guard rule). Guard area is not measured; check it in the BLK-CORE timing probe.
 - Lingga approved [CHG-002](changes/CHG-002-loader-recovery.md). TEST-INT-002 exercises recovery with a simulated host peer. Timeout values, board timing, and firmware behavior remain open.
-- Lingga approved [CHG-006](changes/CHG-006-edge-interval.md) for the draft ISA. CHG-009 settled the writeback and CHG-008 the fault behavior; final opcodes remain open.
+- Lingga approved [CHG-006](changes/CHG-006-edge-interval.md) for the draft ISA. CHG-009 settled the writeback, CHG-008 the fault behavior, and CHG-016 the final opcodes.
 - Lingga approved [CHG-005](changes/CHG-005-host-payload.md) for the draft ISA; CHG-010 settled simultaneous host/core FIFO access.
 - [EVAL-003](evals/EVAL-003-g4-timed-io.md) supports keeping four output slots and one capture slot per context.
 - Final tile fit and routed 60 MHz timing remain unverified. The repaired core probe used about 0.510 mm² of cells, without the host loader and FIFOs.

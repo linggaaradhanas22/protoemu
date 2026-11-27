@@ -42,10 +42,12 @@ Three hardening runs on the 8×4 template with the `ihp-sg13cmos5l` PDK:
 ## Conclusion
 
 The reset change did what it was meant to do: reset no longer drives the worst
-data path, and hold passes. It is not sufficient for 60 MHz. The remaining
-shortfall is about 4.8 ns from the shared core's combinational execute path,
-which needs a pipeline stage rather than a wiring fix. The reset net also needs
-a buffered tree before recovery passes.
+data path, and hold passes. It is not sufficient for 60 MHz. The original
+interpretation attributed the remaining 4.8 ns to the shared core's execute
+path and assumed that reset recovery still failed. [EVAL-029](EVAL-029-routed-path-attribution.md)
+mapped the routed flop names back to RTL: the worst path starts at
+`host.enabled`, and the reported recovery checks meet timing. The measured
+slack in the results table is unchanged.
 
 At 60 MHz the chip needs roughly 5 ns more than the current netlist provides.
 A lower clock target would close it without an RTL change, but that is a

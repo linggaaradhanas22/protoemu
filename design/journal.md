@@ -702,3 +702,17 @@ Results: 29 of 30 tests pass, including both non-target benchmarks, the toolchai
 AI vs human: OpenCode ran the suite and recorded it. Lingga had deferred the core pipeline.
 Problems: G6 cannot close until the pipeline lands and hardening passes.
 Next: Pipeline the core execute stage (TASK-092) in a later session.
+
+## 2026-11-27: Lingga + OpenCode (TASK-093, CHG-016)
+Did: Froze the instruction words and host command and reply status bytes in the toolchain and block records. No RTL or software behavior changed.
+Results: TEST-SYS-011 built eight images and ran the four baselines through the loader. The relevant core, store, host, and integration tests passed.
+AI vs human: Lingga approved CHG-016. OpenCode updated the records and reran the tests.
+Problems: None for the encoding freeze.
+Next: No more encoding work planned. Timing remains open under TASK-092.
+
+## 2026-11-27: Lingga + OpenCode (TASK-092, EVAL-029 exploration)
+Did: Mapped routed setup start and end points to named signals before cutting the execute path.
+Results: The worst path is `host.enabled` to `core.regs[0][7]` at −4.786 ns. Host control starts 940 of the 1,000 reported failing data paths; 489 of those host-origin paths end outside the core. The reported reset recovery and removal checks pass.
+AI vs human: Lingga authorized continuing after the encoding freeze. OpenCode attributed the paths, paused the pipeline, and proposed CHG-018. Lingga has not approved CHG-018.
+Problems: A core-only pipeline cannot close all failing paths. No RTL or flow settings changed, and G6 remains blocked.
+Next: Ask Lingga to approve a physical enable/flush fanout trial before deciding whether to pipeline.
