@@ -837,11 +837,11 @@ From the CHG-019 global-route checkpoint, run design and timing repair with a 0.
 Worst slow setup improved to −2.372 ns, but 1,106 endpoints still violate setup. The worst path goes through the context 1 wait-target comparison. No candidate adopted.
 
 ### TASK-102 — Separate execute operands from retry arbitration
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-022, EVAL-037, BLK-CORE, TEST-UNIT-001, TEST-INT-001, TEST-SYS-001
 - Blocked by: none
-Compare candidate `3236099` to its CHG-021 parent. Lint, all three focused simulations, and the composed reset proof passed. All 11 contention cases matched the frozen pins. Extracted timing is pending.
+Candidate `3236099` passed lint, the focused simulations, and the composed reset proof. All 11 contention cases matched frozen pins. Worst setup improved to −2.232 ns with 842 violating endpoints. The fetch context now dominates the failing paths. No merge.
 
 ### TASK-103 — Combine physical repair and core wait lookahead
 - Status: doing
@@ -856,3 +856,17 @@ Apply the EVAL-036 repair to CHG-021's own global-route checkpoint. Compare extr
 - Works on: CHG-023, EVAL-039, BLK-CORE, TEST-INT-001, TEST-SYS-001
 - Blocked by: none
 Compare candidate `c32e04f` against its CHG-022 parent. Lint, the three focused simulations, and the composed reset proof passed. All 11 contention scenarios matched the frozen pins. Extracted STA is pending.
+
+### TASK-105 — Apply post-global-route repair to CHG-022
+- Status: doing
+- Owner: agent
+- Works on: CHG-022, EVAL-037, EVAL-040, TEST-SYS-001
+- Blocked by: none
+Apply the EVAL-036 repair to the CHG-022 checkpoint and compare extracted slack and failing paths.
+
+### TASK-106 — Separate the execute read-bank selector
+- Status: doing
+- Owner: agent
+- Works on: CHG-024, EVAL-041, BLK-CORE, TEST-SYS-001, TEST-SYS-002
+- Blocked by: none
+Candidate `9cee7ed` passed lint and the core unit test. Compare its pin trace and extracted timing to see whether the new read-bank flop reduces the fetch context's load.

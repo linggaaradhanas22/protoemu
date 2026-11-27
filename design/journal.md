@@ -856,3 +856,10 @@ Results: The base case and induction passed in 198 s.
 AI vs human: OpenCode recorded the proof under Lingga's timing-closure authorization. No candidate merged.
 Problems: This proof checks reset independence. It does not establish timing closure or equivalence to frozen RTL.
 Next: Compare the extracted timing reports before choosing the next trial.
+
+## 2026-11-28: OpenCode (TASK-102, TASK-105, TASK-106 timing exploration)
+Did: Measured CHG-022 after routing. Started physical repair from its checkpoint. Built CHG-024 at `9cee7ed` and started pin comparison, reset proof, and routing.
+Results: CHG-022 gained 2.063 ns over CHG-021, reaching −2.232 ns with 842 violating endpoints. Hold and routing DRC passed. The registered fetch context launches 834 reported failures. CHG-024 passed lint and the core unit test.
+AI vs human: OpenCode ran isolated trials under Lingga's timing-closure authorization. Production RTL and clock constraints did not change.
+Problems: CHG-022 still fails 60 MHz. The run stopped after STA and does not establish full sign-off.
+Next: Compare the outstanding extracted results and check whether the read-bank flop reduces the fetch context's load.

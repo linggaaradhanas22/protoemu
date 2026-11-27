@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-099 and TASK-104)
+**Last updated:** 2026-11-28 (TASK-102, TASK-105, TASK-106)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -39,8 +39,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Record the remaining physical results for [CHG-021](evals/EVAL-035-core-wait-rtl-trial.md) (TASK-099).
-2. Compare extracted results from [operand isolation](evals/EVAL-037-execute-operand-isolation.md), [CHG-021 with physical repair](evals/EVAL-038-chg021-post-global-route-repair.md), and [early request data selection](evals/EVAL-039-early-request-data-select.md) (TASK-102 through TASK-104).
-3. Recheck reset for any candidate that advances toward adoption. The baseline rerun is complete (TASK-100).
+2. Compare [CHG-021 with physical repair](evals/EVAL-038-chg021-post-global-route-repair.md) and [early request data selection](evals/EVAL-039-early-request-data-select.md) (TASK-103 and TASK-104).
+3. Evaluate [CHG-022 with physical repair](evals/EVAL-040-chg022-post-global-route-repair.md) and the [separate read-bank selector](evals/EVAL-041-fetch-read-bank-split.md) (TASK-105 and TASK-106). Recheck full sign-off on any candidate that meets timing.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
@@ -50,7 +50,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Physical repair on CHG-019:** [EVAL-036](evals/EVAL-036-post-global-route-repair.md) recovered 0.700 ns, but slow setup is still −2.372 ns with 1,106 violating endpoints. The worst path crosses a core wait-target comparison. The same repair is running on CHG-021.
 - **CHG-020 candidate:** Slow-corner setup is −3.178 ns with 1,115 violating endpoints. Worst slack is 0.106 ns worse than CHG-019. The two core wait-target comparisons account for all 1,000 failing paths in the capped report. Selected RTL checks and the candidate reset proof passed. Keep the candidate unmerged. Frozen RTL on `main` is unchanged.
 - **CHG-021 candidate:** Extracted slow setup regressed to −4.295 ns with 1,120 violating endpoints. The worst path crosses retry arbitration and an execute operand mux. All 16 selected simulations and the candidate reset proof passed. Do not adopt the standard run.
-- **CHG-022 candidate:** Candidate `3236099` passed three focused simulations and the composed reset proof. Extracted timing is pending.
+- **CHG-022 candidate:** Best measured routed slack so far: −2.232 ns with 842 violating endpoints. Hold and routing DRC passed. Most failing paths launch from the fetch context flop. Physical repair and a read-bank split are in progress.
 - **CHG-023 candidate:** Candidate `c32e04f` passed lint, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.

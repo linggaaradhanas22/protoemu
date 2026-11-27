@@ -1,0 +1,22 @@
+CHG-022 (3236099), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+842 violating paths in report (not unique endpoints)
+ 459 core -> core: -2.231843 ns (core.fetch_ctx -> core.regs[11][2])
+ 262 core -> host: -1.857279 ns (core.fetch_ctx -> host.payload.context_fifo[1].in_used[2])
+   7 host -> core: -0.568013 ns (host.stop_pending -> core.fetch_instruction[14])
+ 104 core -> drive: -0.524658 ns (core.fetch_ctx -> drive.due_at[3][0])
+   9 core -> capture: -0.461839 ns (core.fetch_ctx -> capture.slot[1].guard_open)
+   1 host -> capture: -0.296078 ns (host.stop_pending -> capture.capture_pin[1])
+1000 asynchronous checks, 0 failing, worst +8.295385 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.577330 ns
+
+The 842 failing Startpoint blocks launch from core.fetch_ctx (_58645_,
+834 paths) or host.stop_pending (8 paths). On the worst path, the fetch
+context crosses nine buffers, from _40080_/X through fanout1275/X, before
+_40086_/Y. It reaches _40217_/S, which muxes data from the two capture
+result stamps, and then the interval cone. The worst host path takes the
+same nine buffers but continues to _43533_/Y in the read-bank cone.
