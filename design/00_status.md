@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-110 and TASK-111)
+**Last updated:** 2026-11-28 (TASK-111 and TASK-112)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Compare [CHG-028](evals/EVAL-046-fetch-data-qualification.md) with CHG-027 and CHG-023. Check whether the fetch-register path improves without shifting the failure to the response mask.
-2. Run full sign-off on the exact candidate if it meets timing.
+1. Start Docker Desktop and rerun [CHG-029](evals/EVAL-047-carry-save-deadlines.md) on the same commit. Compare its extracted timing with CHG-023.
+2. Run full sign-off and regression on the exact candidate if it meets routed timing.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
@@ -57,7 +57,8 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-025 candidate:** The [wait-payload change](evals/EVAL-043-early-wait-payload.md) passed functional checks but regressed to −3.885 ns with 671 violating endpoints.
 - **CHG-026 candidate:** The [arithmetic change](evals/EVAL-044-late-timing-immediate.md) recovered 1.184 ns over CHG-025. It reduced the count to 458, but worst slow slack is −2.701 ns, behind CHG-023.
 - **CHG-027 candidate:** Routed slow setup is −2.472 ns with 219 violating endpoints. Worst slack trails CHG-023. The worst path starts at `core.fault_pending` and ends at an instruction bit.
-- **CHG-028 candidate:** Four focused simulations passed, including TEST-SYS-012. All 11 contention scenarios matched frozen pins. The core miter, standalone store proof, and composed reset proof also passed. Extracted timing is pending.
+- **CHG-028 candidate:** Focused checks passed, but routed slow setup fell to −2.821 ns with 1,093 failing endpoints. The capped report shows the bottleneck moved to `core.fetch_ctx`, not to the response mask. Do not adopt.
+- **CHG-029 candidate:** Lint, core equivalence, all four focused simulations, and the composed reset proof passed. Docker Desktop's Linux engine was unavailable, so the hardening attempt produced no timing result.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

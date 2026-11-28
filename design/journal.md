@@ -975,3 +975,10 @@ Results: All four simulations passed, including TEST-SYS-012. All 11 contention 
 AI vs human: OpenCode recorded the checks under Lingga's timing-closure authorization. No RTL was merged or gate approved.
 Problems: The extracted timing result was not yet available.
 Next: Compare CHG-028's routed timing with CHG-027 and CHG-023 before choosing the next trial.
+
+## 2026-11-28: OpenCode (TASK-111 routed result and TASK-112 carry-save trial)
+Did: Archived CHG-028's extracted metrics and launched CHG-029 from CHG-023. CHG-029 shortens the deadline and expiry sums without changing the issue schedule.
+Results: CHG-028 regressed to −2.821 ns with 1,093 slow setup violations. Every failure in the capped report starts at the fetch context selector. The report no longer shows fetch-register failures, but the candidate misses timing. Hold, routing DRC, and antenna checks passed. CHG-029 passed lint, core equivalence, all four focused simulations, and the 96 s composed reset proof. All 11 contention scenarios matched frozen pins.
+AI vs human: Lingga asked to resume timing closure. OpenCode kept the measured candidates isolated and started the next trial. No RTL was merged and no gate was approved.
+Problems: TEST-SYS-001 still fails; CHG-023 remains best by worst slack at −2.090 ns. Docker Desktop's Linux engine was unavailable, so CHG-029 hardening stopped before routing.
+Next: Rerun hardening on `c4779f4` once Docker Desktop is ready.

@@ -1,5 +1,5 @@
 # EVAL-046 — Qualify fetch data after the read register
-- Status: running
+- Status: done
 - Traces to: BLK-PROGRAM, BLK-CORE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-028 `4dae574` RTL versus CHG-027 `d37c56a`
 - Model: Icarus Verilog simulation, Boolector, and extracted LibreLane STA at 16.667 ns on IHP 8×4
@@ -26,4 +26,27 @@ Four focused simulations passed with seed `1795843522`: issue-context isolation,
 
 The program-store visibility unit test (TEST-UNIT-002) also passed on `2cb3ad9` with seed `1795843891`. It checked all 128 addresses, response timing, faults, and reset. Its result is in `test/sim_build/chg028-store/results.xml` in the candidate worktree.
 
-Boolector passed the composed reset proof's base case and induction in 122 s (`test/sim_build/formal/chg019.Ic1nuP/proof/status`). This proves reset independence, not full-chip equivalence to frozen RTL. Extracted timing is pending.
+Boolector passed the composed reset proof's base case and induction in 122 s (`test/sim_build/formal/chg019.Ic1nuP/proof/status`). This proves reset independence, not full-chip equivalence to frozen RTL.
+
+## Extracted results
+
+The run at `$HOME/protoemu-chg028.Ujpfu0/runs/chg028` saved [metrics](EVAL-046/candidate-metrics.json). It stopped after extracted STA and did not run Magic DRC or LVS.
+
+| Corner | Setup slack, CHG-023 / CHG-027 / CHG-028 (ns) | Hold slack, CHG-023 / CHG-027 / CHG-028 (ns) | Setup violations, CHG-023 / CHG-027 / CHG-028 |
+|---|---:|---:|---:|
+| Fast | +8.736 / +8.809 / +8.516 | +0.100 / +0.099 / +0.102 | 0 / 0 / 0 |
+| Typical | +4.690 / +4.543 / +4.311 | +0.278 / +0.276 / +0.279 | 0 / 0 / 0 |
+| Slow | −2.090 / −2.472 / −2.821 | +0.593 / +0.591 / +0.595 | 552 / 219 / 1,093 |
+
+Worst setup fell by 0.349 ns from CHG-027. Slow total negative slack widened from −133.332 ns to −1,466.992 ns (CHG-023: −458.247 ns). The footprint stayed 8×4. Standard cell area decreased from 678,662 to 672,039 µm². Hold, routing DRC, antenna, and critical disconnected-pin checks passed. No slew violations were reported. Capacitance violations fell to 18 fast, 15 typical, and 14 slow. STA still reported 343 fanout violations per corner.
+
+The [slow path report summary](EVAL-046/path-counts.txt) shows no paths to `store.read_word` or through the response flags among the 1,000 reported setup failures. All 1,000 launch from `core.fetch_ctx`, with the worst ending at `drive.live[2]`. The worst path includes a long selector buffer chain before `core.target_base[0]`. The cap leaves the remaining failing endpoints unclassified. Do not adopt CHG-028. CHG-023 remains the best measured base by worst slack.
+
+```sh
+run="$HOME/protoemu-chg028.Ujpfu0/runs/chg028"
+slow="$run/55-openroad-stapostpnr/nom_slow_1p08V_125C"
+python3 design/evals/EVAL-030/compare.py design/evals/EVAL-045/candidate-metrics.json "$run/final/metrics.json"
+python3 design/evals/EVAL-030/compare.py design/evals/EVAL-039/candidate-metrics.json "$run/final/metrics.json"
+python3 design/evals/EVAL-029/summarize_paths.py "$slow/max.rpt" "$run"/final/nl/*.nl.v
+python3 design/evals/EVAL-029/summarize_paths.py "$slow/min.rpt" "$run"/final/nl/*.nl.v
+```

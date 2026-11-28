@@ -906,8 +906,15 @@ Candidate `2c308f8` passed lint, core equivalence against CHG-025, all three foc
 Candidate `d37c56a` passed the focused checks. Routed slow setup reached −2.472 ns with 219 violating endpoints. Worst slack trailed CHG-023, but total negative slack improved. The new worst path ends at the instruction register.
 
 ### TASK-111 — Qualify fetch data after the read register
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-028, EVAL-046, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
-Compare the new program-store data path with CHG-027. Lint, the core miter, the corrected store proof, all four focused simulations, and all 11 frozen-pin contention comparisons passed. The composed reset proof passed in 122 s. Routed timing is pending.
+The focused functional checks passed. Slow setup fell to −2.821 ns with 1,093 failing endpoints. In the capped report, every failure launches from `core.fetch_ctx`, and none reach the read register. Keep the trial isolated and return to CHG-023.
+
+### TASK-112 — Shorten deadline arithmetic on CHG-023
+- Status: blocked
+- Owner: agent
+- Works on: CHG-029, EVAL-047, BLK-CORE, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: Docker Desktop Linux engine unavailable for hardening
+Candidate `c4779f4` passed lint, core equivalence against CHG-023, all four focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Rerun hardening on the same commit when Docker is available.

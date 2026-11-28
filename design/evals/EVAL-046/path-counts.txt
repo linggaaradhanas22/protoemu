@@ -1,0 +1,16 @@
+CHG-028 (4dae574), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+1000 violating paths in report (not unique endpoints)
+ 200 core -> drive: -2.821450 ns (core.fetch_ctx -> drive.live[2])
+ 216 core -> host: -2.530072 ns (core.fetch_ctx -> host.payload.context_fifo[1].egress[6][15])
+ 491 core -> core: -2.414476 ns (core.fetch_ctx -> core.wait_rd[0][1])
+  93 core -> capture: -1.704169 ns (core.fetch_ctx -> capture.slot[1].deadline[18])
+980 asynchronous checks, 0 failing, worst +9.071278 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+980 asynchronous checks, 0 failing, worst +3.589612 ns
+
+All 1000 violating paths launch from core.fetch_ctx; none end at store.read_word[*]
+or list store.read_word[*], core.fetch_rsp_valid, or core.fetch_rsp_fault in the path.
