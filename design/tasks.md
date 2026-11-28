@@ -903,4 +903,4 @@ Candidate `2c308f8` passed lint, core equivalence against CHG-025, all three foc
 - Owner: agent
 - Works on: CHG-027, EVAL-045, BLK-CORE, TEST-SYS-001
 - Blocked by: none
-Candidate `d37c56a` passed lint, core equivalence against CHG-023, and three focused simulations. All 11 contention scenarios matched frozen pins. The reset proof and extracted timing are pending.
+Candidate `d37c56a` passed lint, core equivalence against CHG-023, three focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Extracted timing is pending.

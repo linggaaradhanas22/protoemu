@@ -947,3 +947,10 @@ Results: CHG-025 reached −3.885 ns. CHG-026 recovered to −2.701 ns with 458 
 AI vs human: OpenCode ran isolated trials under Lingga's timing-closure authorization. Production RTL, encodings, and constraints did not change.
 Problems: All measured candidates miss 60 MHz. The older wrappers for CHG-025 and CHG-026 returned errors after LibreLane had saved the metrics.
 Next: Record CHG-027's reset proof. Compare its extracted slack and path groups against CHG-023 and CHG-026.
+
+## 2026-11-28: OpenCode (TASK-110 reset result)
+Did: Checked the composed reset proof for CHG-027 at `d37c56a`.
+Results: Boolector passed the base case and induction in 142 s.
+AI vs human: OpenCode ran the isolated check under Lingga's timing-closure authorization. Production RTL and the gate status did not change.
+Problems: The reset proof does not establish routed 60 MHz timing.
+Next: Compare CHG-027's extracted slack and path groups against CHG-023 and CHG-026.

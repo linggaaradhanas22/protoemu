@@ -15,4 +15,6 @@ bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg027
 bash design/evals/EVAL-031/harden.sh d37c56a chg027 --sta-only
 ```
 
-Lint passed. The core proof against CHG-023 passed the base case and induction in 6 s. All three focused simulations passed with no skips, and all 11 contention scenarios matched the frozen RTL at the pins. The candidate worktree records the results in `test/sim_build/chg019-compare-d37c56a84dc5/results.xml` (seed `1795827565`). The reset proof and extracted STA are pending.
+Lint passed. The core proof against CHG-023 passed the base case and induction in 6 s. All three focused simulations passed with no skips, and all 11 contention scenarios matched the frozen RTL at the pins. The candidate worktree records the results in `test/sim_build/chg019-compare-d37c56a84dc5/results.xml` (seed `1795827565`).
+
+Boolector passed the composed reset proof's base case and induction in 142 s. The candidate worktree records `PASS` in `test/sim_build/formal/chg019.mSHiB5/proof/status`. This proves reset independence, not full-chip equivalence against frozen RTL. Extracted STA is pending.

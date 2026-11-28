@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-107 through TASK-110)
+**Last updated:** 2026-11-28 (TASK-110)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -56,7 +56,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-024 candidate:** The [bank split](evals/EVAL-041-fetch-read-bank-split.md) shortened selector buffer chains. Worst slow setup regressed to −3.267 ns with 811 violating endpoints, most from `host.enabled`. One antenna violation remains. Do not adopt.
 - **CHG-025 candidate:** The [wait-payload change](evals/EVAL-043-early-wait-payload.md) passed functional checks but regressed to −3.885 ns with 671 violating endpoints.
 - **CHG-026 candidate:** The [arithmetic change](evals/EVAL-044-late-timing-immediate.md) recovered 1.184 ns over CHG-025. It reduced the count to 458, but worst slow slack is −2.701 ns, behind CHG-023.
-- **CHG-027 candidate:** The arithmetic-only trial passed lint, core equivalence against CHG-023, and three focused simulations. All 11 contention scenarios matched frozen pins. The reset proof and extracted timing are pending.
+- **CHG-027 candidate:** The arithmetic-only trial passed lint, core equivalence against CHG-023, three focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Extracted timing is pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
