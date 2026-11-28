@@ -913,8 +913,8 @@ Candidate `d37c56a` passed the focused checks. Routed slow setup reached −2.47
 The focused functional checks passed. Slow setup fell to −2.821 ns with 1,093 failing endpoints. In the capped report, every failure launches from `core.fetch_ctx`, and none reach the read register. Keep the trial isolated and return to CHG-023.
 
 ### TASK-112 — Shorten deadline arithmetic on CHG-023
-- Status: blocked
+- Status: doing
 - Owner: agent
 - Works on: CHG-029, EVAL-047, BLK-CORE, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
-- Blocked by: Docker Desktop Linux engine unavailable for hardening
-Candidate `c4779f4` passed lint, core equivalence against CHG-023, all four focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Rerun hardening on the same commit when Docker is available.
+- Blocked by: none
+Candidate `c4779f4` passed lint, core equivalence against CHG-023, all four focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. The extracted timing rerun is in progress on that commit.

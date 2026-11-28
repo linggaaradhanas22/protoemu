@@ -19,4 +19,4 @@ Lint passed. The core miter against CHG-023 passed its base case and induction i
 
 All four focused simulations passed, including TEST-SYS-012. All 11 contention scenarios matched the frozen pin traces. The candidate worktree records the results in `test/sim_build/chg019-compare-c4779f43eb38/results.xml` (seed `1795871491`). Boolector passed the composed reset proof in 96 s. The status is in `test/sim_build/formal/chg019.Rs6xf0/proof/status`.
 
-The first hardening attempt stopped before routing because Docker Desktop's Linux engine was unavailable. It produced no timing result. Start Docker Desktop, confirm that `docker info` reaches the server from WSL, then rerun the same candidate with the command above.
+The first hardening attempt stopped before routing because Docker Desktop's Linux engine was unavailable. It produced no timing result. After `docker info` reached the server from WSL, the same candidate was restarted with the command above. Extracted timing is pending.

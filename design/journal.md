@@ -982,3 +982,10 @@ Results: CHG-028 regressed to −2.821 ns with 1,093 slow setup violations. Ever
 AI vs human: Lingga asked to resume timing closure. OpenCode kept the measured candidates isolated and started the next trial. No RTL was merged and no gate was approved.
 Problems: TEST-SYS-001 still fails; CHG-023 remains best by worst slack at −2.090 ns. Docker Desktop's Linux engine was unavailable, so CHG-029 hardening stopped before routing.
 Next: Rerun hardening on `c4779f4` once Docker Desktop is ready.
+
+## 2026-11-28: OpenCode (TASK-112 hardening restart)
+Did: Confirmed that WSL could reach Docker and restarted the extracted timing run on `c4779f4`.
+Results: The rerun is in progress. The previous functional evidence still applies because the revision is unchanged.
+AI vs human: Lingga asked to continue. OpenCode restarted the trial without changing the RTL or flow settings.
+Problems: Routed 60 MHz setup remains unverified for this candidate.
+Next: Compare extracted metrics and failing paths with CHG-023 when the run finishes.
