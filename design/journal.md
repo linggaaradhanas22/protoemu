@@ -954,3 +954,10 @@ Results: Boolector passed the base case and induction in 142 s.
 AI vs human: OpenCode ran the isolated check under Lingga's timing-closure authorization. Production RTL and the gate status did not change.
 Problems: The reset proof does not establish routed 60 MHz timing.
 Next: Compare CHG-027's extracted slack and path groups against CHG-023 and CHG-026.
+
+## 2026-11-28: OpenCode (TASK-099 full-flow result)
+Did: Archived CHG-021's final metrics and compared them with the extracted STA record.
+Results: Magic DRC, Netgen LVS, and routing antenna checks passed. The final metrics match the earlier timing record. Slow setup remains at −4.295 ns with 1,120 violating endpoints.
+AI vs human: OpenCode recorded the completed trial under Lingga's timing-closure authorization. No RTL was merged and the G6 status did not change.
+Problems: LibreLane saved the final views but exited with code 1 because the slow corner failed setup.
+Next: Compare CHG-027 with CHG-023 when its routed timing is available.

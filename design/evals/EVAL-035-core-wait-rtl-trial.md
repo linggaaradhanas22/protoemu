@@ -1,5 +1,5 @@
 # EVAL-035 — Core wait lookahead RTL trial
-- Status: running
+- Status: done
 - Traces to: BLK-CORE, BLK-TIMER, BLK-DRIVE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-021 `2cdabb7` versus frozen `1ad975f`, CHG-019 `52fd92d`, and CHG-020 `7a44efc`
 - Model: Icarus Verilog RTL simulation, formal reset proof, and LibreLane hardening at 16.667 ns on the IHP 8×4 template
@@ -22,7 +22,7 @@ bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg021
 bash design/evals/EVAL-031/harden.sh 2cdabb7 chg021
 ```
 
-## Results so far
+## Functional results
 
 Lint and TEST-UNIT-001 passed. A stalled drive with deadline `0x000000` retried successfully when credit arrived at `0xFFFFFF`. It faulted without issuing a request when credit first arrived on the deadline itself. A fence installed at `0xFFFFFF` retired at `0x000000` and allowed the next fetch at `0x000001`. The existing test also checks a guard hit while another context is executing. For direct jumps in the unit test's synthetic timer, supply the predecessor edge when the test needs the registered predicate at the destination.
 
@@ -32,7 +32,7 @@ All 16 selected cocotb tests passed, with no failures or skips. The side-by-side
 
 ## Extracted timing
 
-The run at `$HOME/protoemu-chg021.9sQ8oO/runs/chg021` finished routing and extracted STA. The [metrics](EVAL-035/sta-metrics.json) come from the STA step's `state_out.json`, before the later physical sign-off checks finish.
+The run at `$HOME/protoemu-chg021.9sQ8oO/runs/chg021` finished routing and extracted STA. The [STA metrics](EVAL-035/sta-metrics.json) come from the STA step's `state_out.json`. The [final metrics](EVAL-035/final-metrics.json) report the same timing results.
 
 | Corner | Setup slack (ns) | Hold slack (ns) | Setup violations |
 |---|---:|---:|---:|
@@ -42,7 +42,11 @@ The run at `$HOME/protoemu-chg021.9sQ8oO/runs/chg021` finished routing and extra
 
 Worst setup regressed by 1.117 ns versus CHG-020 and 1.223 ns versus CHG-019. It remains 0.491 ns better than frozen `1ad975f`. Slow total negative slack is −2,739.481 ns. Hold passed at all corners. Routing DRC and the critical disconnected-pin check passed. The 8×4 die is unchanged. No slew violations were reported. Capacitance violations remain at all corners: 46 fast, 43 typical, and 38 slow.
 
-The worst path is `core.wait_kind[0][0]` to `core.wait_target[1][2]`. It crosses the high-fanout arbitration path and the select pin of `_40651_`, a mux between bits from `core.regs[3]` and `core.regs[11]`. The shared timer no longer launches the worst paths in the capped report. Targeted STA also finds setup failures into and out of all four new predicate flops. See the [path summary](EVAL-035/path-counts.txt). Do not adopt standard CHG-021 on this evidence. Compare the operand split and physical repair trials before choosing a base for further work.
+The worst path is `core.wait_kind[0][0]` to `core.wait_target[1][2]`. It crosses the high-fanout arbitration path and the select pin of `_40651_`, a mux between bits from `core.regs[3]` and `core.regs[11]`. The shared timer no longer launches the worst paths in the capped report. Targeted STA also finds setup failures into and out of all four new predicate flops. See the [path summary](EVAL-035/path-counts.txt).
+
+## Full-flow result
+
+Magic DRC, illegal-overlap checks, Netgen LVS, and routing antenna checks reported zero violations. The flow skipped KLayout DRC and RTL-to-netlist equivalence under its existing configuration. It saved the final views and exited with code 1 because the slow corner failed setup. CHG-021 was not adopted.
 
 ```sh
 run="$HOME/protoemu-chg021.9sQ8oO/runs/chg021"

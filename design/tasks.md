@@ -810,13 +810,13 @@ Compare the current scheduler predicates with a one-cycle lookahead model. Check
 The arithmetic checks and all eight directed traces matched. CHG-021 proposes an isolated RTL trial. No RTL changed.
 
 ### TASK-099 — Prototype core wait lookahead
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-021, EVAL-034, EVAL-035, BLK-CORE, TEST-UNIT-001, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
 Check the scheduler cut on an isolated branch. Compare exact edges against frozen RTL and compare routed timing against CHG-019 and CHG-020. Do not merge.
 
-Candidate `2cdabb7` passed lint, all 16 selected simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted slow setup regressed to −4.295 ns with 1,120 violating endpoints. Later physical checks are still in progress.
+Candidate `2cdabb7` passed lint, all 16 selected simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Magic DRC, Netgen LVS, and routing antenna checks passed. Full hardening failed on slow setup at −4.295 ns with 1,120 violating endpoints. The candidate was not adopted.
 
 ### TASK-100 — Recheck baseline sign-off prerequisites
 - Status: done
