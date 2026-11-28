@@ -869,11 +869,11 @@ Apply the EVAL-036 repair to the CHG-022 checkpoint and compare extracted slack 
 Slow setup regressed to −2.506 ns with 844 violating endpoints. The worst path did not change. Keep standard CHG-022 as the reference.
 
 ### TASK-106 — Separate the execute read-bank selector
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-024, EVAL-041, BLK-CORE, TEST-SYS-001, TEST-SYS-002
 - Blocked by: none
-Candidate `9cee7ed` passed lint, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. Compare extracted timing to see whether the new read-bank flop reduces the fetch context's load.
+Candidate `9cee7ed` passed lint, the focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. The separate flop shortened the selector buffer chains, but worst slow setup regressed to −3.267 ns. The candidate was not adopted.
 
 ### TASK-107 — Test ABC buffer fanout on CHG-022
 - Status: doing

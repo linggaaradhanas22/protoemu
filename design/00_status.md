@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-109)
+**Last updated:** 2026-11-28 (TASK-106)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -39,7 +39,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Record the remaining physical results for [CHG-021](evals/EVAL-035-core-wait-rtl-trial.md) (TASK-099).
-2. Evaluate the [separate read-bank selector](evals/EVAL-041-fetch-read-bank-split.md) and [ABC fanout](evals/EVAL-042-abc-buffer-fanout.md) against standard CHG-022 (TASK-106 and TASK-107).
+2. Evaluate [ABC fanout](evals/EVAL-042-abc-buffer-fanout.md) against standard CHG-022 (TASK-107).
 3. Compare [early wait-payload capture](evals/EVAL-043-early-wait-payload.md) against CHG-023 and [target arithmetic](evals/EVAL-044-late-timing-immediate.md) against CHG-025 (TASK-108 and TASK-109). Run full sign-off on any candidate that meets timing.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
@@ -53,7 +53,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Physical repair on CHG-021:** [EVAL-038](evals/EVAL-038-chg021-post-global-route-repair.md) recovered 0.934 ns, but slow setup remains −3.361 ns with 1,106 violating endpoints. CHG-022 remains the better starting point.
 - **CHG-022 candidate:** Standard routing gave −2.232 ns with 842 violating endpoints. [Post-global-route repair](evals/EVAL-040-chg022-post-global-route-repair.md) worsened setup to −2.506 ns with 844 violating endpoints. Most failures launch from the fetch context flop.
 - **CHG-023 candidate:** Best measured routed setup so far: −2.090 ns with 552 violating endpoints. Hold and routing DRC passed. An opcode bit launches most reported failures. The candidate passed three focused simulations and the reset proof and remains unmerged.
-- **CHG-024 candidate:** Candidate `9cee7ed` passed the three focused simulations and the composed reset proof. All 11 contention scenarios matched the frozen pins. Extracted timing is pending.
+- **CHG-024 candidate:** The [bank split](evals/EVAL-041-fetch-read-bank-split.md) shortened selector buffer chains. Worst slow setup regressed to −3.267 ns with 811 violating endpoints, most from `host.enabled`. One antenna violation remains. Do not adopt.
 - **CHG-025 candidate:** `ad992dc` passed the focused simulations, reset proof, and core-level equivalence proof against CHG-023. All 11 contention scenarios matched frozen pins. Extracted timing is pending.
 - **CHG-026 candidate:** `2c308f8` passed lint, the core-level proof against CHG-025, the three focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Extracted timing is pending.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.

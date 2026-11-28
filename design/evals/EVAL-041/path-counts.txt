@@ -1,0 +1,31 @@
+CHG-024 (9cee7ed), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+811 violating paths in report (not unique endpoints)
+ 443 host -> core: -3.267349 ns (host.enabled -> core.regs[15][5])
+ 284 host -> host: -2.715444 ns (host.enabled -> host.payload.context_fifo[1].eg_used[3])
+  31 core -> capture: -0.919865 ns (core.fetch_instruction[2] -> capture.slot[1].pin[1])
+  50 host -> drive: -0.855698 ns (host.enabled -> drive.oe[3][0])
+   3 core -> core: -0.436271 ns (core.fetch_instruction[2] -> core.active[0])
+1000 asynchronous checks, 0 failing, worst +8.768186 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.486515 ns
+
+Launch counts from the violating Startpoint blocks:
+  host.enabled                777
+  core.fetch_instruction[2]     34
+
+Longest buffer-only chain from Q to a non-buffer input, following
+sg13cmos5l_buf_* cells from A to X. These are connectivity depths, not
+necessarily the depths of the critical timing paths.
+
+  Run      Signal                     Flop      Synthesis  Routed
+  CHG-022  core.fetch_ctx              _58645_            9      17
+  CHG-024  core.fetch_ctx              _57143_            2       4
+  CHG-024  core.fetch_read_bank_n       _57145_            7      13
+
+The CHG-022 critical path crosses nine buffers before its first logic
+gate. The CHG-024 critical path starts at host.enabled and crosses two
+buffers before its first logic gate.

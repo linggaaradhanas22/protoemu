@@ -926,3 +926,10 @@ Results: Boolector passed the base case and induction in 197 s.
 AI vs human: OpenCode ran the proof under Lingga's timing-closure authorization. No production RTL changed.
 Problems: The proof checks reset independence. Routed 60 MHz timing remains unverified.
 Next: Compare CHG-026 and CHG-025 using the extracted reports.
+
+## 2026-11-28: OpenCode (TASK-106 routed result)
+Did: Compared CHG-024 with its CHG-022 parent. Checked both selectors in the mapped netlists and archived the extracted results.
+Results: Synthesis and routing retained the separate selector flop. `host.enabled` replaced `core.fetch_ctx` as the worst launch point. Slow setup regressed to −3.267 ns with 811 violating endpoints. Hold and routing DRC passed.
+AI vs human: OpenCode evaluated the isolated candidate under Lingga's timing-closure authorization. No candidate was merged and no constraints changed.
+Problems: One antenna violation remains. The wrapper reported an error after LibreLane saved the results. Future runs execute LibreLane as the wrapper's final process.
+Next: Compare the remaining fanout and RTL trials with their parents. CHG-023 remains the best measured candidate.

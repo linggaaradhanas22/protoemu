@@ -37,7 +37,7 @@ if [[ -n ${4:-} ]]; then
 fi
 cd "$trial"
 
-librelane --docker-mount "$pdk_version_root" --docker-no-tty --dockerized \
+exec librelane --docker-mount "$pdk_version_root" --docker-no-tty --dockerized \
     --pdk-root "$pdk_version_root" --manual-pdk -p "$PDK" --condensed \
     --run-tag "$tag" --force-run-dir "$trial/runs/$tag" "${flow_limit[@]}" \
     "${synth_override[@]}" src/config_merged.json
