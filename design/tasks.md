@@ -876,22 +876,31 @@ Slow setup regressed to −2.506 ns with 844 violating endpoints. The worst path
 Candidate `9cee7ed` passed lint, the focused simulations, and the composed reset proof. All 11 contention scenarios matched the frozen pins. The separate flop shortened the selector buffer chains, but worst slow setup regressed to −3.267 ns. The candidate was not adopted.
 
 ### TASK-107 — Test ABC buffer fanout on CHG-022
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: EVAL-042, CHG-022, TEST-SYS-001
 - Blocked by: none
 Change only the ABC buffering limit in an isolated physical run. Compare routed setup, hold, electrical checks, and buffer depth with standard CHG-022.
 
+ABC N32 shortened the synthesized selector tree but lengthened it after routing. Worst slow setup fell to −3.832 ns with 1,104 violating endpoints. Do not use this override.
+
 ### TASK-108 — Capture wait payload before stall qualification
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-025, EVAL-043, BLK-CORE, TEST-SYS-001, TEST-SYS-002
 - Blocked by: none
-Candidate `ad992dc` passed lint, three focused tests, and the composed reset proof. All 11 contention scenarios matched frozen pins. The core-level proof against CHG-023 passed. Extracted timing is pending.
+Candidate `ad992dc` passed lint, focused simulations, reset, and the core proof against CHG-023. Worst routed slow setup regressed to −3.885 ns with 671 violating endpoints. Do not adopt.
 
 ### TASK-109 — Add the timing immediate after the target base
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-026, EVAL-044, BLK-CORE, TEST-SYS-001
 - Blocked by: none
-Candidate `2c308f8` passed lint, core equivalence against CHG-025, all three focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Extracted timing is pending.
+Candidate `2c308f8` passed lint, core equivalence against CHG-025, all three focused simulations, and the composed reset proof. Worst slow setup improved to −2.701 ns with 458 violating endpoints, but CHG-023 still has better worst slack.
+
+### TASK-110 — Test target arithmetic without the wait-payload change
+- Status: doing
+- Owner: agent
+- Works on: CHG-027, EVAL-045, BLK-CORE, TEST-SYS-001
+- Blocked by: none
+Candidate `d37c56a` passed lint, core equivalence against CHG-023, and three focused simulations. All 11 contention scenarios matched frozen pins. The reset proof and extracted timing are pending.

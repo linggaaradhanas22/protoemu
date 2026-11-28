@@ -1,0 +1,15 @@
+CHG-025 (ad992dc), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+671 violating paths in report (not unique endpoints)
+  59 host -> core: -3.884979 ns (host.enabled -> core.fetch_instruction[2])
+   5 host -> capture: -3.601414 ns (host.enabled -> capture.capture_pin[0])
+ 273 core -> core: -2.706310 ns (core.fetch_ctx -> core.regs[9][0])
+ 233 core -> host: -2.143017 ns (core.fetch_ctx -> host.payload.context_fifo[1].in_used[3])
+  49 core -> capture: -1.006741 ns (core.fetch_ctx -> capture.slot[1].deadline[18])
+  52 core -> drive: -0.152358 ns (core.fetch_ctx -> drive.due_at[3][14])
+1000 asynchronous checks, 0 failing, worst +9.413050 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.428538 ns

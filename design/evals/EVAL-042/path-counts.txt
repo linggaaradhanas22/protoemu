@@ -1,0 +1,26 @@
+CHG-022 (3236099) with ABC buffer -c -N 32, slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+1000 violating paths in report (not unique endpoints)
+ 279 core -> host: -3.831872 ns (core.fetch_ctx -> host.payload.context_fifo[1].egress[7][1])
+ 443 core -> core: -3.588307 ns (core.fetch_ctx -> core.wait_target[1][23])
+  18 host -> core: -2.709346 ns (host.enabled -> core.fetch_instruction[0])
+ 194 core -> drive: -2.399412 ns (core.fetch_ctx -> drive.mask[0][0])
+   5 host -> capture: -2.116098 ns (host.enabled -> capture.capture_level)
+  61 core -> capture: -1.561215 ns (core.fetch_ctx -> capture.slot[1].state[0])
+1000 asynchronous checks, 0 failing, worst +9.301112 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.695851 ns
+
+Of the capped 1,000 failing paths, 977 launch from core.fetch_ctx and
+23 from host.enabled. On the worst path, the launch crosses 16 buffers
+from _38022_/X through fanout1931/X before the first logic gate.
+
+Longest buffer-only chain from core.fetch_ctx to a non-buffer input,
+following sg13cmos5l_buf_* cells from A to X:
+
+  Run             Synthesis  Routed
+  Standard CHG-022         9      17
+  ABC N32                  6      18

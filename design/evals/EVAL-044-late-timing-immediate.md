@@ -1,5 +1,5 @@
 # EVAL-044 — Add the timing immediate after the target base
-- Status: running
+- Status: done
 - Traces to: BLK-CORE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-026 `2c308f8` versus CHG-025 `ad992dc`
 - Model: Core-level Boolector equivalence, Icarus Verilog simulation, LibreLane extracted STA at 16.667 ns on IHP 8×4
@@ -21,4 +21,24 @@ All three focused simulations passed with no failures or skips. The pins matched
 
 Boolector passed the composed reset proof's base case and induction in 197 s elapsed. The candidate worktree records `PASS` in `test/sim_build/formal/chg019.OLZ9mR/proof/status`. This proof checks reset independence, not equivalence with frozen RTL.
 
-Extracted timing is pending. Compare routed slack and area with CHG-025. Run full sign-off on the exact candidate if it meets timing.
+## Extracted results
+
+The run at `$HOME/protoemu-chg026.gU8MZV/runs/chg026` saved [metrics](EVAL-044/candidate-metrics.json) before the older wrapper reported `json: command not found`. The flow stopped after STA, before Magic DRC and LVS.
+
+| Corner | Setup, CHG-025 / CHG-026 (ns) | Hold, CHG-025 / CHG-026 (ns) | Setup violations, CHG-025 / CHG-026 |
+|---|---:|---:|---:|
+| Fast | +8.362 / +8.587 | +0.107 / +0.108 | 0 / 0 |
+| Typical | +3.784 / +4.359 | +0.285 / +0.287 | 0 / 0 |
+| Slow | −3.885 / −2.701 | +0.603 / +0.604 | 671 / 458 |
+
+Worst slow setup recovered 1.184 ns over CHG-025. It still trails CHG-023 by 0.611 ns, despite fewer violating endpoints and better total negative slack (−250.546 ns versus −458.247 ns). Standard cell area grew from 671,428 to 676,205 µm². The die dimensions stayed unchanged. Hold, routing DRC, antenna, and the critical disconnected-pin checks passed. STA reported no slew violations. Capacitance violations rose to 48 fast, 42 typical, and 35 slow.
+
+The worst path runs from `host.stop_pending` to `capture.capture_pin[1]`, the mapped alias of instruction bit 6. Paths to other instruction bits also fail. The [path summary](EVAL-044/path-counts.txt) separates these from the paths that still start at `core.fetch_ctx`. CHG-026 did not meet timing. Test the arithmetic change without CHG-025's wait-payload change.
+
+```sh
+run="$HOME/protoemu-chg026.gU8MZV/runs/chg026"
+slow="$run/55-openroad-stapostpnr/nom_slow_1p08V_125C"
+python3 design/evals/EVAL-030/compare.py design/evals/EVAL-043/candidate-metrics.json "$run/final/metrics.json"
+python3 design/evals/EVAL-029/summarize_paths.py "$slow/max.rpt" "$run"/final/nl/*.nl.v
+python3 design/evals/EVAL-029/summarize_paths.py "$slow/min.rpt" "$run"/final/nl/*.nl.v
+```

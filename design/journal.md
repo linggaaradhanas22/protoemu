@@ -933,3 +933,17 @@ Results: Synthesis and routing retained the separate selector flop. `host.enable
 AI vs human: OpenCode evaluated the isolated candidate under Lingga's timing-closure authorization. No candidate was merged and no constraints changed.
 Problems: One antenna violation remains. The wrapper reported an error after LibreLane saved the results. Future runs execute LibreLane as the wrapper's final process.
 Next: Compare the remaining fanout and RTL trials with their parents. CHG-023 remains the best measured candidate.
+
+## 2026-11-28: OpenCode (TASK-107 ABC fanout result)
+Did: Compared the CHG-022 run at ABC fanout 32 with the standard run at fanout 10. Archived the extracted metrics and slow paths.
+Results: Synthesis shortened the fetch-context buffer tree. The routed tree grew deeper, and slow setup fell to −3.832 ns with 1,104 violating endpoints. Hold and routing DRC passed.
+AI vs human: OpenCode ran the isolated trial under Lingga's timing-closure authorization. No RTL or timing constraints changed. The override was not adopted.
+Problems: The older wrapper reported a shell error after LibreLane saved the metrics. This trial still misses 60 MHz.
+Next: Compare CHG-025 and CHG-026 using the extracted reports. CHG-023 remains the best measured candidate.
+
+## 2026-11-28: OpenCode (TASK-108 through TASK-110 routed comparisons)
+Did: Archived CHG-025 and CHG-026 timing. Started CHG-027 with the arithmetic change alone on CHG-023.
+Results: CHG-025 reached −3.885 ns. CHG-026 recovered to −2.701 ns with 458 violating endpoints. CHG-023 still has the best worst slack at −2.090 ns. CHG-027 passed lint, the core proof against CHG-023, and three focused simulations. All 11 contention scenarios matched frozen pins.
+AI vs human: OpenCode ran isolated trials under Lingga's timing-closure authorization. Production RTL, encodings, and constraints did not change.
+Problems: All measured candidates miss 60 MHz. The older wrappers for CHG-025 and CHG-026 returned errors after LibreLane had saved the metrics.
+Next: Record CHG-027's reset proof. Compare its extracted slack and path groups against CHG-023 and CHG-026.
