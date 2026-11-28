@@ -1,0 +1,20 @@
+CHG-027 (d37c56a), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+219 violating paths in report (not unique endpoints)
+  20 core -> capture: -2.472191 ns (core.fault_pending -> capture.capture_pin[1])
+ 193 core -> core: -1.657892 ns (core.fault_pending -> core.fetch_instruction[4])
+   4 core -> host: -0.265334 ns (core.fetch_instruction[0] -> host.payload.context_fifo[0].in_used[3])
+   1 core -> drive: -0.175239 ns (core.fetch_ctx -> drive.live[2])
+   1 host -> capture: -0.027574 ns (host.payload.context_fifo[1].eg_used[3] -> capture.capture_pin[2])
+1000 asynchronous checks, 0 failing, worst +8.856149 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.906731 ns
+
+Launch counts from the violating Startpoint blocks:
+  core.fetch_instruction[0]                   198
+  core.fault_pending                            19
+  core.fetch_ctx                                 1
+  host.payload.context_fifo[1].eg_used[3]        1

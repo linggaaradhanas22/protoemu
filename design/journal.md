@@ -961,3 +961,17 @@ Results: Magic DRC, Netgen LVS, and routing antenna checks passed. The final met
 AI vs human: OpenCode recorded the completed trial under Lingga's timing-closure authorization. No RTL was merged and the G6 status did not change.
 Problems: LibreLane saved the final views but exited with code 1 because the slow corner failed setup.
 Next: Compare CHG-027 with CHG-023 when its routed timing is available.
+
+## 2026-11-28: OpenCode (TASK-110 result and TASK-111 fetch trial)
+Did: Archived CHG-027's routed metrics and started CHG-028. The new candidate moves fetch qualification after the program-data register.
+Results: CHG-027 reduced slow setup violations from 552 to 219, but worst slack worsened to −2.472 ns. The worst path runs from `core.fault_pending` into the instruction register. CHG-028 passed lint and the core proof that invalid instruction data does not affect state or valid transfers.
+AI vs human: OpenCode ran isolated trials under Lingga's timing-closure authorization. No candidate was merged. The target, footprint, and encodings did not change.
+Problems: The standalone store proof initially failed on the parent and candidate because its scoreboard counted writes blocked by reset release. The corrected check passed for CHG-028. No candidate has met routed 60 MHz timing.
+Next: Check CHG-028's pin comparison, composed reset proof, and routed timing.
+
+## 2026-11-28: OpenCode (TASK-111 functional results)
+Did: Recorded CHG-028's focused simulation and composed reset evidence in EVAL-046.
+Results: All four simulations passed, including TEST-SYS-012. All 11 contention scenarios matched frozen pins. Boolector passed the composed reset proof in 122 s.
+AI vs human: OpenCode recorded the checks under Lingga's timing-closure authorization. No RTL was merged or gate approved.
+Problems: The extracted timing result was not yet available.
+Next: Compare CHG-028's routed timing with CHG-027 and CHG-023 before choosing the next trial.

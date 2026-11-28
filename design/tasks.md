@@ -899,8 +899,15 @@ Candidate `ad992dc` passed lint, focused simulations, reset, and the core proof 
 Candidate `2c308f8` passed lint, core equivalence against CHG-025, all three focused simulations, and the composed reset proof. Worst slow setup improved to −2.701 ns with 458 violating endpoints, but CHG-023 still has better worst slack.
 
 ### TASK-110 — Test target arithmetic without the wait-payload change
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-027, EVAL-045, BLK-CORE, TEST-SYS-001
 - Blocked by: none
-Candidate `d37c56a` passed lint, core equivalence against CHG-023, three focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. Extracted timing is pending.
+Candidate `d37c56a` passed the focused checks. Routed slow setup reached −2.472 ns with 219 violating endpoints. Worst slack trailed CHG-023, but total negative slack improved. The new worst path ends at the instruction register.
+
+### TASK-111 — Qualify fetch data after the read register
+- Status: doing
+- Owner: agent
+- Works on: CHG-028, EVAL-046, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: none
+Compare the new program-store data path with CHG-027. Lint, the core miter, the corrected store proof, all four focused simulations, and all 11 frozen-pin contention comparisons passed. The composed reset proof passed in 122 s. Routed timing is pending.
