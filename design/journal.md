@@ -971,7 +971,7 @@ Next: Check CHG-028's pin comparison, composed reset proof, and routed timing.
 
 ## 2026-11-28: OpenCode (TASK-111 functional results)
 Did: Recorded CHG-028's focused simulation and composed reset evidence in EVAL-046.
-Results: All four simulations passed, including TEST-SYS-012. All 11 contention scenarios matched frozen pins. Boolector passed the composed reset proof in 122 s.
+Results: All four simulations passed, including TEST-SYS-012. All 11 contention scenarios matched frozen pins. Boolector passed the composed reset proof in 122 s. The program-store unit test also passed, checking response timing and all 128 addresses.
 AI vs human: OpenCode recorded the checks under Lingga's timing-closure authorization. No RTL was merged or gate approved.
 Problems: The extracted timing result was not yet available.
 Next: Compare CHG-028's routed timing with CHG-027 and CHG-023 before choosing the next trial.
