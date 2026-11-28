@@ -18,4 +18,4 @@ Lint and the standalone store freshness proof passed. Boolector proved freshness
 
 All six focused simulations passed, including program-store visibility at all 128 addresses and the PS/2 receiver (TEST-SYS-012). All 11 contention scenarios matched the frozen pins. The candidate worktree records the simulation results in `test/sim_build/chg019-compare-b68c1a7ffa7e/results.xml` (seed `1795873740`).
 
-The first convergence job hit its 30 s limit while Yosys was building the AIG, before ABC ran. The retry raises only that limit to 180 s. It does not change the properties, depth, solver, or RTL. The composed reset proof and extracted timing are pending.
+The first convergence job hit its 30 s limit while Yosys was building the AIG, before ABC ran. The retry changed only that limit to 180 s. ABC passed the convergence check in 87 s, and Boolector passed the composed reset proof in 136 s elapsed. Both results are under `test/sim_build/formal/chg019.QOtR8R/` in the candidate worktree. These checks establish reset independence, not equivalence to frozen RTL. Extracted timing is pending.

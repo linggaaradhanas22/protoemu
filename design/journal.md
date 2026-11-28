@@ -1003,3 +1003,10 @@ Results: All six simulations passed, including program-store visibility, load/ru
 AI vs human: OpenCode recorded the evidence under Lingga's timing-closure authorization. No RTL or gate status changed.
 Problems: The reset proof retry and routed timing are pending.
 Next: Compare CHG-030 and CHG-029 after extracted timing is available.
+
+## 2026-11-28: OpenCode (TASK-113 reset proof)
+Did: Recorded CHG-030's convergence and composed reset proof results.
+Results: The convergence check passed in 87 s with the longer limit. The composed reset proof passed in 136 s elapsed.
+AI vs human: OpenCode recorded the proof results under Lingga's timing-closure authorization. No RTL or gate status changed.
+Problems: Extracted timing is pending.
+Next: Compare CHG-030 and CHG-029 once the routed result is available.
