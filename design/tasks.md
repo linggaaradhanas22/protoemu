@@ -924,4 +924,4 @@ The functional checks passed. Routed setup improved to −1.650 ns with 306 fail
 - Owner: agent
 - Works on: CHG-030, EVAL-048, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
-Compare the one-hot program read on CHG-029. Candidate `6c02296` passed lint. The remaining checks are in progress.
+Candidate `6c02296` passed lint, the standalone store proof, and all six focused simulations. Wait for the reset proof retry and compare routed timing with CHG-029.

@@ -996,3 +996,10 @@ Results: CHG-029 improved worst slow setup by 0.440 ns to −1.650 ns and cut th
 AI vs human: OpenCode used Lingga's timing-closure authorization to run the next isolated trial. No RTL was merged and no gate was approved.
 Problems: CHG-029 still misses 60 MHz, and two slew violations remain. CHG-030's first convergence check timed out building the AIG; the same proof is running with a longer limit.
 Next: Check CHG-030's functional and extracted timing results against CHG-029.
+
+## 2026-11-28: OpenCode (TASK-113 simulation results)
+Did: Recorded CHG-030's focused simulation results in EVAL-048.
+Results: All six simulations passed, including program-store visibility, load/run/stop boundaries, and PS/2. All 11 contention scenarios matched frozen pins.
+AI vs human: OpenCode recorded the evidence under Lingga's timing-closure authorization. No RTL or gate status changed.
+Problems: The reset proof retry and routed timing are pending.
+Next: Compare CHG-030 and CHG-029 after extracted timing is available.

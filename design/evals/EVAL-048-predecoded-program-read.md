@@ -16,4 +16,6 @@ bash design/evals/EVAL-031/harden.sh 6c02296 chg030 --sta-only
 
 Lint and the standalone store freshness proof passed. Boolector proved freshness in 6 s. The candidate worktree is at `b68c1a7`, which adds only the previously checked store proof harness correction to `6c02296`.
 
-The first convergence job hit its 30 s limit while Yosys was building the AIG, before ABC ran. The retry raises only that limit to 180 s. It does not change the properties, depth, solver, or RTL. The simulations, composed reset proof, and extracted timing are pending.
+All six focused simulations passed, including program-store visibility at all 128 addresses and the PS/2 receiver (TEST-SYS-012). All 11 contention scenarios matched the frozen pins. The candidate worktree records the simulation results in `test/sim_build/chg019-compare-b68c1a7ffa7e/results.xml` (seed `1795873740`).
+
+The first convergence job hit its 30 s limit while Yosys was building the AIG, before ABC ran. The retry raises only that limit to 180 s. It does not change the properties, depth, solver, or RTL. The composed reset proof and extracted timing are pending.
