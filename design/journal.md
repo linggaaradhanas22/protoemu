@@ -989,3 +989,10 @@ Results: The rerun is in progress. The previous functional evidence still applie
 AI vs human: Lingga asked to continue. OpenCode restarted the trial without changing the RTL or flow settings.
 Problems: Routed 60 MHz setup remains unverified for this candidate.
 Next: Compare extracted metrics and failing paths with CHG-023 when the run finishes.
+
+## 2026-11-28: OpenCode (TASK-112 routed result and TASK-113 program read trial)
+Did: Archived CHG-029's extracted results and started CHG-030. The new trial replaces the binary program-read mux with a two-stage decoded read without adding a cycle.
+Results: CHG-029 improved worst slow setup by 0.440 ns to −1.650 ns and cut the failing endpoints from 552 to 306. Hold, routing DRC, and antenna checks passed. CHG-030 passed lint and the standalone store freshness proof.
+AI vs human: OpenCode used Lingga's timing-closure authorization to run the next isolated trial. No RTL was merged and no gate was approved.
+Problems: CHG-029 still misses 60 MHz, and two slew violations remain. CHG-030's first convergence check timed out building the AIG; the same proof is running with a longer limit.
+Next: Check CHG-030's functional and extracted timing results against CHG-029.

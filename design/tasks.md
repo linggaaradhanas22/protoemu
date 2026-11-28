@@ -913,8 +913,15 @@ Candidate `d37c56a` passed the focused checks. Routed slow setup reached −2.47
 The focused functional checks passed. Slow setup fell to −2.821 ns with 1,093 failing endpoints. In the capped report, every failure launches from `core.fetch_ctx`, and none reach the read register. Keep the trial isolated and return to CHG-023.
 
 ### TASK-112 — Shorten deadline arithmetic on CHG-023
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-029, EVAL-047, BLK-CORE, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
-Candidate `c4779f4` passed lint, core equivalence against CHG-023, all four focused simulations, and the composed reset proof. All 11 contention scenarios matched frozen pins. The extracted timing rerun is in progress on that commit.
+The functional checks passed. Routed setup improved to −1.650 ns with 306 failing endpoints. CHG-029 is the best measured base by worst slack. The worst path now crosses the program-read mux.
+
+### TASK-113 — Predecode the program read address
+- Status: doing
+- Owner: agent
+- Works on: CHG-030, EVAL-048, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
+- Blocked by: none
+Compare the one-hot program read on CHG-029. Candidate `6c02296` passed lint. The remaining checks are in progress.

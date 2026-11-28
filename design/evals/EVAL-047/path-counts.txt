@@ -1,0 +1,18 @@
+CHG-029 (c4779f4), extracted slow corner nom_slow_1p08V_125C
+
+EVAL-029/summarize_paths.py on max.rpt:
+306 violating paths in report (not unique endpoints)
+  18 host -> core: -1.649717 ns (host.enabled -> core.fetch_instruction[18])
+   4 host -> capture: -1.352356 ns (host.enabled -> capture.capture_pin[0])
+ 182 core -> core: -0.915728 ns (core.fetch_instruction[0] -> core.wait_target[1][4])
+  18 core -> capture: -0.740483 ns (core.fetch_instruction[0] -> capture.slot[0].deadline[16])
+  84 core -> host: -0.379163 ns (core.fetch_instruction[0] -> host.payload.context_fifo[0].eg_used[3])
+1000 asynchronous checks, 0 failing, worst +8.165709 ns
+
+EVAL-029/summarize_paths.py on min.rpt:
+0 violating paths in report (not unique endpoints)
+1000 asynchronous checks, 0 failing, worst +3.948920 ns
+
+Violating paths by launch flop: core.fetch_instruction[0] 284; host.enabled 22.
+Worst path: _58344_/Q (host.enabled) -> arbitration -> _21581_/X
+(selected PC bit 0) -> _34541_/S0 -> _34542_/A3 -> _58426_/D.
