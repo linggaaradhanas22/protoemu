@@ -90,4 +90,18 @@ archive=runs/chg030/archive
 bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030" --spread
 ```
 
-The placement trial is at `runs/chg030/spread.DbUcMg/`. If it has zero overflow, use its `run/` as the second argument to `probe_route.sh`. The continuation saves a detailed-routing violation report every five iterations so remaining shorts and spacing issues can be located even if routing does not finish.
+The placement trial at `runs/chg030/spread.DbUcMg/` completed global routing and saved its checkpoint and final views. The wrapper returned 127 (`tate: command not found`) after LibreLane logged `Flow complete`. The wrapper was edited while it was running, which likely caused the shell error. The saved checkpoint was accepted by LibreLane on the next run.
+
+| Global routing at 12% track reservation | 60% placement target | 55% placement target |
+|---|---:|---:|
+| Track overflow | 0 | 0 |
+| Track demand | 328,646 | 326,403 |
+| Reported wire length | 3,043,836 µm | 3,023,438 µm |
+| Routed nets | 43,185 | 43,202 |
+
+The new placement reduced global-route wire length by about 0.7%. That does not establish better detailed routing. The continuation is running at `runs/chg030/sta.prwf7J/` without a wall-clock limit. Its resolved configuration confirms the 55% density target, 12% track reservation, 16.667 ns clock, and a violation report every five detailed-routing iterations. The 60% run was left active.
+
+```sh
+bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030" \
+  runs/chg030/spread.DbUcMg/run --unlimited
+```

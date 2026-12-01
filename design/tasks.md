@@ -924,4 +924,4 @@ The functional checks passed. Routed setup improved to −1.650 ns with 306 fail
 - Owner: agent
 - Works on: CHG-030, EVAL-048, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
-Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. The unlimited retry reached detailed-routing iteration 57, with 204 violations left, despite zero global-route overflow. Test a 55% placement density target instead of 60% on the same RTL. Compare the route and extracted timing with CHG-029 when available. Worktrees and outputs stay under `runs/`.
+Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. The 60% placement reached detailed-routing iteration 57 with 204 violations left. The 55% placement completed global routing with zero overflow and is continuing through detailed routing. Compare both routes and any extracted timing with CHG-029. Worktrees and outputs stay under `runs/`.

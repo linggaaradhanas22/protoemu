@@ -1052,3 +1052,10 @@ Results: The last completed pass still had 204 violations, with 165 on Metal2. T
 AI vs human: Lingga asked to diagnose and fix the slow route. OpenCode kept the original run active and tested a placement-only change. No RTL, project flow setting, clock constraint, or gate changed.
 Problems: Global routing found a zero-overflow solution, but exact wire shorts and spacing violations remain. The dominant nets or regions are not known yet.
 Next: Check the new placement's global-route result. If clean, try detailed routing with periodic violation reports to locate persistent problems and extract timing if it finishes.
+
+## 2026-12-01: OpenCode (TASK-113 less dense placement routed globally)
+Did: Verified the saved 55% placement checkpoint and started its continuation with a detailed-routing violation report every five iterations.
+Results: Global routing had zero overflow and 3,023,438 µm of wire, about 0.7% less than the 60% placement. LibreLane completed the placement run before the wrapper printed a shell error and returned 127. The next run accepted the checkpoint and started antenna repair.
+AI vs human: OpenCode continued the routing diagnosis Lingga requested. Both detailed-route trials remain isolated. No RTL, project flow setting, clock constraint, or gate changed.
+Problems: No detailed-routing or extracted timing result for the 55% placement yet. Do not edit the wrapper while a run is using it.
+Next: Compare detailed-routing violations and any extracted timing with the 60% trial and CHG-029.
