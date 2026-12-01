@@ -1059,3 +1059,10 @@ Results: Global routing had zero overflow and 3,023,438 µm of wire, about 0.7% 
 AI vs human: OpenCode continued the routing diagnosis Lingga requested. Both detailed-route trials remain isolated. No RTL, project flow setting, clock constraint, or gate changed.
 Problems: No detailed-routing or extracted timing result for the 55% placement yet. Do not edit the wrapper while a run is using it.
 Next: Compare detailed-routing violations and any extracted timing with the 60% trial and CHG-029.
+
+## 2026-12-01: OpenCode (TASK-113 detailed-routing stall check)
+Did: Checked the 60% placement log, Docker memory status, and OpenROAD thread states without interrupting either run.
+Results: At 18:39, the last output was still from 15:43, at 70% of iteration 57 with 204 violations. The previous complete pass reported 165 shorts and 39 spacing violations, with 165 of the total on Metal2. Two OpenROAD threads were runnable and 30 were waiting in the thread snapshot. Docker reported no out-of-memory kill. The 55% run finished iteration 4 with 9,279 violations.
+AI vs human: Lingga asked why the 60% run was stuck. OpenCode checked the live process and left both runs active as requested earlier.
+Problems: The 60% run has no per-pass violation reports to locate the exact nets. The evidence does not distinguish a slow routing search from a router bug.
+Next: Use the 55% run's periodic reports to locate any persistent violations and compare the completed routes if available.
