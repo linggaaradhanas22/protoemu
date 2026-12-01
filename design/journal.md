@@ -1066,3 +1066,10 @@ Results: At 18:39, the last output was still from 15:43, at 70% of iteration 57 
 AI vs human: Lingga asked why the 60% run was stuck. OpenCode checked the live process and left both runs active as requested earlier.
 Problems: The 60% run has no per-pass violation reports to locate the exact nets. The evidence does not distinguish a slow routing search from a router bug.
 Next: Use the 55% run's periodic reports to locate any persistent violations and compare the completed routes if available.
+
+## 2026-12-01: OpenCode (TASK-114 CHG-029 setup repair)
+Did: Checked both CHG-030 runs and the saved violation reports. Started a timing-repair trial from CHG-029's global-route checkpoint with a 55 minute limit.
+Results: The 60% run still had 204 violations in its last logged progress and no update since 15:43. The 55% run's `drc-15.rpt` contains 2,575 markers, including 1,286 with lower-left coordinates in the 100 × 100 µm bin at (1100, 300). Most markers are on Metal2. The CHG-029 repair flow started at `runs/chg029/repair.2gtkkL/`.
+AI vs human: Lingga asked for a timing solution. OpenCode left both CHG-030 runs active and tested repair on the best measured candidate. No RTL, clock constraint, standard flow configuration, or gate changed.
+Problems: CHG-030 has no extracted timing. The repair on CHG-029 has not yet been measured.
+Next: Check extracted timing and routing checks for the CHG-029 trial. If it does not close setup, use its path report to choose the next change.

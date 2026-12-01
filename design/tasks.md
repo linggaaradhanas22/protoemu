@@ -925,3 +925,10 @@ The functional checks passed. Routed setup improved to −1.650 ns with 306 fail
 - Works on: CHG-030, EVAL-048, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
 Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. The 60% placement reached detailed-routing iteration 57 with 204 violations left. The 55% placement completed global routing with zero overflow and is continuing through detailed routing. Compare both routes and any extracted timing with CHG-029. Worktrees and outputs stay under `runs/`.
+
+### TASK-114 — Repair routed setup on CHG-029
+- Status: doing
+- Owner: agent
+- Works on: CHG-029, EVAL-049, SPEC-PHY-001, TEST-SYS-001
+- Blocked by: none
+Start from CHG-029's saved global route and reroute after setup repair. Compare the extracted timing against EVAL-047. Keep the production RTL, constraints, and flow configuration unchanged.
