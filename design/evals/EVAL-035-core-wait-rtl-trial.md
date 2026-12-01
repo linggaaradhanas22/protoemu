@@ -17,8 +17,8 @@ bash scripts/sim.sh COCOTB_TEST_MODULES=test_issue_core SIM_BUILD=sim_build/chg0
   COCOTB_RESULTS_FILE=sim_build/chg021-unit/results.xml COCOTB_PLUSARGS=+NO_WAVES
 
 # In the main worktree:
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg021
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg021
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg021
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg021
 bash design/evals/EVAL-031/harden.sh 2cdabb7 chg021
 ```
 

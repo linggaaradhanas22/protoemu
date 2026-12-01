@@ -39,7 +39,7 @@ The source logs are in `$HOME/protoemu-chg030.fyPLpJ/runs/chg030` and `$HOME/pro
 
 ## Bounded global-routing probe
 
-The `experiment/chg030` worktree moved to `/mnt/c/Users/lingg/Worktrees/protoemu-chg030` at `b68c1a7`. The move preserved the simulation results. The probe writes to the WSL home directory, not to `Projects`.
+The `experiment/chg030` worktree is at `runs/worktrees/protoemu-chg030` inside the project, at `b68c1a7`. The move preserved the simulation and proof results. New probe runs write to the project's ignored `runs/chg030/` directory. The already-started continuation uses its original paths until it stops.
 
 ```sh
 bash design/evals/EVAL-048/probe_route.sh "$HOME/protoemu-chg030.fyPLpJ/runs/chg030"

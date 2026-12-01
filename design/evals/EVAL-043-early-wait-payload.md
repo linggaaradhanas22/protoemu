@@ -7,10 +7,10 @@
 CHG-025 writes the wait payload of the fetched context while `fetch_live` is set. On an actual stall this records the same data at the same edge as the parent. If the instruction retires or faults, no wait is installed and the speculative data is not used. Flush, fault, and launch retain priority. The next-cycle timed wait predicates continue to select the incoming target only on a real timed stall.
 
 ```sh
-(cd ../protoemu-chg025 && bash scripts/lint.sh)
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg025 \
+(cd runs/worktrees/protoemu-chg025 && bash scripts/lint.sh)
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg025 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg025
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg025
 bash design/evals/EVAL-043/prove_core.sh
 bash design/evals/EVAL-031/harden.sh ad992dc chg025 --sta-only
 ```

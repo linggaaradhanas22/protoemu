@@ -1024,3 +1024,10 @@ Results: Global-route overflow fell from 601 to zero in 8 s of OpenROAD runtime.
 AI vs human: Lingga approved the bounded routing check and requested the worktree move. OpenCode changed only the trial configuration. No RTL, project flow setting, or gate changed.
 Problems: A clean global route does not prove detailed routability or 60 MHz timing. The continuation is limited to 35 minutes.
 Next: Check detailed routing and extracted timing before comparing CHG-030 with CHG-029.
+
+## 2026-12-01: OpenCode (TASK-113 trial workspace cleanup)
+Did: Moved the CHG-019 through CHG-030 worktrees into `runs/worktrees/` and updated their evaluation commands. New CHG-030 probes write to `runs/chg030/`.
+Results: All 12 worktrees kept their branches and revisions. No `protoemu-chg*` folders remain beside the project.
+AI vs human: Lingga asked to keep the CHG worktrees inside the project. OpenCode moved them without changing RTL, merging branches, or interrupting the active routing job.
+Problems: The active run still uses its WSL checkpoints and output directory.
+Next: Archive the CHG-030 routing files inside `runs/chg030/` once the active run stops, then check the timing result.

@@ -7,10 +7,10 @@
 CHG-021's worst path crosses retry arbitration and a shared execute operand mux. CHG-022 separates those operands. CHG-023 also removes the late `retry` select from the drive request data and egress word. The latched fetch state selects the data source. Keep the valid and push strobes on their original paths. The only intended functional difference is on internal data wires that no receiver samples.
 
 ```sh
-(cd ../protoemu-chg023 && bash scripts/lint.sh)
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg023 \
+(cd runs/worktrees/protoemu-chg023 && bash scripts/lint.sh)
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg023 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg023
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg023
 bash design/evals/EVAL-031/harden.sh c32e04f chg023 --sta-only
 ```
 

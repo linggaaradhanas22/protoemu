@@ -7,14 +7,14 @@
 Remove late request qualification from the program store's read-register input. Mask the registered word with the registered response flags so uncommitted words do not reach the core. Compare setup into the read register and setup from the new response mask. Check hold, routing, and electrical limits. The read register now samples every cycle, which may increase switching activity.
 
 ```sh
-(cd ../protoemu-chg028 && bash scripts/lint.sh && bash scripts/formal_reset.sh store)
-(cd ../protoemu-chg028 && bash scripts/sim.sh COCOTB_TEST_MODULES=test_blocks \
+(cd runs/worktrees/protoemu-chg028 && bash scripts/lint.sh && bash scripts/formal_reset.sh store)
+(cd runs/worktrees/protoemu-chg028 && bash scripts/sim.sh COCOTB_TEST_MODULES=test_blocks \
   COCOTB_TEST_FILTER=test_program_store_visibility SIM_BUILD=sim_build/chg028-store \
   COCOTB_RESULTS_FILE=sim_build/chg028-store/results.xml)
 bash design/evals/EVAL-043/prove_core.sh d37c56a 2cb3ad9 --independent-invalid-instruction
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg028 \
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg028 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration,test_system_ps2
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg028
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg028
 bash design/evals/EVAL-031/harden.sh 4dae574 chg028 --sta-only
 ```
 

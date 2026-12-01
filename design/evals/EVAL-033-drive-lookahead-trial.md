@@ -19,8 +19,8 @@ bash scripts/sim.sh COCOTB_TEST_MODULES=test_timed_drive SIM_BUILD=sim_build/chg
   COCOTB_RESULTS_FILE=sim_build/chg020-unit/results.xml COCOTB_PLUSARGS=+NO_WAVES
 
 # In the main worktree:
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg020
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg020
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg020
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg020
 bash design/evals/EVAL-031/harden.sh 7a44efc chg020
 ```
 

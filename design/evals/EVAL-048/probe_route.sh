@@ -29,7 +29,9 @@ fi
 test -f "$checkpoint"
 test -d "$pdk_root/$PDK"
 
-trial=$(mktemp -d "$HOME/protoemu-chg030-congestion.XXXXXX")
+output="$PROTOEMU_ROOT/runs/chg030"
+mkdir -p "$output"
+trial=$(mktemp -d "$output/$stage.XXXXXX")
 mkdir "$trial/run"
 container="protoemu-${trial##*.}-chg030-$stage"
 echo "Probe directory: $trial ($stage, limit $limit)"

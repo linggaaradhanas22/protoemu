@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-01 (TASK-113 bounded routing probe)
+**Last updated:** 2026-12-01 (TASK-113 trial workspace cleanup)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -40,6 +40,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 ## Next tasks
 1. Keep CHG-029 as the measured base. Check the bounded [CHG-030](evals/EVAL-048-predecoded-program-read.md) continuation for detailed-route violations and extracted timing.
 2. Run full sign-off and regression on the exact candidate if it meets routed timing.
+
+Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 

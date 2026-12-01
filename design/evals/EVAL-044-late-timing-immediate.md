@@ -7,11 +7,11 @@
 Compute `saved_stamp + offset` without waiting for the decoded immediate. Then add the immediate. A synthesis `keep` attribute preserves the intermediate sum. This changes only how the same 24-bit target is computed. The separate `offset + imm` result still feeds the checks that need it.
 
 ```sh
-(cd ../protoemu-chg026 && bash scripts/lint.sh)
+(cd runs/worktrees/protoemu-chg026 && bash scripts/lint.sh)
 bash design/evals/EVAL-043/prove_core.sh ad992dc 2c308f8
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg026 \
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg026 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg026
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg026
 bash design/evals/EVAL-031/harden.sh 2c308f8 chg026 --sta-only
 ```
 

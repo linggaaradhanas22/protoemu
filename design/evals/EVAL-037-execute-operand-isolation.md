@@ -7,10 +7,10 @@
 This trial moves execute-only operands and address arithmetic off the scheduler's context mux. The existing `fetch_ctx` identifies the execute context. CAP retry operands and interval arithmetic use the scheduler's chosen context. No new stage or public interface is added.
 
 ```sh
-(cd ../protoemu-chg022 && bash scripts/lint.sh)
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg022 \
+(cd runs/worktrees/protoemu-chg022 && bash scripts/lint.sh)
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg022 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg022
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg022
 bash design/evals/EVAL-031/harden.sh 3236099 chg022 --sta-only
 ```
 

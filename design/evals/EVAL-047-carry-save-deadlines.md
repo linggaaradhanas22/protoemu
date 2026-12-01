@@ -7,11 +7,11 @@
 CHG-023's worst routed path crosses opcode decode and timing arithmetic before enabling a wait-payload write. Replace two serial additions into `target` with a carry-save stage and a final adder. Form `expiry` from the same carry-save terms instead of waiting for the final target sum. Keep the separate `offset + imm` range check. The arithmetic is still modulo 2²⁴; the issue, retry, and fault conditions stay on the same edges. EVAL-019 tried related arithmetic in a placement-only probe with a stubbed host. This trial measures the full routed design.
 
 ```sh
-(cd ../protoemu-chg029 && bash scripts/lint.sh)
+(cd runs/worktrees/protoemu-chg029 && bash scripts/lint.sh)
 bash design/evals/EVAL-043/prove_core.sh c32e04f c4779f4
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg029 \
+bash design/evals/EVAL-031/compare_rtl.sh runs/worktrees/protoemu-chg029 \
   COCOTB_TEST_MODULES=test_issue_core,test_contention,test_integration,test_system_ps2
-bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg029
+bash design/evals/EVAL-031/prove_reset.sh runs/worktrees/protoemu-chg029
 bash design/evals/EVAL-031/harden.sh c4779f4 chg029 --sta-only
 ```
 
