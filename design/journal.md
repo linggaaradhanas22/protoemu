@@ -1031,3 +1031,10 @@ Results: All 12 worktrees kept their branches and revisions. No `protoemu-chg*` 
 AI vs human: Lingga asked to keep the CHG worktrees inside the project. OpenCode moved them without changing RTL, merging branches, or interrupting the active routing job.
 Problems: The active run still uses its WSL checkpoints and output directory.
 Next: Archive the CHG-030 routing files inside `runs/chg030/` once the active run stops, then check the timing result.
+
+## 2026-12-01: OpenCode (TASK-113 bounded routing result)
+Did: Checked the continuation after its timeout. Moved the CHG-030 routing and probe directories into the project's ignored `runs/chg030/archive/` directory.
+Results: The run stopped at its 35 minute limit. The first detailed-routing pass last logged 90% completion and 32,690 violations so far. No completed route or extracted timing was saved.
+AI vs human: Lingga approved a bounded retry and asked to keep its files inside the project. OpenCode recorded the result and moved the files. No RTL, project flow setting, or gate changed.
+Problems: A zero-overflow global route was not enough to finish detailed routing in the allotted time.
+Next: Keep CHG-029 as the best measured baseline and ask Lingga which timing-closure trial to pursue next.

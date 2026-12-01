@@ -1,5 +1,5 @@
 # EVAL-048 — Predecode the program-store read address
-- Status: running
+- Status: done
 - Traces to: BLK-PROGRAM, BLK-CORE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-030 `6c02296` RTL versus CHG-029 `c4779f4`
 - Model: Icarus Verilog simulation, Boolector, and extracted LibreLane STA at 16.667 ns on IHP 8×4
@@ -35,14 +35,15 @@ CHG-029 finished detailed routing in 21 min 21 s with zero violations. CHG-030 s
 
 CHG-030's log last changed at 01:40:54 local on November 29, 2026. Docker Desktop's backend exited at 05:35:34, and Windows logged sleep at 05:35:42. These events occurred hours after the last router output. The logs do not show exactly when or why OpenROAD stopped. The detailed-routing step has no `state_out.json`, and no extracted timing was produced. The reports show a routing bottleneck, not a 60 MHz result.
 
-The source logs are in `$HOME/protoemu-chg030.fyPLpJ/runs/chg030` and `$HOME/protoemu-chg029.gt9ZO0/runs/chg029`, under `39-openroad-globalrouting/` and `44-openroad-detailedrouting/`. If CHG-030 is retried, use a time limit and check global-route overflow before committing to another detailed-route run.
+The source logs are in `runs/chg030/archive/protoemu-chg030.fyPLpJ/runs/chg030` and `$HOME/protoemu-chg029.gt9ZO0/runs/chg029`, under `39-openroad-globalrouting/` and `44-openroad-detailedrouting/`.
 
 ## Bounded global-routing probe
 
-The `experiment/chg030` worktree is at `runs/worktrees/protoemu-chg030` inside the project, at `b68c1a7`. The move preserved the simulation and proof results. New probe runs write to the project's ignored `runs/chg030/` directory. The already-started continuation uses its original paths until it stops.
+The `experiment/chg030` worktree is at `runs/worktrees/protoemu-chg030` inside the project, at `b68c1a7`. The move preserved the simulation and proof results. New probe runs write to `runs/chg030/`. The original runs are in `runs/chg030/archive/`. The probe mounts archived inputs at their original paths inside Docker because the saved checkpoints contain absolute paths.
 
 ```sh
-bash design/evals/EVAL-048/probe_route.sh "$HOME/protoemu-chg030.fyPLpJ/runs/chg030"
+archive=runs/chg030/archive
+bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030"
 ```
 
 The probe reuses the original pre-global-route checkpoint. It changes only the global router's track reservation from 30% to the suggested 12% and stops after global routing, with a 25 minute limit. Zero overflow with this setting would not establish detailed routability or timing.
@@ -55,9 +56,13 @@ The probe reuses the original pre-global-route checkpoint. It changes only the g
 | Reported wire length | 3,440,138 µm | 3,043,836 µm |
 | OpenROAD global-routing time | 14 min 2 s | 8 s |
 
-The successful checkpoint and [global-routing report](EVAL-048/global-routing-12pct.txt) are in `$HOME/protoemu-chg030-congestion.5VNQWg/run/01-openroad-globalrouting/`. The router had more tracks available in its model and used fewer. The continuation requires a zero-overflow report before it starts. It uses the same reservation through antenna repair, detailed routing, and extracted STA, with a 35 minute limit. The target clock and routing layers are unchanged. The continuation run is under `$HOME/protoemu-chg030-congestion.m71Q1B/`.
+The successful checkpoint and [global-routing report](EVAL-048/global-routing-12pct.txt) are in `runs/chg030/archive/protoemu-chg030-congestion.5VNQWg/run/01-openroad-globalrouting/`. The router had more tracks available in its model and used fewer. The continuation requires a zero-overflow report before it starts. It uses the same reservation through antenna repair, detailed routing, and extracted STA, with a 35 minute limit. The target clock and routing layers are unchanged.
 
 ```sh
-bash design/evals/EVAL-048/probe_route.sh "$HOME/protoemu-chg030.fyPLpJ/runs/chg030" \
-  "$HOME/protoemu-chg030-congestion.5VNQWg/run"
+bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030" \
+  "$archive/protoemu-chg030-congestion.5VNQWg/run"
 ```
+
+The timeout stopped the continuation before detailed routing finished (exit 137 after the kill grace period). The last saved progress line was at 90% of the first optimization iteration, reporting 32,690 violations so far, not a final count. The log did not advance for about 24 minutes before the timeout. OpenROAD was still consuming CPU when sampled during that interval. There is no completed detailed-route checkpoint or extracted timing. Logs are under `runs/chg030/archive/protoemu-chg030-congestion.m71Q1B/`, including `console.log` and `run/05-openroad-detailedrouting/openroad-detailedrouting.log`.
+
+Zero global-route overflow did not make this version finish detailed routing within the time limit. Do not adopt CHG-030 based on this evidence. Keep CHG-029 as the best measured baseline.

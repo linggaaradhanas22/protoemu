@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-01 (TASK-113 trial workspace cleanup)
+**Last updated:** 2026-12-01 (TASK-113 routing probe result)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Keep CHG-029 as the measured base. Check the bounded [CHG-030](evals/EVAL-048-predecoded-program-read.md) continuation for detailed-route violations and extracted timing.
+1. Keep CHG-029 as the measured base. Choose the next timing-closure trial with Lingga. The bounded [CHG-030](evals/EVAL-048-predecoded-program-read.md) continuation produced no extracted timing.
 2. Run full sign-off and regression on the exact candidate if it meets routed timing.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
@@ -61,7 +61,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-027 candidate:** Routed slow setup is −2.472 ns with 219 violating endpoints. Worst slack trails CHG-023. The worst path starts at `core.fault_pending` and ends at an instruction bit.
 - **CHG-028 candidate:** Focused checks passed, but routed slow setup fell to −2.821 ns with 1,093 failing endpoints. The capped report shows the bottleneck moved to `core.fetch_ctx`, not to the response mask. Do not adopt.
 - **CHG-029 candidate:** Best measured routed setup: −1.650 ns with 306 failing endpoints. The worst path starts at `host.enabled` and crosses the program-read mux. Hold, routing DRC, and antenna checks passed. Two slew violations remain.
-- **CHG-030 candidate:** Focused functional checks passed. The 12% track-reservation probe reduced global-route overflow from 601 to zero. The bounded detailed-route and extracted STA run is in progress. No timing result yet.
+- **CHG-030 candidate:** Focused functional checks passed. The 12% track-reservation probe reduced global-route overflow from 601 to zero, but the continuation hit its 35 minute limit during the first detailed-routing pass. No extracted timing. Keep it unmerged.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
