@@ -7,11 +7,14 @@
 CHG-029's worst path starts at `host.enabled`, crosses arbitration, and reaches the program-read mux through PC bit 0. Test a two-stage read with a shared one-hot decode for the low four PC bits and another for the high three bits. Keep the write port and registered fetch response unchanged, including the last instruction held on idle or fault. Compare fetch and execute slack, area, and electrical limits.
 
 ```sh
-(cd ../protoemu-chg030 && bash scripts/lint.sh && bash scripts/formal_reset.sh store)
-bash design/evals/EVAL-031/compare_rtl.sh ../protoemu-chg030 \
+candidate=$(git worktree list --porcelain | awk '
+    /^worktree / { path=substr($0, 10) }
+    $0 == "branch refs/heads/experiment/chg030" { print path }')
+test -n "$candidate"
+(cd "$candidate" && bash scripts/lint.sh && bash scripts/formal_reset.sh store)
+bash design/evals/EVAL-031/compare_rtl.sh "$candidate" \
   COCOTB_TEST_MODULES=test_blocks,test_issue_core,test_contention,test_integration,test_system_ps2
-CONVERGENCE_TIMEOUT=180 bash design/evals/EVAL-031/prove_reset.sh ../protoemu-chg030
-bash design/evals/EVAL-031/harden.sh 6c02296 chg030 --sta-only
+CONVERGENCE_TIMEOUT=180 bash design/evals/EVAL-031/prove_reset.sh "$candidate"
 ```
 
 Lint and the standalone store freshness proof passed. Boolector proved freshness in 6 s. The candidate worktree is at `b68c1a7`, which adds only the previously checked store proof harness correction to `6c02296`.
@@ -33,3 +36,28 @@ CHG-029 finished detailed routing in 21 min 21 s with zero violations. CHG-030 s
 CHG-030's log last changed at 01:40:54 local on November 29, 2026. Docker Desktop's backend exited at 05:35:34, and Windows logged sleep at 05:35:42. These events occurred hours after the last router output. The logs do not show exactly when or why OpenROAD stopped. The detailed-routing step has no `state_out.json`, and no extracted timing was produced. The reports show a routing bottleneck, not a 60 MHz result.
 
 The source logs are in `$HOME/protoemu-chg030.fyPLpJ/runs/chg030` and `$HOME/protoemu-chg029.gt9ZO0/runs/chg029`, under `39-openroad-globalrouting/` and `44-openroad-detailedrouting/`. If CHG-030 is retried, use a time limit and check global-route overflow before committing to another detailed-route run.
+
+## Bounded global-routing probe
+
+The `experiment/chg030` worktree moved to `/mnt/c/Users/lingg/Worktrees/protoemu-chg030` at `b68c1a7`. The move preserved the simulation results. The probe writes to the WSL home directory, not to `Projects`.
+
+```sh
+bash design/evals/EVAL-048/probe_route.sh "$HOME/protoemu-chg030.fyPLpJ/runs/chg030"
+```
+
+The probe reuses the original pre-global-route checkpoint. It changes only the global router's track reservation from 30% to the suggested 12% and stops after global routing, with a 25 minute limit. Zero overflow with this setting would not establish detailed routability or timing.
+
+| CHG-030 global routing metric | 30% reservation | 12% reservation |
+|---|---:|---:|
+| Available track resource | 681,091 | 875,377 |
+| Track demand | 358,261 | 328,646 |
+| Total track overflow | 601 | 0 |
+| Reported wire length | 3,440,138 µm | 3,043,836 µm |
+| OpenROAD global-routing time | 14 min 2 s | 8 s |
+
+The successful checkpoint and [global-routing report](EVAL-048/global-routing-12pct.txt) are in `$HOME/protoemu-chg030-congestion.5VNQWg/run/01-openroad-globalrouting/`. The router had more tracks available in its model and used fewer. The continuation requires a zero-overflow report before it starts. It uses the same reservation through antenna repair, detailed routing, and extracted STA, with a 35 minute limit. The target clock and routing layers are unchanged. The continuation run is under `$HOME/protoemu-chg030-congestion.m71Q1B/`.
+
+```sh
+bash design/evals/EVAL-048/probe_route.sh "$HOME/protoemu-chg030.fyPLpJ/runs/chg030" \
+  "$HOME/protoemu-chg030-congestion.5VNQWg/run"
+```

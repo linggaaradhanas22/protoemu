@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname "$0")/../../../scripts/env.sh"
+
+reference=$(realpath "${1:?pass the original CHG-030 run directory}")
+design=$(cd "$reference/../.." && pwd)
+pdk_root=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["PDK_ROOT"])' \
+    "$reference/resolved.json")
+checkpoint="$reference/39-openroad-globalrouting/state_in.json"
+stage=grt
+limit=25m
+steps=(--only OpenROAD.GlobalRouting)
+mounts=()
+if [[ $# -gt 1 ]]; then
+    global=$(realpath "$2")
+    python3 -c 'import json, sys; sys.exit(json.load(open(sys.argv[1]))["GRT_ADJUSTMENT"] != 0.12)' \
+        "$global/resolved.json"
+    if ! awk '/^Total[[:space:]]+[0-9]/ { overflow=$NF } END { exit !(overflow == "0") }' \
+        "$global/01-openroad-globalrouting/openroad-globalrouting.log"; then
+        echo "Detailed routing requires a global route with zero overflow." >&2
+        exit 2
+    fi
+    checkpoint="$global/01-openroad-globalrouting/state_out.json"
+    stage=sta
+    limit=35m
+    steps=(--from OpenROAD.CheckAntennas --to OpenROAD.STAPostPNR)
+    mounts=(--volume "$global:$global:ro")
+fi
+test -f "$checkpoint"
+test -d "$pdk_root/$PDK"
+
+trial=$(mktemp -d "$HOME/protoemu-chg030-congestion.XXXXXX")
+mkdir "$trial/run"
+container="protoemu-${trial##*.}-chg030-$stage"
+echo "Probe directory: $trial ($stage, limit $limit)"
+trap 'docker stop --timeout 5 "$container" >/dev/null 2>&1 || true' EXIT
+
+timeout --kill-after=15s "$limit" docker run --rm --name "$container" --network none \
+    --user "$(id -u):$(id -g)" --env HOME=/tmp \
+    --volume "$design:$design:ro" --volume "$pdk_root:$pdk_root:ro" \
+    --volume "$trial:$trial" "${mounts[@]}" --workdir "$trial" \
+    "ghcr.io/librelane/librelane:$LIBRELANE_TAG" librelane \
+    --pdk-root "$pdk_root" --manual-pdk -p "$PDK" --condensed -j 8 \
+    --run-tag "chg030-$stage" --force-run-dir "$trial/run" --with-initial-state "$checkpoint" \
+    "${steps[@]}" -c GRT_ADJUSTMENT=0.12 "$design/src/config_merged.json" \
+    2>&1 | tee "$trial/console.log"

@@ -924,4 +924,4 @@ The functional checks passed. Routed setup improved to −1.650 ns with 306 fail
 - Owner: agent
 - Works on: CHG-030, EVAL-048, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
-Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. Global routing reported 601 tracks of overflow. Detailed routing stopped without a result, with 99 violations left in the last logged iteration. Decide whether to try a bounded congestion diagnostic before retrying timing.
+Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. The 12% track-reservation probe reduced global-route overflow from 601 to zero. A continuation through post-route STA has a 35 minute limit. The worktree is now outside `Projects`.

@@ -1017,3 +1017,10 @@ Results: CHG-030 had 601 tracks of global-route overflow versus zero for CHG-029
 AI vs human: Lingga asked why the trial stalled. OpenCode inspected the existing logs. No rerun, RTL change, flow change, or gate decision was made.
 Problems: The logs do not identify why the process stopped. No extracted timing exists for CHG-030.
 Next: Keep CHG-029 as the measured base. If Lingga wants to pursue CHG-030, use a bounded congestion check before retrying detailed routing.
+
+## 2026-12-01: OpenCode (TASK-113 bounded routing probe)
+Did: Moved the CHG-030 worktree from `Projects` to `Worktrees`. Reused its saved pre-global-route state to test 12% track reservation instead of 30%.
+Results: Global-route overflow fell from 601 to zero in 8 s of OpenROAD runtime. The worktree kept its branch, commit, and simulation and proof artifacts. The bounded continuation started from the clean global-route checkpoint.
+AI vs human: Lingga approved the bounded routing check and requested the worktree move. OpenCode changed only the trial configuration. No RTL, project flow setting, or gate changed.
+Problems: A clean global route does not prove detailed routability or 60 MHz timing. The continuation is limited to 35 minutes.
+Next: Check detailed routing and extracted timing before comparing CHG-030 with CHG-029.
