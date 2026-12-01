@@ -2,6 +2,11 @@
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh"
 
+if [[ $# -gt 3 || ( $# -eq 3 && $3 != --unlimited ) ]]; then
+    echo "Usage: $0 ORIGINAL_RUN [GLOBAL_ROUTE_RUN [--unlimited]]" >&2
+    exit 2
+fi
+
 reference=$(realpath "${1:?pass the original CHG-030 run directory}")
 design=$(cd "$reference/../.." && pwd)
 saved_design=$(python3 -c 'import json, pathlib, sys; print(pathlib.Path(json.load(open(sys.argv[1]))["DESIGN_DIR"]).parent)' \
@@ -35,6 +40,12 @@ fi
 test -f "$checkpoint"
 test -d "$pdk_root/$PDK"
 
+runner=(timeout --kill-after=15s "$limit")
+if [[ ${3:-} == --unlimited ]]; then
+    runner=()
+    limit=none
+fi
+
 output="$PROTOEMU_ROOT/runs/chg030"
 mkdir -p "$output"
 trial=$(mktemp -d "$output/$stage.XXXXXX")
@@ -43,7 +54,8 @@ container="protoemu-${trial##*.}-chg030-$stage"
 echo "Probe directory: $trial ($stage, limit $limit)"
 trap 'docker stop --timeout 5 "$container" >/dev/null 2>&1 || true' EXIT
 
-timeout --kill-after=15s "$limit" docker run --rm --name "$container" --network none \
+status=0
+"${runner[@]}" docker run --rm --name "$container" --network none \
     --user "$(id -u):$(id -g)" --env HOME=/tmp \
     --volume "$design:$saved_design:ro" --volume "$pdk_root:$pdk_root:ro" \
     --volume "$trial:$trial" "${mounts[@]}" --workdir "$trial" \
@@ -51,4 +63,6 @@ timeout --kill-after=15s "$limit" docker run --rm --name "$container" --network 
     --pdk-root "$pdk_root" --manual-pdk -p "$PDK" --condensed -j 8 \
     --run-tag "chg030-$stage" --force-run-dir "$trial/run" --with-initial-state "$container_checkpoint" \
     "${steps[@]}" -c GRT_ADJUSTMENT=0.12 "$saved_design/src/config_merged.json" \
-    2>&1 | tee "$trial/console.log"
+    2>&1 | tee "$trial/console.log" || status=$?
+printf '%s\n' "$status" > "$trial/exit-status"
+exit "$status"

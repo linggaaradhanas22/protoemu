@@ -1038,3 +1038,10 @@ Results: The run stopped at its 35 minute limit. The first detailed-routing pass
 AI vs human: Lingga approved a bounded retry and asked to keep its files inside the project. OpenCode recorded the result and moved the files. No RTL, project flow setting, or gate changed.
 Problems: A zero-overflow global route was not enough to finish detailed routing in the allotted time.
 Next: Keep CHG-029 as the best measured baseline and ask Lingga which timing-closure trial to pursue next.
+
+## 2026-12-01: OpenCode (TASK-113 routing retry without a timeout)
+Did: Restarted detailed routing from the archived CHG-030 global-route checkpoint. Removed the wall-clock limit for this run only.
+Results: The container started with the same RTL, track reservation, and clock target. The new output directory is `runs/chg030/sta.Xu8Cbk/`.
+AI vs human: Lingga asked to continue the same change regardless of runtime. OpenCode launched the retry without changing RTL, merging the branch, or changing any gate.
+Problems: No extracted timing is available yet. The run needs Docker and the host to stay available.
+Next: Check the completed flow for detailed-route violations and compare extracted timing with CHG-029, if available.

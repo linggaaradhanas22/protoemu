@@ -1,5 +1,5 @@
 # EVAL-048 — Predecode the program-store read address
-- Status: done
+- Status: running
 - Traces to: BLK-PROGRAM, BLK-CORE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-030 `6c02296` RTL versus CHG-029 `c4779f4`
 - Model: Icarus Verilog simulation, Boolector, and extracted LibreLane STA at 16.667 ns on IHP 8×4
@@ -66,3 +66,15 @@ bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/
 The timeout stopped the continuation before detailed routing finished (exit 137 after the kill grace period). The last saved progress line was at 90% of the first optimization iteration, reporting 32,690 violations so far, not a final count. The log did not advance for about 24 minutes before the timeout. OpenROAD was still consuming CPU when sampled during that interval. There is no completed detailed-route checkpoint or extracted timing. Logs are under `runs/chg030/archive/protoemu-chg030-congestion.m71Q1B/`, including `console.log` and `run/05-openroad-detailedrouting/openroad-detailedrouting.log`.
 
 Zero global-route overflow did not make this version finish detailed routing within the time limit. Do not adopt CHG-030 based on this evidence. Keep CHG-029 as the best measured baseline.
+
+## Run without a wall-clock limit
+
+Lingga asked for a completed result on this change. The new run starts from the same zero-overflow checkpoint with the same RTL, 12% track reservation, footprint, and 16.667 ns clock. Detailed routing starts again from its input; the timed-out run did not save a partial-route checkpoint.
+
+```sh
+archive=runs/chg030/archive
+bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030" \
+  "$archive/protoemu-chg030-congestion.5VNQWg/run" --unlimited
+```
+
+The live run is at `runs/chg030/sta.Xu8Cbk/`. `console.log` records flow output. `exit-status` is written when the runner exits. If the flow reaches extracted STA, compare setup slack, hold slack, failing endpoints, and routing violations with CHG-029. The runs use different track reservations, so the comparison does not isolate the RTL effect.
