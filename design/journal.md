@@ -1073,3 +1073,10 @@ Results: The 60% run still had 204 violations in its last logged progress and no
 AI vs human: Lingga asked for a timing solution. OpenCode left both CHG-030 runs active and tested repair on the best measured candidate. No RTL, clock constraint, standard flow configuration, or gate changed.
 Problems: CHG-030 has no extracted timing. The repair on CHG-029 has not yet been measured.
 Next: Check extracted timing and routing checks for the CHG-029 trial. If it does not close setup, use its path report to choose the next change.
+
+## 2026-12-01: OpenCode (TASK-114 extracted setup repair result)
+Did: Compared the completed EVAL-049 route and extracted timing with standard CHG-029. Checked both CHG-030 processes without stopping them.
+Results: Worst slow setup fell from −1.650 ns to −1.738 ns. Failing endpoints fell from 306 to 265. Hold, routing DRC, antenna, and critical disconnected-pin checks passed. The worst path still launches from `host.enabled` and reaches the fetch instruction register.
+AI vs human: OpenCode ran the timing-repair comparison in response to Lingga's request for timing closure. No production RTL, clock, footprint, or approval changed.
+Problems: The resizer reported no setup violations before extraction, but the extracted report still fails the 60 MHz target. CHG-030 still has no extracted result.
+Next: Keep standard CHG-029. Review a focused trial on the host-to-fetch path, then check the remaining opcode-launch paths against extracted timing.

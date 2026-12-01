@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-01 (TASK-114 CHG-029 setup repair)
+**Last updated:** 2026-12-01 (TASK-114 extracted setup repair result)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Check [EVAL-049](evals/EVAL-049-chg029-setup-repair.md) for extracted setup and hold after timing repair on CHG-029. Keep the existing [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials isolated; neither needs to finish for the CHG-029 comparison.
+1. Keep standard CHG-029 as the timing baseline. Review a targeted trial on the `host.enabled` to fetch path identified by [EVAL-049](evals/EVAL-049-chg029-setup-repair.md), rather than repeat the broad repair. Keep the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials isolated.
 2. Run full sign-off and regression on the exact candidate if it meets routed timing.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
@@ -61,8 +61,8 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-027 candidate:** Routed slow setup is −2.472 ns with 219 violating endpoints. Worst slack trails CHG-023. The worst path starts at `core.fault_pending` and ends at an instruction bit.
 - **CHG-028 candidate:** Focused checks passed, but routed slow setup fell to −2.821 ns with 1,093 failing endpoints. The capped report shows the bottleneck moved to `core.fetch_ctx`, not to the response mask. Do not adopt.
 - **CHG-029 candidate:** Best measured routed setup: −1.650 ns with 306 failing endpoints. The worst path starts at `host.enabled` and crosses the program-read mux. Hold, routing DRC, and antenna checks passed. Two slew violations remain.
-- **CHG-029 setup repair:** A 55 minute trial from the existing global-route checkpoint is running. It targets setup violations with the original clock and footprint. No extracted result yet.
-- **CHG-030 candidate:** At 20:02, the 60% run had not logged progress since 15:43, at 70% of iteration 57 with 204 violations. The 55% run last logged 40% of iteration 14 with 2,696 violations. Its saved `drc-15.rpt` shows a cluster near (1100, 300) µm. Both runs are active. No extracted timing yet.
+- **CHG-029 setup repair:** Extracted worst slow setup fell to −1.738 ns from −1.650 ns, despite reducing failing endpoints from 306 to 265. The resizer found no setup failures before extraction. Hold, routing DRC, and antenna checks passed. Do not adopt.
+- **CHG-030 candidate:** At 20:33, the 60% run had not logged progress since 15:43, at 70% of iteration 57 with 204 violations. The 55% run finished iteration 18 with 2,402 violations. Both runs remained active. No extracted timing yet.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
