@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-11-28 (TASK-112 and TASK-113)
+**Last updated:** 2026-12-01 (TASK-113 routing diagnosis)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Compare [CHG-030](evals/EVAL-048-predecoded-program-read.md) with CHG-029 once extracted timing is available. Check whether it shortens the path through the program-read mux.
+1. Keep CHG-029 as the measured base. Decide whether to run a bounded congestion diagnostic on [CHG-030](evals/EVAL-048-predecoded-program-read.md) before another detailed-route attempt.
 2. Run full sign-off and regression on the exact candidate if it meets routed timing.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
@@ -59,7 +59,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-027 candidate:** Routed slow setup is −2.472 ns with 219 violating endpoints. Worst slack trails CHG-023. The worst path starts at `core.fault_pending` and ends at an instruction bit.
 - **CHG-028 candidate:** Focused checks passed, but routed slow setup fell to −2.821 ns with 1,093 failing endpoints. The capped report shows the bottleneck moved to `core.fetch_ctx`, not to the response mask. Do not adopt.
 - **CHG-029 candidate:** Best measured routed setup: −1.650 ns with 306 failing endpoints. The worst path starts at `host.enabled` and crosses the program-read mux. Hold, routing DRC, and antenna checks passed. Two slew violations remain.
-- **CHG-030 candidate:** Lint, the standalone store proof, the composed reset proof, and all six focused simulations passed. All 11 contention scenarios matched frozen pins. Routed timing is pending.
+- **CHG-030 candidate:** Focused functional checks passed. Global routing reported 601 tracks of overflow versus zero for CHG-029. The detailed router still had 99 violations at iteration 52 and saved no post-route timing. Docker Desktop exited later, just before Windows logged sleep. The exact stop cause is unknown.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.

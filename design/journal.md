@@ -1010,3 +1010,10 @@ Results: The convergence check passed in 87 s with the longer limit. The compose
 AI vs human: OpenCode recorded the proof results under Lingga's timing-closure authorization. No RTL or gate status changed.
 Problems: Extracted timing is pending.
 Next: Compare CHG-030 and CHG-029 once the routed result is available.
+
+## 2026-12-01: OpenCode (TASK-113 routing diagnosis)
+Did: Compared the CHG-030 and CHG-029 routing logs and checked the Docker and Windows event times.
+Results: CHG-030 had 601 tracks of global-route overflow versus zero for CHG-029. Detailed routing still had 99 violations after iteration 52. Iteration 51 took 48 min 19 s without fixing any. Docker Desktop exited nearly four hours after the last router output, just before Windows logged sleep.
+AI vs human: Lingga asked why the trial stalled. OpenCode inspected the existing logs. No rerun, RTL change, flow change, or gate decision was made.
+Problems: The logs do not identify why the process stopped. No extracted timing exists for CHG-030.
+Next: Keep CHG-029 as the measured base. If Lingga wants to pursue CHG-030, use a bounded congestion check before retrying detailed routing.

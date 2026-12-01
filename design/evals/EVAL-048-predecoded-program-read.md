@@ -18,4 +18,18 @@ Lint and the standalone store freshness proof passed. Boolector proved freshness
 
 All six focused simulations passed, including program-store visibility at all 128 addresses and the PS/2 receiver (TEST-SYS-012). All 11 contention scenarios matched the frozen pins. The candidate worktree records the simulation results in `test/sim_build/chg019-compare-b68c1a7ffa7e/results.xml` (seed `1795873740`).
 
-The first convergence job hit its 30 s limit while Yosys was building the AIG, before ABC ran. The retry changed only that limit to 180 s. ABC passed the convergence check in 87 s, and Boolector passed the composed reset proof in 136 s elapsed. Both results are under `test/sim_build/formal/chg019.QOtR8R/` in the candidate worktree. These checks establish reset independence, not equivalence to frozen RTL. Extracted timing is pending.
+The first convergence job hit its 30 s limit while Yosys was building the AIG, before ABC ran. The retry changed only that limit to 180 s. ABC passed the convergence check in 87 s, and Boolector passed the composed reset proof in 136 s elapsed. Both results are under `test/sim_build/formal/chg019.QOtR8R/` in the candidate worktree. These checks establish reset independence, not equivalence to frozen RTL.
+
+## Incomplete routing run
+
+| Global routing metric | CHG-029 | CHG-030 |
+|---|---:|---:|
+| Track usage | 39.38% | 52.60% |
+| Total overflow (track demand above capacity) | 0 | 601 |
+| Reported wire length | 2,565,424 µm | 3,440,138 µm |
+
+CHG-029 finished detailed routing in 21 min 21 s with zero violations. CHG-030 started with 42,698 violations and still had 99 after iteration 52, mostly Metal2 shorts and spacing violations. Iteration 51 took 48 min 19 s and fixed none. Peak router memory in the saved log was 3,406.52 MB, below CHG-029's logged peak of 3,684.57 MB. This does not measure total host memory pressure.
+
+CHG-030's log last changed at 01:40:54 local on November 29, 2026. Docker Desktop's backend exited at 05:35:34, and Windows logged sleep at 05:35:42. These events occurred hours after the last router output. The logs do not show exactly when or why OpenROAD stopped. The detailed-routing step has no `state_out.json`, and no extracted timing was produced. The reports show a routing bottleneck, not a 60 MHz result.
+
+The source logs are in `$HOME/protoemu-chg030.fyPLpJ/runs/chg030` and `$HOME/protoemu-chg029.gt9ZO0/runs/chg029`, under `39-openroad-globalrouting/` and `44-openroad-detailedrouting/`. If CHG-030 is retried, use a time limit and check global-route overflow before committing to another detailed-route run.
