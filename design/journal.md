@@ -1080,3 +1080,10 @@ Results: Worst slow setup fell from −1.650 ns to −1.738 ns. Failing endpoint
 AI vs human: OpenCode ran the timing-repair comparison in response to Lingga's request for timing closure. No production RTL, clock, footprint, or approval changed.
 Problems: The resizer reported no setup violations before extraction, but the extracted report still fails the 60 MHz target. CHG-030 still has no extracted result.
 Next: Keep standard CHG-029. Review a focused trial on the host-to-fetch path, then check the remaining opcode-launch paths against extracted timing.
+
+## 2026-12-02: OpenCode (TASK-113 routing trials stopped)
+Did: Stopped the two CHG-030 routing containers and confirmed both shell jobs exited. Preserved the run directories.
+Results: The 60% run had reached antenna repair after ending its initial detailed route with 191 violations. The 55% run stopped during iteration 52, after iteration 51 reported 1,055 violations. Neither reached extracted STA.
+AI vs human: Lingga asked to stop both jobs. OpenCode stopped them and did not start another run.
+Problems: CHG-030 has no extracted timing result. G6 remains blocked.
+Next: Leave both jobs stopped. Keep CHG-029 as the best measured baseline.

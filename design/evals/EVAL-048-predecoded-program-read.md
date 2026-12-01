@@ -1,5 +1,5 @@
 # EVAL-048 — Predecode the program-store read address
-- Status: running
+- Status: done
 - Traces to: BLK-PROGRAM, BLK-CORE, SPEC-PHY-001, SPEC-RST-001
 - Compares: CHG-030 `6c02296` RTL versus CHG-029 `c4779f4`
 - Model: Icarus Verilog simulation, Boolector, and extracted LibreLane STA at 16.667 ns on IHP 8×4
@@ -105,3 +105,7 @@ The new placement reduced global-route wire length by about 0.7%. That does not 
 bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030" \
   runs/chg030/spread.DbUcMg/run --unlimited
 ```
+
+## Both runs stopped on December 2
+
+Lingga asked to stop both jobs. Neither reached extracted STA. The 60% run ended its initial detailed route at iteration 64 with 191 violations, then entered antenna repair and rerouted. The last completed pass of that reroute had 5,231 violations. The 55% run had 1,055 violations after iteration 51 and was stopped during iteration 52. Both run directories and logs remain under `runs/chg030/`. No jobs were restarted.

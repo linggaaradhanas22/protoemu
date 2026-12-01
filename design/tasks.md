@@ -920,11 +920,11 @@ The focused functional checks passed. Slow setup fell to −2.821 ns with 1,093 
 The functional checks passed. Routed setup improved to −1.650 ns with 306 failing endpoints. CHG-029 is the best measured base by worst slack. The worst path now crosses the program-read mux.
 
 ### TASK-113 — Predecode the program read address
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-030, EVAL-048, BLK-PROGRAM, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 - Blocked by: none
-Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. The 60% placement reached detailed-routing iteration 57 with 204 violations left. The 55% placement completed global routing with zero overflow and is continuing through detailed routing. Compare both routes and any extracted timing with CHG-029. Worktrees and outputs stay under `runs/`.
+Candidate `6c02296` passed lint, the standalone store proof, the composed reset proof, and all six focused simulations. Both detailed-route runs were stopped at Lingga's request. Neither produced extracted timing. Worktrees, logs, and outputs remain under `runs/`.
 
 ### TASK-114 — Repair routed setup on CHG-029
 - Status: done
