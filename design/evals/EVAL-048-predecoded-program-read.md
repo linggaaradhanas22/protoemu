@@ -78,3 +78,16 @@ bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/
 ```
 
 The live run is at `runs/chg030/sta.Xu8Cbk/`. `console.log` records flow output. `exit-status` is written when the runner exits. If the flow reaches extracted STA, compare setup slack, hold slack, failing endpoints, and routing violations with CHG-029. The runs use different track reservations, so the comparison does not isolate the RTL effect.
+
+## Placement trial to relieve detailed-routing congestion
+
+The unlimited run's last completed pass, iteration 56, reported 204 violations: 165 on Metal2, 19 on Metal3, and 20 on Metal4. Of these, 165 were shorts and 39 were spacing violations. At the 17:27 local check, the run was still active. Its last progress line was at 15:43, 70% through iteration 57. The original detailed router still has an internal end setting of 64 iterations even without a wall-clock limit. This is a detailed-routing bottleneck. Zero global overflow does not check exact tracks, spacing, or pin access. The reports do not yet identify which nets or regions dominate the persistent violations.
+
+Start from the same saved input to global placement. Set the placement density target to 55% instead of 60% to give local wiring more room. Keep the same RTL, 16.667 ns clock, Metal4 routing limit, footprint, and 12% track reservation. The trial stops at global routing for comparison before attempting detailed routing. It does not interrupt `sta.Xu8Cbk`.
+
+```sh
+archive=runs/chg030/archive
+bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/chg030" --spread
+```
+
+The placement trial is at `runs/chg030/spread.DbUcMg/`. If it has zero overflow, use its `run/` as the second argument to `probe_route.sh`. The continuation saves a detailed-routing violation report every five iterations so remaining shorts and spacing issues can be located even if routing does not finish.

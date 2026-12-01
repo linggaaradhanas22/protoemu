@@ -1045,3 +1045,10 @@ Results: The container started with the same RTL, track reservation, and clock t
 AI vs human: Lingga asked to continue the same change regardless of runtime. OpenCode launched the retry without changing RTL, merging the branch, or changing any gate.
 Problems: No extracted timing is available yet. The run needs Docker and the host to stay available.
 Next: Check the completed flow for detailed-route violations and compare extracted timing with CHG-029, if available.
+
+## 2026-12-01: OpenCode (TASK-113 placement trial)
+Did: Checked the live route, the last completed violation breakdown, and the router settings. Launched an isolated 55% placement-density trial from the saved placement input.
+Results: The last completed pass still had 204 violations, with 165 on Metal2. The run was active but had not logged progress past 70% of iteration 57. The new trial is at `runs/chg030/spread.DbUcMg/`.
+AI vs human: Lingga asked to diagnose and fix the slow route. OpenCode kept the original run active and tested a placement-only change. No RTL, project flow setting, clock constraint, or gate changed.
+Problems: Global routing found a zero-overflow solution, but exact wire shorts and spacing violations remain. The dominant nets or regions are not known yet.
+Next: Check the new placement's global-route result. If clean, try detailed routing with periodic violation reports to locate persistent problems and extract timing if it finishes.
