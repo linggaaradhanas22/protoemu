@@ -1262,3 +1262,10 @@ Results: The synthesis netlist and the `chg031c` routed netlist both pass the fo
 AI vs human: OpenCode ran the trials under Lingga's instruction to resolve the three items. No RTL, gate, or submission decision was made. The G6 tag stays on the timing-clean EVAL-051 candidate.
 Problems: A timing-clean CHG-031 route is still missing. Clock-leaf fanout violations remain. TEST-ACC-014 cannot pass until the four-state fix is in the submitted netlist.
 Next: Ask Lingga whether to fund the dedicated CHG-031 ECO or patch the G6 netlist's deadline-flop reset pins, then finish the electrical and acceptance checks on the chosen netlist.
+
+## 2026-12-05: Lingga + OpenCode (TASK-122 three-corner CHG-031 screen)
+Did: Screened the routed CHG-031 database at all three corners. Ranked buffers on the remaining setup paths and included the capacitance offenders. Left the hold-delay cells unchanged. Started a fresh reroute and independent CHG-031 RTL and gate checks.
+Results: The 89-buffer list estimates +0.660799 ns worst setup and +0.057641 ns worst hold on fixed wires. The latter matches the baseline. CHG-031 lint, all three focused RTL checks and the composed reset proof passed. The G6 archive passed its layout hash checks.
+AI vs human: Lingga approved the dedicated ECO. OpenCode selected and launched the routed trial. The G6 tag and layout remain unchanged.
+Problems: These estimates do not establish routed slack or close the fanout reports. The acceptance replay on the previous CHG-031 netlist is diagnostic only.
+Next: Check extracted setup, hold and electrical limits after reroute. Verify the exact netlist before considering final sign-off.

@@ -23,8 +23,11 @@ if {[info exists ::env(BUFFER_SWAPS)]} {
 }
 if {[llength $swaps] == 0 || [llength $swaps] % 3} { error "Expected instance/old/new buffer triples" }
 foreach {name old new} $swaps {
-    if {![regexp {^sg13cmos5l_(buf_(1|2|4|8|16)|nor4_(1|2))$} $old] || ![regexp {^sg13cmos5l_(buf_(1|2|4|8|16)|nor4_(1|2))$} $new]} {
-        error "Only the reviewed buffer and nor4 variants are allowed"
+    set variant {^sg13cmos5l_(buf|nor4)_(1|2|4|8|16)$}
+    if {![regexp $variant $old -> old_kind old_strength] ||
+        ![regexp $variant $new -> new_kind new_strength] ||
+        $old_kind ne $new_kind || $new_strength <= $old_strength} {
+        error "Expected a stronger variant of the same buffer or nor4 function"
     }
     set stronger [$db findMaster $new]
     set inst [$block findInst $name]

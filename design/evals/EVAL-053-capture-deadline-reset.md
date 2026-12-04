@@ -95,4 +95,38 @@ The CHG-031 route therefore needs the same kind of dedicated buffer ECO that clo
 
 ## Final acceptance on the G6 netlist
 
-`bash design/evals/EVAL-053/acceptance.sh g6-verified runs/adopted/eval-051 "$HOME/protoemu-chg029.gt9ZO0/runs/chg029"` reached 3.4636 ms and then failed on an unknown pad value. This is the same four-state cone, reached later in the sequence. The acceptance harness is correct; the G6 netlist cannot pass it. The CHG-031 netlist must be used for TEST-ACC-014.
+`bash design/evals/EVAL-053/acceptance.sh g6-verified runs/adopted/eval-051 "$HOME/protoemu-chg029.gt9ZO0/runs/chg029"` reached 3.4636 ms and failed on an unknown pad value in the SPI case. This is consistent with the earlier pad failure, but this replay did not trace the failing cone. Run the acceptance test on the eventual submission netlist.
+
+## Three-corner CHG-031 repair screen
+
+Lingga approved a dedicated timing repair on CHG-031. Use `chg031c.bZgjv4`, the route that passed the four-state pad test. The earlier top-30 screen left a critical path at −0.068511 ns. Rank the data buffers on the residual paths and include the capacitance offenders. Keep all hold-delay cells unchanged. The three runs (`rc-screen.jf7y95a4`, `rc-screen.8vyayg37`, `rc-screen.5wiwzy_9`) used identical swap lists. Each reproduced baseline setup and hold.
+
+```sh
+source scripts/env.sh
+base="$BUILD_DIR/chg031/chg031c.bZgjv4"
+seed="$BUILD_DIR/chg029/rc-screen.ej0cwiem"
+for corner in nom_fast_1p32V_m40C nom_typ_1p20V_25C nom_slow_1p08V_125C; do
+  python3 design/evals/EVAL-053/screen.py "$base/run/17-openroad-stapostpnr" \
+    --corner "$corner" --seed-swaps "$seed/top30-buf4.swaps" \
+    --refine-report "$seed/top30-buf4.rpt" --margin 0.45 --cap-repair
+done
+```
+
+The selected [89-buffer list](EVAL-053/refine24-buf2-cap.swaps) gave 0 ns setup TNS at each corner. The wires remain fixed during this screen.
+
+| Corner | Baseline setup (ns) | Screened setup (ns) | Hold, unchanged (ns) |
+|---|---:|---:|---:|
+| Fast | +9.385017 | +9.883796 | +0.057641 |
+| Typical | +5.642539 | +6.501072 | +0.260891 |
+| Slow | −0.729074 | +0.660799 | +0.595413 |
+
+```sh
+bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$base" design/evals/EVAL-053/refine24-buf2-cap.swaps "$base/src/config_merged.json"
+```
+
+The routed trial `electrical.ARgGqC` uses the CHG-031 post-CTS database and configuration. Fresh extraction must establish timing and electrical results. The baseline fanout report has 334 clock-leaf entries and 16 other entries at each corner. Buffer upsizing does not by itself fix fanout.
+
+Verilator lint and the focused Icarus checks passed on `7dd55ca`: capture ownership, external pins and paired reset. The results are in `runs/worktrees/protoemu-chg031/test/sim_build/chg031-focused/results.xml`. These are RTL checks. The gate-level acceptance replay `acceptance.GqmWK4` uses the earlier `chg031c` route for diagnosis, not the 89-buffer trial.
+
+The [reset proof summary](EVAL-053/chg031-reset-proof.txt) records `prove_reset.sh` on `7dd55ca`. The program and payload lemmas, reset convergence, and the composed proof all passed. The composed base case and induction finished in 137 s. This proof covers RTL state independence, not the mapped pad trace.

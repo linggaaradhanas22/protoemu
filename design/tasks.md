@@ -983,3 +983,10 @@ Lingga approved G6 on the exact 100-buffer EVAL-051 candidate. Record the approv
 - Works on: EVAL-052, TEST-ACC-014, TEST-SYS-014
 - Blocked by: none
 Check the exact archived route and mapped netlist. Rerun the four-state pad test and extracted electrical checks. Exercise the required acceptance scenarios. Record failures and missing coverage separately from passes. Do not alter the layout or waive a check.
+
+### TASK-122 — Close timing on the CHG-031 route
+- Status: doing
+- Owner: agent
+- Works on: CHG-031, EVAL-053, TEST-SYS-001, TEST-SYS-002, TEST-SYS-014, TEST-ACC-014
+- Blocked by: none
+Lingga approved an isolated repair of the CHG-031 route. Score setup and hold with the existing extracted wires. Legalize, reroute and measure with the new wires. Preserve the G6 layout. Check the electrical limits and rerun the pad and acceptance tests on any timing-passing candidate.

@@ -5,9 +5,10 @@ source "$(dirname "$0")/../../../scripts/env.sh"
 cd "$PROTOEMU_ROOT"
 
 reference=$(realpath "${1:?pass the standard CHG-029 reference run}")
-planted=$(realpath "${2:?pass the EVAL-051 trial directory containing upsized.odb and state.json}")
+planted=$(realpath "${2:?pass the trial directory containing upsized.odb and state.json}")
 swaps=$(realpath "${3:?pass an instance/old/new buffer swap list}")
 design=$(cd "$reference/../.." && pwd)
+config=$(realpath "${4:-$design/src/config_merged.json}")
 pdk_root=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["PDK_ROOT"])' "$reference/resolved.json")
 test -s "$planted/upsized.odb"
 root="$BUILD_DIR/chg031"
@@ -21,7 +22,7 @@ trap 'docker stop --timeout 5 "$container" >/dev/null 2>&1 || true' EXIT
 docker_args=(docker run --rm --name "$container" --network none
     --user "$(id -u):$(id -g)" --env HOME=/tmp --env "TRIAL_DIR=$trial"
     --volume "$design:$design:ro" --volume "$pdk_root:$pdk_root:ro"
-    --volume "$trial:$trial" --volume "$(dirname "$planted"):$(dirname "$planted"):ro"
+    --volume "$(dirname "$planted"):$(dirname "$planted"):ro" --volume "$trial:$trial"
     --workdir "$trial")
 image="ghcr.io/librelane/librelane:$LIBRELANE_TAG"
 flow=(librelane --pdk-root "$pdk_root" --manual-pdk -p "$PDK" --condensed -j 8)
@@ -59,7 +60,7 @@ timeout --kill-after=15s 90m "${docker_args[@]}" "$image" "${flow[@]}" \
     --run-tag chg031-electrical --force-run-dir "$trial/run" \
     --with-initial-state "$trial/state.json" \
     --from OpenROAD.GlobalRouting --to OpenROAD.STAPostPNR \
-    -c CLOCK_PERIOD=16.6666 "$design/src/config_merged.json" \
+    -c CLOCK_PERIOD=16.6666 "$config" \
     2>&1 | tee -a "$trial/console.log" || status=$?
 printf '%s\n' "$status" > "$trial/exit-status"
 tail -20 "$trial/console.log"
