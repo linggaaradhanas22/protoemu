@@ -1178,3 +1178,10 @@ Results: Both new jobs are pending. Their separate reports let the shorter tests
 AI vs human: Lingga approved splitting the remaining RTL runs. OpenCode started them without changing RTL, the routed candidate, or gate status.
 Problems: The shared gate-level pad failure and physical sign-off remain open. No further gate-level or physical runs were started.
 Next: Check both result files before recording complete RTL coverage.
+
+## 2026-12-04: OpenCode (TASK-118 short RTL regression passed)
+Did: Checked the Icarus job's exit status and cocotb results.
+Results: All 28 selected checks passed, including RTL pad behavior and the timing check against the candidate's extracted metrics. With the earlier UART RX result, 29 of the 30 candidate checks have passed. RC5 is pending.
+AI vs human: OpenCode recorded the result of the split run Lingga approved. No new jobs were started and no design or gate status changed.
+Problems: The shared gate-level pad failure and physical sign-off remain open.
+Next: Collect the standalone RC5 report before recording complete RTL regression coverage.
