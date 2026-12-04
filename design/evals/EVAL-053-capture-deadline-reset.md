@@ -152,10 +152,12 @@ The initial four-state runs used the exact archived logical netlist, SHA-256 `c8
 | Check | Directory under `$BUILD_DIR/chg031` | Result |
 |---|---|---|
 | `TEST-SYS-014`, four-state pad | `gates-pins.5j794G` | Inconclusive: 35 min wall-clock timeout (124), no result XML or pad assertion |
-| `TEST-SYS-014`, four-state pad retry | `gates-pins.Ob42X7` | Pending |
+| `TEST-SYS-014`, four-state pad retry | `gates-pins.Ob42X7` | Pass on `electrical.ARgGqC` only: 1 pass, 0 failures, 0 skips |
 | `TEST-ACC-014`, pin-only acceptance | `acceptance.XSsDAu` | Pass on `electrical.ARgGqC` only: 1 pass, 0 failures, 0 skips |
 
 The pad retry uses the same inputs and seed `1796368754`. The runner now defaults to a 120 min wall-clock limit, configurable through `GATE_PINS_TIMEOUT`. The simulator, test, binding generation, and pass criteria did not change.
+
+The retry passed at 8.722300 ms simulated time. The runner recorded exit status 0 and one passing `test_external_pin_interface` in `test/results.xml`. The copied netlist matches both the acceptance test input and the archived logical netlist. The local archive at `runs/adopted/chg031-89buffer/pad/` contains the XML, log, input hashes, and model binding report. This is a four-state functional pass, not a timed gate simulation or evidence for a later netlist.
 
 The acceptance replay used seed `1796388754`. UART TX and RX, SPI, I2C, load and reload, and both reset cases passed at 10.639233 ms simulated time. The runner recorded exit status 0 and one passing test in `test/results.xml`. The test netlist hash matches the archived 89-buffer layout manifest. The harness SHA-256 is `602bb379a7c03c2a3221f717af253524e8d66c9af4c4f1d0e50caff036943ae9`. The local archive at `runs/adopted/chg031-89buffer/acceptance/` contains the XML, log, input hashes, and model binding report. This evidence does not apply to the relay route or a later netlist.
 
@@ -229,3 +231,24 @@ All 13 non-clock nets met the limit of eight before routing. Antenna repair adde
 | `fanout503/X` | 8 | 9 | 1 |
 
 Run the four-state pad test, acceptance, Magic DRC, the illegal-overlap check, and Netgen LVS on the selected candidate.
+
+### Clock fanout screen before routing
+
+Run the screen on the CHG-031 placement checkpoint before clock tree synthesis. It uses the same root buffer, buffer list, and NDR setting as the earlier CTS run. Each arm starts from the same read-only database and uses placement-based wire estimates. It counts connected load pins, including dummy loads, on the resulting clock nets. It does not run the rest of the LibreLane CTS step or route the design.
+
+```sh
+source scripts/env.sh
+bash design/evals/EVAL-053/clock_fanout_screen.sh "$BUILD_DIR/chg031/chg031c.bZgjv4/place"
+```
+
+The screen `clock-screen.akWdr3` used pre-CTS ODB SHA-256 `2448ec40d2403504fc8dc78c4274f173fd1dd297635ace836aa515f14cbcda61`. Its `inputs.sha256` and logs record the ODB, constraints, settings, and results. Every arm reported 5,000 input clock sinks, clock depth 4 to 5, and no branch net above eight loads.
+
+| Sink clustering setting | Leaf nets | Leaves over eight | Max leaf loads | Branch nets |
+|---|---:|---:|---:|---:|
+| Automatic | 339 | 338 | 18 | 102 |
+| Explicit 8 | 651 | 0 | 8 | 166 |
+| Explicit 7 | 731 | 0 | 7 | 166 |
+| Explicit 6 | 847 | 0 | 6 | 166 |
+| Explicit 4 | 1,256 | 0 | 4 | 294 |
+
+The automatic arm reproduces the overloaded-leaf pattern, not the exact routed tree. Explicit size eight met the clock load limit with the fewest leaves of the tested settings. Try it first in an isolated flow run. Size seven is a fallback if the leaves need spare capacity. Recheck the data-path ECO on the new tree, then run fresh routing and extraction. This screen does not establish setup, hold, antenna, or any other sign-off result.

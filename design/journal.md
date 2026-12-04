@@ -1297,3 +1297,10 @@ Results: All four-state acceptance cases passed on the exact 89-buffer netlist i
 AI vs human: OpenCode recorded the run and diagnosed fanout. Lingga's G6 approval remains unchanged. No candidate was selected for submission.
 Problems: The separate 89-buffer pad retry has no final result yet. The relay route still fails fanout. The candidate acceptance pass does not cover a submission netlist.
 Next: Screen clock fanout and allow for antenna loads in non-clock repair. Rerun exact-netlist and physical checks after selecting a candidate.
+
+## 2026-12-05: OpenCode (TASK-122 candidate pad pass and clock fanout screen)
+Did: Checked and archived the four-state pad retry. Matched its input hash to the archived 89-buffer netlist and acceptance input. Screened four explicit CTS clustering sizes and an automatic control on the same pre-CTS checkpoint.
+Results: The unchanged pad test passed at 8.722300 ms simulated time. The 89-buffer netlist now has both four-state passes. In the clock screen, explicit size eight produced 651 leaf nets with no leaf or branch over eight loads.
+AI vs human: OpenCode recorded the results and recommends an isolated flow trial with size eight. Lingga's G6 approval remains unchanged. No new gate or submission decision was made.
+Problems: The 89-buffer route still fails electrical checks. The clock screen did not route or establish timing. The relay route still has 13 non-clock fanout violations after antenna repair.
+Next: Try the explicit clock setting in isolation. Check the data-path ECO and non-clock antenna loads. Rerun exact-netlist and physical sign-off on the selected candidate.

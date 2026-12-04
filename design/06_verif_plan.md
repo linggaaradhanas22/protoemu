@@ -426,6 +426,8 @@ Repeat with a pad update due on each release edge. Check that reset, synchronize
 
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interface` passed eight pad rotations, four release-edge cases, and one `DONE` hold case. The rotation used 1 MHz host SPI at a 60 MHz ASIC clock. It checked framing on `MISO` and `READY`, toggled all five unused dedicated inputs, checked the other dedicated outputs stayed low, and checked that the protocol pads did not drive before `START`. Each pad sampled both levels without ownership, faulted on an unowned write, and drove and released in both configured modes in separate images. The checker compared `uio_out` and `uio_oe` against the G4 timing and stop model on every ASIC clock. The directed release cases used faster host SPI stimulus for precise frame placement. Electrical checks still require TEST-ACC-004.
 
+The unchanged four-state gate test passed on the [exact 89-buffer CHG-031 netlist](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route). That candidate has electrical violations. Rerun the test on any different submission netlist.
+
 ## Integration tests
 
 ### TEST-INT-001 — Shared issue under timed-I/O contention
