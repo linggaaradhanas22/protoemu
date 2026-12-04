@@ -1185,3 +1185,10 @@ Results: All 28 selected checks passed, including RTL pad behavior and the timin
 AI vs human: OpenCode recorded the result of the split run Lingga approved. No new jobs were started and no design or gate status changed.
 Problems: The shared gate-level pad failure and physical sign-off remain open.
 Next: Collect the standalone RC5 report before recording complete RTL regression coverage.
+
+## 2026-12-04: OpenCode (TASK-118 split regression complete)
+Did: Checked the standalone RC5 result and compared the three split XML reports for coverage.
+Results: RC5 passed with and without timer wrap. All 30 distinct candidate checks passed across Icarus and Verilator, including the check against the saved extracted timing metrics.
+AI vs human: OpenCode recorded the result of Lingga's approved split run. No new checks were launched, and the layout and gate status did not change.
+Problems: The shared gate-level pad failure, Magic DRC, and Netgen LVS remain open.
+Next: Recommend a focused waveform around the first unknown pad output on the standard netlist. Wait for Lingga's approval.
