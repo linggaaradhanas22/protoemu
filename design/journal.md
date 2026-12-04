@@ -1115,3 +1115,10 @@ Results: With fixed RC, worst slow setup improved from −1.650 ns to +0.162 ns 
 AI vs human: Lingga asked OpenCode to continue timing closure. OpenCode chose the screen and trial. RTL, clock, and footprint did not change. CHG-030 stayed stopped.
 Problems: The fixed-wire screen does not model changed placement and routes. The routed result is still pending.
 Next: Compare freshly extracted timing and physical checks before adopting the candidate.
+
+## 2026-12-04: OpenCode (TASK-117 extracted timing result)
+Did: Reviewed the completed 100-buffer reroute and reran STA on the same extracted layout at 16.6666 ns to satisfy the `50/3 ns` limit.
+Results: All three corners passed setup and hold. Worst slack was +0.138 ns for setup and +0.102 ns for hold. Routing DRC, antenna checks, and critical disconnected-pin checks passed.
+AI vs human: OpenCode verified and recorded the candidate result under Lingga's timing-closure request. Lingga has not approved adoption or a gate change. No tracked RTL or flow constraints changed.
+Problems: Seven slow-corner slew violations and capacitance violations remain. No full candidate sign-off or regression has run.
+Next: Preserve the routed candidate for electrical review, Magic DRC, Netgen LVS, and regression.

@@ -948,8 +948,8 @@ Compared standard CHG-029 and both CHG-030 placements at the same post-global-ro
 Upsized seven buffers on an isolated post-CTS checkpoint and finished routing and extracted STA. The original path gained 0.510 ns, but another fetch bit became worst at −1.687 ns. Failing endpoints fell from 306 to 130. Standard CHG-029 remains the baseline by worst slack. CHG-030 stayed stopped.
 
 ### TASK-117 — Screen timing changes on extracted CHG-029 wires
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-029, EVAL-050, EVAL-051, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
-Rank buffer changes across failing paths with fixed extracted RC. Route a strong candidate and measure at all required corners. Keep RTL, clock, and footprint fixed.
+The screened 100-buffer variant routed cleanly. Fresh extracted STA at 16.6666 ns gave +0.138 ns worst setup and +0.102 ns worst hold with zero setup or hold violations across three corners. Electrical checks and full candidate sign-off remain open. No tracked RTL or constraints changed.
