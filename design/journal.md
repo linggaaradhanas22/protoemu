@@ -1087,3 +1087,10 @@ Results: The 60% run had reached antenna repair after ending its initial detaile
 AI vs human: Lingga asked to stop both jobs. OpenCode stopped them and did not start another run.
 Problems: CHG-030 has no extracted timing result. G6 remains blocked.
 Next: Leave both jobs stopped. Keep CHG-029 as the best measured baseline.
+
+## 2026-12-04: OpenCode (TASK-113 saved report review)
+Did: Read the mid-PnR worst-slack reports from both stopped runs and counted violations by layer and by the 100 µm square containing each marker's lower-left corner. Used the 55% run's `drt-run-0` reports numbered 15, 45 and 50.
+Results: At typical corner, estimated setup/hold were +7.283/+0.287 ns at 60% density and +7.255/+0.255 ns at 55%. The square at (1100, 300) µm accounted for 1286/2575, 664/1486 and 528/1055 markers in those reports. In report 50, 743 markers were on Metal2 across the whole layout.
+AI vs human: Lingga asked for suggestions. OpenCode inspected saved outputs; no routing run was launched or approved.
+Problems: The recurring cluster identifies a region, not its cause. Extracted CHG-030 timing is unknown.
+Next: Compare slow-corner estimates at the same stage and map the local markers to nets and pins before choosing any placement change.

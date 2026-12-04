@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-02 (TASK-113 routing trials stopped)
+**Last updated:** 2026-12-04 (TASK-113 saved report review)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -40,6 +40,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 ## Next tasks
 1. Keep standard CHG-029 as the timing baseline. Review a targeted trial on the `host.enabled` to fetch path identified by [EVAL-049](evals/EVAL-049-chg029-setup-repair.md), rather than repeat the broad repair. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
 2. Run full sign-off and regression on the exact candidate if it meets routed timing.
+3. If Lingga wants another CHG-030 trial, first compare slow-corner estimates against CHG-029 at the same stage and map the 55% placement's persistent violation cluster to cells and nets.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
@@ -63,6 +64,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-029 candidate:** Best measured routed setup: −1.650 ns with 306 failing endpoints. The worst path starts at `host.enabled` and crosses the program-read mux. Hold, routing DRC, and antenna checks passed. Two slew violations remain.
 - **CHG-029 setup repair:** Extracted worst slow setup fell to −1.738 ns from −1.650 ns, despite reducing failing endpoints from 306 to 265. The resizer found no setup failures before extraction. Hold, routing DRC, and antenna checks passed. Do not adopt.
 - **CHG-030 candidate:** Both runs were stopped at Lingga's request. The 60% run ended its initial detailed route with 191 violations and was stopped during the antenna-repair reroute. The 55% run was stopped during iteration 52, with 1,055 violations at the end of iteration 51. Neither produced extracted timing.
+- **CHG-030 routing question:** What occupies x=1100–1200 µm, y=300–400 µm in the 55% placement? In `drc-50.rpt`, 528 of 1,055 markers start in that region. The typical-corner mid-route reports cannot settle the 60 MHz slow-corner question.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
