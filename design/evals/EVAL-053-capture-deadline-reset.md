@@ -147,12 +147,15 @@ Routing DRC, antenna, and critical disconnected-pin checks each reported zero vi
 
 The local archive is `runs/adopted/chg031-89buffer/`. It contains the final views and corner reports. Check the layout and netlist against [the SHA-256 manifest](EVAL-053/chg031-89buffer-layout.sha256) from the archive's `final/` directory. The 89-buffer swap list has SHA-256 `6344f8382d2c11923158abfa3474a3b24150679defbde8b7dc61ff9c1217a9b7`. The archive name does not imply sign-off or adoption for submission. This trial did not run Magic DRC, the illegal-overlap check, or Netgen LVS.
 
-Both four-state test directories below contain a copy of the exact archived logical netlist, SHA-256 `c8b3f25062ab1c2d6a47b362db260b81f60e5ac52a50f64eacb63466997033d5`. The pad runner used `g6-verified` for its unchanged fixture and program inputs, not for its netlist. The acceptance runner used `7dd55ca` for the release corpus and copied the pin-only harness from the project. Neither run had a recorded exit status at this checkpoint.
+The initial four-state runs used the exact archived logical netlist, SHA-256 `c8b3f25062ab1c2d6a47b362db260b81f60e5ac52a50f64eacb63466997033d5`. The pad runner used `g6-verified` for its unchanged fixture and program inputs, not for its netlist. The acceptance runner used `7dd55ca` for the release corpus and copied the pin-only harness from the project.
 
 | Check | Directory under `$BUILD_DIR/chg031` | Result |
 |---|---|---|
-| `TEST-SYS-014`, four-state pad | `gates-pins.5j794G` | Pending |
+| `TEST-SYS-014`, four-state pad | `gates-pins.5j794G` | Inconclusive: 35 min wall-clock timeout (124), no result XML or pad assertion |
+| `TEST-SYS-014`, four-state pad retry | `gates-pins.Ob42X7` | Pending |
 | `TEST-ACC-014`, pin-only acceptance | `acceptance.XSsDAu` | Pending |
+
+The pad retry uses the same inputs and seed `1796368754`. The runner now defaults to a 120 min wall-clock limit, configurable through `GATE_PINS_TIMEOUT`. The simulator, test, binding generation, and pass criteria did not change.
 
 ```sh
 source scripts/env.sh
@@ -185,4 +188,18 @@ SLEW_RELAY='_44631_ _44632_ _13408_' \
   "$base/src/config_merged.json"
 ```
 
-Check the fresh timings and electrical results against the 89-buffer route. Treat fanout as a separate repair. The 89-buffer fast report shows 334 of 335 clock leaves over the limit, with 10 to 18 loads on each violating leaf. The 11 other violations consist of seven nets with nine loads and four with eleven. The CTS log reports a clustering size of eight, but the routed leaf fanout exceeds eight. Check actual pin counts on any new tree rather than relying on the reported clustering size. On the selected layout and netlist, rerun timing, electrical checks, the four-state pad test, acceptance, and physical sign-off checks.
+### Extracted relay route
+
+`electrical.eeEVcP/run` completed fresh routing and extraction. All corners report 16.666599 ns, zero setup and hold violations, and no `check_setup` diagnostics. The repair eliminated all capacitance and slew violations. Worst setup and hold remain positive but decreased by 0.118280 ns and 0.037400 ns, respectively, using unrounded metrics.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.942857 | +0.044453 | 0 | 0 | 347 |
+| Typical | +6.577875 | +0.242518 | 0 | 0 | 347 |
+| Slow | +0.762601 | +0.573669 | 0 | 0 | 347 |
+
+Routing DRC, antenna, and critical disconnected-pin counts are zero. Fanout rose from 345 to 347 per corner: 334 clock leaves and 13 other nets. The number of violating clock leaves is unchanged. The worst leaf still has 18 loads against a limit of eight.
+
+The local archive is `runs/adopted/chg031-relay/`. Check its `final/` views with [the SHA-256 manifest](EVAL-053/chg031-relay-layout.sha256). This is a separate netlist and layout. It has no four-state or final physical sign-off result yet.
+
+Treat fanout as a separate repair. The CTS log reports a clustering size of eight, but the routed leaf fanout exceeds eight. Screen options against actual clock pin counts before routing. The fast hold margin is only 0.044453 ns. Check hold as well as setup after the clock changes and fresh extraction. Repair the non-clock drivers separately. Run the four-state pad test, acceptance, Magic DRC, the illegal-overlap check, and Netgen LVS on the selected candidate.

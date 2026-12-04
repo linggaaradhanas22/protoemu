@@ -1283,3 +1283,10 @@ Results: OpenROAD inserted `eco_slew_relay10865`, not the bare base name `eco_sl
 AI vs human: Lingga delegated the choice of next step. OpenCode chose the isolated probe before rerouting. The G6 baseline and gate statuses did not change.
 Problems: Extracted results for `electrical.eeEVcP` are pending. The diagnostic acceptance pass belongs only to the earlier route, which misses setup timing. Fanout remains open.
 Next: Collect the extracted results and the exact 89-buffer gate results. Check fanout separately. Keep G7 open until one candidate passes all required checks.
+
+## 2026-12-05: OpenCode (TASK-122 relay extraction and pad retry)
+Did: Checked the completed relay route and archived its layout and reports. Checked the 89-buffer pad run's exit status and started a retry with the original test and seed.
+Results: The relay route cleared slew and capacitance at all three corners. Worst setup was +0.762601 ns and worst hold was +0.044453 ns. Routing DRC, antenna, and critical disconnected-pin checks passed.
+AI vs human: OpenCode analyzed the results and increased the wall-clock limit. Lingga's G6 approval is unchanged. No submission decision changed.
+Problems: Fanout rose from 345 to 347 per corner. The first exact 89-buffer pad run hit its 35 min wall-clock limit without a test result. The retry and acceptance replay are pending.
+Next: Screen fanout repair without changing G6. Check hold after any clock changes. Repeat the required gate and physical checks on the exact selected candidate.

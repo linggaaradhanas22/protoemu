@@ -991,4 +991,4 @@ Check the exact archived route and mapped netlist. Rerun the four-state pad test
 - Blocked by: none
 Lingga approved an isolated repair of the CHG-031 route. Score setup and hold with the existing extracted wires. Legalize, reroute and measure with the new wires. Preserve the G6 layout. Check the electrical limits and rerun the pad and acceptance tests on any timing-passing candidate.
 
-The 89-buffer route passed fresh extracted timing. Its gate tests are pending. The residual slew relay passed placement on a copy after fixing the lookup. Route and extraction are in progress. See [EVAL-053](evals/EVAL-053-capture-deadline-reset.md#residual-capacitance-and-slew-repair).
+Both routes passed fresh extracted timing. The relay route cleared slew and capacitance but still has 347 fanout violations per corner. The exact 89-buffer pad run timed out without a test result. Its retry and acceptance replay are pending. See [EVAL-053](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route).

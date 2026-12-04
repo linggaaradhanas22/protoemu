@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-122 relay verified in placement, reroute started)
+**Last updated:** 2026-12-05 (TASK-122 extracted slew and capacitance clear, fanout open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Collect the four-state pad and acceptance results on the exact 89-buffer CHG-031 netlist. Do not transfer results to a later netlist.
-2. Collect fresh extraction results for the residual capacitance and slew repair. Repair fanout separately, then check timing and electrical limits again.
+1. Collect the four-state pad retry and acceptance results on the exact 89-buffer CHG-031 netlist. Do not transfer results to a later netlist.
+2. Screen clock and non-clock fanout repair on a separate checkpoint. Check setup, hold, and electrical limits after rerouting and fresh extraction.
 3. Run the exact-netlist tests and fresh physical sign-off checks on the selected candidate. Preserve G6 and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Do not submit or waive a sign-off check.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
@@ -47,8 +47,8 @@ Keep local experiment worktrees under `runs/worktrees/` inside this repo, not be
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **CHG-031 timing repair:** The [89-buffer route](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) passed extracted 60 MHz timing at all three corners. Worst setup is +0.881 ns and worst hold is +0.082 ns. Capacitance, slew, and fanout violations remain. Exact-netlist gate tests are pending. The G6 layout hashes still match.
-- **CHG-031 electrical repair:** OpenROAD appended a suffix to the relay's requested name. The corrected lookup passed topology and placement checks on a copy. Trial `electrical.eeEVcP` is rerouting the relay and eight capacitance swaps. Extracted timing and electrical results are pending.
+- **CHG-031 89-buffer tests:** The [89-buffer route](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) passed 60 MHz timing. Its pad run timed out with no assertion result. A retry with the same test and seed and a longer wall-clock limit is in progress. Its acceptance replay is pending.
+- **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.
 - **CHG-031 acceptance:** The earlier `chg031c` route passed the full four-state acceptance replay. It misses setup timing. The result does not apply to the 89-buffer or relay netlists. `TEST-ACC-014` remains open on the submission netlist.
 - **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.
 - **CHG-019 candidate:** The [standalone trial](evals/EVAL-031-local-flush.md) failed setup at −3.072 ns with 1,116 violating endpoints. Its RTL changes are inherited by the adopted CHG-029 RTL, but its route was not adopted.
