@@ -939,3 +939,10 @@ The trial finished routing and extracted STA. Slow setup violations fell from 30
 - Works on: EVAL-047, EVAL-048, CHG-029, CHG-030, SPEC-PHY-001
 - Blocked by: none
 Compared standard CHG-029 and both CHG-030 placements at the same post-global-route stage. The 55% placement improved worst estimated setup slack by 0.174 ns but lost 0.846 ns on the targeted `host.enabled`-to-fetch path. The 60% placement regressed on both. No detailed routing started.
+
+### TASK-116 — Size the CHG-029 fetch-select buffer chain
+- Status: done
+- Owner: agent
+- Works on: CHG-029, EVAL-047, EVAL-050, SPEC-PHY-001, TEST-SYS-001
+- Blocked by: none
+Upsized seven buffers on an isolated post-CTS checkpoint and finished routing and extracted STA. The original path gained 0.510 ns, but another fetch bit became worst at −1.687 ns. Failing endpoints fell from 306 to 130. Standard CHG-029 remains the baseline by worst slack. CHG-030 stayed stopped.

@@ -1101,3 +1101,10 @@ Results: CHG-029 estimated +1.619 ns worst setup and +2.991 ns from `host.enable
 AI vs human: Lingga approved the checkpoint comparison and started Docker. OpenCode ran the probe and recommended leaving detailed routing stopped. No RTL, constraints, or routing settings changed.
 Problems: CHG-029's extracted setup slack is −1.650 ns despite the positive estimate. CHG-030 still has no extracted timing. The checkpoints use different track reservations.
 Next: Keep standard CHG-029 as the measured baseline. Ask Lingga before starting another physical trial.
+
+## 2026-12-04: Lingga + OpenCode (TASK-116 CHG-029 fetch buffer sizing)
+Did: Upsized seven buffers on the extracted worst fetch path in a copy of the CHG-029 post-CTS checkpoint. Verified their pin connections, legalized placement, and ran routing and extracted STA.
+Results: The original path improved by 0.510 ns. Worst slow setup fell from −1.650 ns to −1.687 ns as a different fetch bit became critical. Failing endpoints fell from 306 to 130. Hold, routing DRC, and antenna checks passed.
+AI vs human: Lingga approved a targeted CHG-029 trial. OpenCode chose the buffer swaps and ran the experiment. Production RTL and constraints did not change. Neither CHG-030 run restarted.
+Problems: The new worst path goes through a different buffer branch. Two slow-corner slew violations remain. The candidate does not meet 60 MHz.
+Next: Keep standard CHG-029 as the measured baseline. If Lingga approves another sizing trial, map the branches shared by the failing fetch paths before selecting cells.
