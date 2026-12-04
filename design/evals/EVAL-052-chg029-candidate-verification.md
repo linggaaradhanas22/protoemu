@@ -23,6 +23,14 @@ bash design/evals/EVAL-052/verify.sh gates "$base" "$period"
 
 The physical continuation (`physical.826hXz`) completed Magic and KLayout stream-out and reached Magic DRC. It hit the 40-minute limit during Magic DRC and exited 137 after the kill grace period. The DRC log was empty and the step did not produce a completed result. The flow did not reach Netgen LVS or the post-DRC electrical checkers. This is an incomplete run, not a DRC failure or pass. The prior OpenROAD routing DRC result still stands.
 
+The independent LVS run (`netgen-lvs.XmuYMr`) reused that stream-out checkpoint. Magic reported zero illegal overlaps, and Netgen reported that the circuits match uniquely, with zero LVS errors, unmatched device, net, or pin counts, and property failures. The wrapper checks that the checkpoint and passing STA reference the same ODB, logical and powered netlists, DEF, and SPEF. A separate Magic DRC continuation (`magic-drc.1j6YdK`, 90-minute cap) was started from the same checkpoint.
+
+```sh
+stream="$BUILD_DIR/chg029/fetch-resize.Pl3oz4/physical.826hXz/05-odb-checkdesignantennaproperties/state_out.json"
+bash design/evals/EVAL-052/verify.sh netgen-lvs "$base" "$period" "$stream"
+bash design/evals/EVAL-052/verify.sh magic-drc "$base" "$period" "$stream"
+```
+
 ## Electrical review
 
 All seven max-slew violations are slow-corner mux select inputs on `net397`, driven by one `sg13cmos5l_buf_1` instance, `fanout397`. The worst transition is 2.601868 ns against a 2.507400 ns limit. This same buffer has the largest capacitance overage: 0.403592 pF against 0.300000 pF at the fast corner. All capacitance violations are on `sg13cmos5l_buf_1` outputs: 51 fast, 44 typical, and 42 slow. There are 344 max-fanout violations per corner, down from 348 on standard CHG-029. See the [pin and net report](EVAL-052/electrical.txt).
@@ -93,6 +101,18 @@ python3 design/evals/EVAL-052/prove_capture_arm.py "$base"/final/nl/*.nl.v \
 ```
 
 This proves the mapped state and deadline load for this arm snapshot. It does not prove all post-reset sequences or compare subsequent capture and pad outputs. Keep the timing-passing layout unchanged. The next check should compare observable outputs through the subsequent capture and pad-update sequence without masking unknowns. The full gate-level pin test remains open.
+
+### Binary gate-level pad regression
+
+Run the full pin-interface test on the exact 100-buffer logical netlist, with zero-delay signal-cell models generated from the IHP typical Liberty file. The runner checks that all signal-cell models are present and supplies inert stubs only for unconnected filler/decap and antenna diodes. Verilator starts binary simulations with three independent random seeds (17, 109, and 271); the cocotb stimulus seed stays fixed. This checks the pad trace over several concrete startup states. It is not exhaustive proof and does not replace the four-state result.
+
+```sh
+bash design/evals/EVAL-052/verify.sh binary-pins "$base" "$period"
+```
+
+### G6 readiness
+
+The strict-period extracted reports list no issues from `check_setup` at any of the three corners. The candidate passes the routed system timing check in the sandbox. The repository checker still lists `TEST-SYS-001` and its dependent `SPEC-PHY-001` because the candidate has not been adopted. Full final-netlist functional regression (`TEST-ACC-014`), Magic DRC, and the electrical issues remain separate from that timing result. Do not update the canonical test status or tag G6 on candidate-only evidence.
 
 ## RTL regression retries
 

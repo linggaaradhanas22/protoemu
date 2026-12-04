@@ -1206,3 +1206,10 @@ Results: The RTL pad test passed. The mapped cone always entered ARMED and loade
 AI vs human: Lingga approved the mapped check. OpenCode built and ran the proof without modifying the design or physical outputs.
 Problems: The proof covers one arm edge only. Later capture and pad behavior, Magic DRC, and Netgen LVS remain open.
 Next: Extend the check through the capture and pad-update sequence before changing RTL or the test.
+
+## 2026-12-04: Lingga + OpenCode (TASK-118 independent LVS and DRC)
+Did: Checked the G6 trace report and candidate hashes. Started independent physical continuations from the existing stream-out, and started a binary gate-level pad regression on the unchanged candidate.
+Results: Netgen LVS passed with zero errors and Magic reported zero illegal overlaps. The candidate's extracted reports have no constraint issues from `check_setup` at the three corners. Standalone Magic DRC and the binary pad test are pending.
+AI vs human: Lingga asked OpenCode to continue toward G6. OpenCode ran checks without modifying RTL, the layout, or the gate. Lingga has not approved candidate adoption.
+Problems: The canonical timing test has not been updated because the candidate is not adopted. The four-state pad failure and the remaining electrical violations are still recorded.
+Next: Collect Magic DRC and pad results. Review evidence for adopting the exact candidate before updating canonical test status or requesting G6 approval.

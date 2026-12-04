@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh"
 cd "$PROTOEMU_ROOT"
 
-mode=${1:?pass physical, rtl, rtl-short, rtl-rc5, rtl-uart, rtl-trace, gates, gates-pins, baseline-pins, or baseline-trace}
+mode=${1:?pass a physical, rtl, or gate verification mode}
 reference=$(realpath "${2:?pass the standard CHG-029 run directory}")
 period=$(realpath "${3:?pass the EVAL-051 period recheck directory}")
 cmp design/evals/EVAL-051/candidate-metrics.json "$period/final/metrics.json"
@@ -14,11 +14,35 @@ trial=$(mktemp -d "$(dirname "$period")/$mode.XXXXXX")
 echo "Candidate $mode verification: $trial"
 
 case "$mode" in
-physical)
+physical|magic-drc|netgen-lvs)
+    limit=40m
+    flow_steps=(--from Magic.StreamOut --to Checker.MaxCapViolations)
+    if [[ $mode != physical ]]; then
+        checkpoint=$(realpath "${4:?pass the completed stream-out checkpoint state JSON}")
+        case "$checkpoint" in
+            "$(dirname "$period")"/physical.*/05-odb-checkdesignantennaproperties/state_out.json) ;;
+            *) echo "Expected this candidate's post-stream-out checkpoint" >&2; exit 2 ;;
+        esac
+        limit=90m
+        case "$mode" in
+            magic-drc) flow_steps=(--from Magic.DRC --to Checker.MagicDRC) ;;
+            netgen-lvs) flow_steps=(--from Magic.SpiceExtraction --to Checker.LVS) ;;
+        esac
+        python3 - "$checkpoint" "$period/01-openroad-stapostpnr/state_out.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+state, timed = [json.loads(Path(path).read_text()) for path in sys.argv[1:]]
+for view in ('odb', 'nl', 'pnl', 'def', 'spef'):
+    if state.get(view) != timed.get(view) or not timed.get(view):
+        raise SystemExit(f"Stream-out checkpoint does not match the timing candidate: {view}")
+PY
+    fi
     name="protoemu-${trial##*.}-verify"
     trap 'docker stop --timeout 5 "$name" >/dev/null 2>&1 || true' EXIT
     status=0
-    timeout --kill-after=15s 40m docker run --rm --name "$name" --network none \
+    timeout --kill-after=15s "$limit" docker run --rm --name "$name" --network none \
         --user "$(id -u):$(id -g)" --env HOME=/tmp \
         --volume "$design:$design:ro" --volume "$pdk_root:$pdk_root:ro" \
         --volume "$(dirname "$period"):$(dirname "$period"):ro" \
@@ -26,13 +50,13 @@ physical)
         "ghcr.io/librelane/librelane:$LIBRELANE_TAG" librelane \
         --pdk-root "$pdk_root" --manual-pdk -p "$PDK" --condensed -j 8 \
         --run-tag chg029-signoff --force-run-dir "$trial" --with-initial-state "$checkpoint" \
-        --from Magic.StreamOut --to Checker.MaxCapViolations \
+        "${flow_steps[@]}" \
         -c CLOCK_PERIOD=16.6666 "$design/src/config_merged.json" > "$trial/console.log" 2>&1 || status=$?
     printf '%s\n' "$status" > "$trial/exit-status"
     tail -25 "$trial/console.log"
     exit "$status"
     ;;
-rtl|rtl-short|rtl-rc5|rtl-uart|rtl-trace|gates|gates-pins|baseline-pins|baseline-trace)
+rtl|rtl-short|rtl-rc5|rtl-uart|rtl-trace|gates|gates-pins|baseline-pins|baseline-trace|binary-pins)
     git archive c4779f4 src sw models test scripts info.yaml | tar -xC "$trial"
     git archive cb6324c test/test_system_timing.py | tar -xC "$trial"
     mkdir -p "$trial/reports/harden/20261204_candidate"
@@ -59,6 +83,28 @@ rtl|rtl-short|rtl-rc5|rtl-uart|rtl-trace|gates|gates-pins|baseline-pins|baseline
         esac
         timeout --kill-after=15s "$limit" bash "$trial/scripts/sim.sh" "${sim_args[@]}" COCOTB_PLUSARGS=+NO_WAVES \
             > "$trial/console.log" 2>&1 || status=$?
+    elif [[ $mode == binary-pins ]]; then
+        netlist=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["nl"])' "$checkpoint")
+        liberty=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["CELL_LIBS"]["*_typ_1p20V_25C"][0])' "$reference/resolved.json")
+        sha256sum "$netlist" "$liberty" >> "$trial/inputs.sha256"
+        python3 design/evals/EVAL-052/liberty_sim.py "$netlist" "$liberty" "$trial/test/liberty_cells.v" > "$trial/liberty.log" 2>&1
+        for seed in 17 109 271; do
+            timeout --kill-after=15s 35m bash -c '
+                set -e
+                cd "$1/test"
+                libdir=$(cocotb-config --lib-dir)
+                make SIM=verilator GATES=yes COCOTB_TEST_MODULES=test_system_pins \
+                    COCOTB_TEST_FILTER=test_external_pin_interface \
+                    "VERILOG_SOURCES=$1/test/liberty_cells.v $2 $1/test/tb.v" \
+                    "COMPILE_ARGS=--timing -DGL_TEST --x-initial unique --timescale 1ns/1ps --vpi --public-flat-rw --prefix Vtop -o Vtop -LDFLAGS \"-Wl,-rpath,$libdir -L$libdir -lcocotbvpi_verilator\" -Wno-TIMESCALEMOD -Wno-PINMISSING" \
+                    BUILD_ARGS=-j4 \
+                    SIM_BUILD=sim_build/gl-binary "COCOTB_RESULTS_FILE=results-binary-$3.xml" \
+                    "COCOTB_PLUSARGS=+NO_WAVES +verilator+rand+reset+2 +verilator+seed+$3" \
+                    COCOTB_RANDOM_SEED=1796368754
+            ' _ "$trial" "$netlist" "$seed" > "$trial/seed-$seed.log" 2>&1 || status=$?
+            tail -18 "$trial/seed-$seed.log"
+            if ((status)); then break; fi
+        done > "$trial/console.log" 2>&1
     else
         netlist=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["nl"])' "$checkpoint")
         if [[ $mode == baseline-* ]]; then

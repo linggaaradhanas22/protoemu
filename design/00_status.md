@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-04 (TASK-118 capture arm proof)
+**Last updated:** 2026-12-04 (TASK-118 independent physical and gate checks)
 **Current stage:** G6 (integration and system verification); candidate passes extracted setup and hold, canonical verification remains open
 
 The frozen baseline regression passed 29 of 30 checks; its routed timing check failed. The separate baseline reset proof and paired simulation passed. The CHG-029 candidate passed all 30 split regression checks, including the timing check against its own extracted metrics. Gate-level and physical verification are still open.
@@ -39,7 +39,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Preserve the [EVAL-051](evals/EVAL-051-extracted-rc-buffer-sweep.md) routed candidate. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
-2. Extend the mapped arm proof through the subsequent capture and pad update before deciding whether to change the design. Magic DRC and Netgen LVS remain open. Review `fanout397` if an electrical repair is needed.
+2. Collect the binary gate-level pad results and Magic DRC on the exact timing candidate; standalone Netgen LVS passed. Review the evidence for adoption before marking `TEST-SYS-001` passing on the canonical design. Review `fanout397` if an electrical repair is needed.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
@@ -66,7 +66,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-029 100-buffer candidate:** Fresh extracted STA at 16.6666 ns has +0.138 ns worst setup and +0.102 ns worst hold. All three corners pass setup and hold. Routing DRC and antenna checks passed. Seven slow-corner slew violations, capacitance violations, and full sign-off remain open.
 - **CHG-029 electrical review:** All seven slow-corner slew violations occur on mux select pins driven by `fanout397`. This driver also has the highest capacitance overage. The verified layout has not been modified.
 - **CHG-029 verification:** All 30 split regression checks passed. The gate-level pad test still fails on both netlists. For the arm edge preceding the failure, the candidate's mapped capture cone agrees with RTL for every binary value of the old deadline and other free bits. Later capture and pad behavior are not covered by the proof. See [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md#binary-proof-of-the-failing-arm-event).
-- **CHG-029 physical checks:** Stream-out completed. The 40-minute cap stopped Magic DRC before it returned a result. Netgen LVS did not run. OpenROAD routing DRC passed earlier, but full physical verification is open.
+- **CHG-029 physical checks:** Stream-out, OpenROAD routing DRC, Magic illegal-overlap check, and Netgen LVS passed on the timing candidate. The first Magic DRC run timed out; a standalone run is pending. Full physical sign-off remains open.
 - **CHG-030 candidate:** Both runs were stopped at Lingga's request. The 60% run ended its initial detailed route with 191 violations and was stopped during the antenna-repair reroute. The 55% run was stopped during iteration 52, with 1,055 violations at the end of iteration 51. Neither produced extracted timing.
 - **CHG-030 checkpoint timing:** [EVAL-048](evals/EVAL-048-predecoded-program-read.md#slow-corner-checkpoint-comparison) found worse slow-corner estimates on `host.enabled` to fetch in both placements. The 55% placement gained only 0.174 ns in worst overall setup. Extracted timing and the source of the local DRC cluster remain unknown. No further routing is recommended on this evidence.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
