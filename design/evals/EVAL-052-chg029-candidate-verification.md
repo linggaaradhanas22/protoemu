@@ -50,6 +50,33 @@ The structural comparison found 41,365 matching logical instances, including pin
 
 The isolated candidate run (`gates-pins.RuhOzB`) and the standard-netlist control (`baseline-pins.lGorR9`) both failed `TEST-SYS-014` at 642716.67 ns with seed 1796368754. Both used Icarus 12.0 and the same test and model-preparation procedure. In each case the test could not convert `uio_out` to an integer during pad rotation because at least one bit was unknown. The failure is not specific to the buffer swaps in this simulation. The result does not distinguish a model issue from a shared netlist behavior. Keep the failure open and preserve the routed candidate.
 
+### Focused pad trace
+
+The trace on standard CHG-029 `c4779f4` (`baseline-trace.LE0yIS`, Icarus 12.0, seed 1796368754) reproduced the failure. The bench dumped the last 1.72 µs before the assertion without changing the netlist, cell models, or stimulus. The waveform remains in `test/pad-window.vcd` in the run directory.
+
+| Time (ns) | Observation |
+|---|---|
+| 642416.666 | Before the capture arm edge, slot 0 deadline bits 13 and 14 and their flop D inputs `_01956_` and `_01957_` are `X`. |
+| 642424.999 | Slot 0 enters `ARMED`. Both deadline bits remain `X`. |
+| 642624.999 | The deadline/observation logic feeds `X` to the capture control net `net647`. |
+| 642641.666 | Both capture state bits become `X`. |
+| 642691.666 | `core.fault_pending` becomes `X`. Both pad vectors are still zero. |
+| 642708.333 | On the next rising edge, `uio_out` becomes `xxxxx0xx` and `uio_oe` becomes `xxxxxxxx`. |
+
+The two deadline D cones combine each old bit with its complement. With the observed side inputs at the arm edge, each cone reduces to `!(Q | !Q)`. The isolated test uses the original IHP combinational cell models. It produces `D13,D14=00` for each of the four binary assignments and `xx` for `Q13,Q14=xx`. This confirms four-state X pessimism in those cones: their result does not depend on which binary value the old bit held on that edge. It does not prove whole-netlist reset independence or clear `TEST-SYS-014`. In particular, the output enables also go unknown, so ignoring disabled-pad data would not resolve this failure.
+
+```sh
+bash design/evals/EVAL-052/verify.sh baseline-trace "$base" "$period"
+# The trace run is expected to fail TEST-SYS-014.
+trace="$BUILD_DIR/chg029/fetch-resize.Pl3oz4/baseline-trace.LE0yIS"
+python3 design/evals/EVAL-052/trace_pad.py "$trace/test/gate_level_netlist.v" "$trace/test/pad-window.vcd" --depth 0
+"$ICARUS_BIN_DIR/iverilog" -g2012 -s deadline_x_tb -o "$trace/deadline-x.vvp" \
+  "$trace/test/functional_stdcell.v" design/evals/EVAL-052/deadline_x_tb.v
+"$ICARUS_BIN_DIR/vvp" "$trace/deadline-x.vvp"
+```
+
+Next, verify at the mapped-netlist level that reset and a valid arm make observable behavior independent of arbitrary initial capture state. Keep the timing-passing layout unchanged until that evidence shows whether any RTL or synthesis change is necessary. Do not force unknowns to zero or waive the pin test.
+
 ## RTL regression retries
 
 The first Icarus run (`rtl.AndX2j`) passed the first seven tests and timed out in the UART RX tolerance sweep. The Verilator rerun (`rtl.2QpKsK`) passed that sweep, but failed the untouched-instance assertion in `TEST-SYS-003`: the test expects an undriven clock and reset to be unknown, while Verilator resolves them. Icarus passed that same assertion and test. The Verilator run then timed out during the RC5 test. The revised commands split coverage between Icarus for 29 tests and Verilator for the UART RX tolerance sweep, as recommended for that sweep in `test/README.md`. Neither timed-out run counts as a complete regression.

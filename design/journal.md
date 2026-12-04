@@ -1192,3 +1192,10 @@ Results: RC5 passed with and without timer wrap. All 30 distinct candidate check
 AI vs human: OpenCode recorded the result of Lingga's approved split run. No new checks were launched, and the layout and gate status did not change.
 Problems: The shared gate-level pad failure, Magic DRC, and Netgen LVS remain open.
 Next: Recommend a focused waveform around the first unknown pad output on the standard netlist. Wait for Lingga's approval.
+
+## 2026-12-04: Lingga + OpenCode (TASK-118 gate-level pad trace)
+Did: Repeated the pad test on standard CHG-029 and captured the final 1.72 µs. Isolated two capture deadline D cones with their observed side inputs and ran them using the same IHP cell models.
+Results: Two deadline bits stayed unknown across the capture arm edge. The unknown spread through capture state and core fault logic before reaching both pad vectors. The two isolated cones calculated zero for every binary assignment but returned X on unknown feedback.
+AI vs human: Lingga approved the waveform investigation. OpenCode added diagnostic tooling and recorded the results without altering RTL, routed netlists, PDK models, or gate status.
+Problems: The full gate-level pin test still fails. The isolated result does not prove independence from arbitrary startup state across the mapped design. Physical checks remain open.
+Next: Check startup-state independence on the mapped capture logic before changing RTL or waiving a test.

@@ -961,4 +961,4 @@ The screened 100-buffer variant routed cleanly. Fresh extracted STA at 16.6666 n
 - Blocked by: none
 Check Magic DRC, Netgen LVS, electrical reports, and regression on the exact routed candidate. Do not alter the layout or adopt the candidate.
 
-The split candidate regression passed all 30 checks. The shared gate-level pad failure, Magic DRC, and Netgen LVS remain open.
+The split candidate regression passed all 30 checks. The standard-netlist trace confirmed four-state X pessimism in two capture deadline cones upstream of the pad failure. The complete gate-level pad test, Magic DRC, and Netgen LVS remain open.

@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-04 (TASK-118 candidate regression complete)
+**Last updated:** 2026-12-04 (TASK-118 gate-level pad trace)
 **Current stage:** G6 (integration and system verification); candidate passes extracted setup and hold, canonical verification remains open
 
 The frozen baseline regression passed 29 of 30 checks; its routed timing check failed. The separate baseline reset proof and paired simulation passed. The CHG-029 candidate passed all 30 split regression checks, including the timing check against its own extracted metrics. Gate-level and physical verification are still open.
@@ -39,7 +39,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Preserve the [EVAL-051](evals/EVAL-051-extracted-rc-buffer-sweep.md) routed candidate. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
-2. The split candidate regression is complete. Ask Lingga before tracing the first unknown `uio_out` bit on the standard netlist or running Magic DRC and Netgen LVS separately. Review `fanout397` if an electrical repair is needed.
+2. The split candidate regression is complete. Verify that mapped capture behavior after reset and a valid arm is independent of binary startup state before deciding whether to change the design. Magic DRC and Netgen LVS remain open. Review `fanout397` if an electrical repair is needed.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
@@ -65,7 +65,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-029 fetch buffer sizing:** [EVAL-050](evals/EVAL-050-chg029-fetch-buffer-sizing.md) reduced failing endpoints to 130 and recovered 0.510 ns on the original worst path to fetch bit 18. Fetch bit 1 became the worst endpoint at −1.687 ns. Hold, routing DRC, and antenna checks passed. The variant does not meet 60 MHz.
 - **CHG-029 100-buffer candidate:** Fresh extracted STA at 16.6666 ns has +0.138 ns worst setup and +0.102 ns worst hold. All three corners pass setup and hold. Routing DRC and antenna checks passed. Seven slow-corner slew violations, capacitance violations, and full sign-off remain open.
 - **CHG-029 electrical review:** All seven slow-corner slew violations occur on mux select pins driven by `fanout397`. This driver also has the highest capacitance overage. The verified layout has not been modified.
-- **CHG-029 verification:** All 30 split regression checks passed across Icarus and Verilator, including UART RX and RC5 timer wrap. The RTL pad test passed, but the isolated gate-level `TEST-SYS-014` failed at the same simulation time on both netlists because `uio_out` contained an unknown bit. The cause remains open. See [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md).
+- **CHG-029 verification:** All 30 split regression checks passed. The gate-level pad test still fails on both netlists. The standard-netlist trace found unknown deadline bits in the capture slot before the pad failure. Two isolated cones produce the correct value for every binary input but return `X` on unknown feedback. Whole-netlist reset behavior remains unverified. See [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md#focused-pad-trace).
 - **CHG-029 physical checks:** Stream-out completed. The 40-minute cap stopped Magic DRC before it returned a result. Netgen LVS did not run. OpenROAD routing DRC passed earlier, but full physical verification is open.
 - **CHG-030 candidate:** Both runs were stopped at Lingga's request. The 60% run ended its initial detailed route with 191 violations and was stopped during the antenna-repair reroute. The 55% run was stopped during iteration 52, with 1,055 violations at the end of iteration 51. Neither produced extracted timing.
 - **CHG-030 checkpoint timing:** [EVAL-048](evals/EVAL-048-predecoded-program-read.md#slow-corner-checkpoint-comparison) found worse slow-corner estimates on `host.enabled` to fetch in both placements. The 55% placement gained only 0.174 ns in worst overall setup. Extracted timing and the source of the local DRC cluster remain unknown. No further routing is recommended on this evidence.

@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh"
 cd "$PROTOEMU_ROOT"
 
-mode=${1:?pass physical, rtl, rtl-short, rtl-rc5, rtl-uart, gates, gates-pins, or baseline-pins}
+mode=${1:?pass physical, rtl, rtl-short, rtl-rc5, rtl-uart, gates, gates-pins, baseline-pins, or baseline-trace}
 reference=$(realpath "${2:?pass the standard CHG-029 run directory}")
 period=$(realpath "${3:?pass the EVAL-051 period recheck directory}")
 cmp design/evals/EVAL-051/candidate-metrics.json "$period/final/metrics.json"
@@ -32,7 +32,7 @@ physical)
     tail -25 "$trial/console.log"
     exit "$status"
     ;;
-rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins)
+rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins|baseline-trace)
     git archive c4779f4 src sw models test scripts info.yaml | tar -xC "$trial"
     git archive cb6324c test/test_system_timing.py | tar -xC "$trial"
     mkdir -p "$trial/reports/harden/20261204_candidate"
@@ -54,7 +54,7 @@ rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins)
             > "$trial/console.log" 2>&1 || status=$?
     else
         netlist=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["nl"])' "$checkpoint")
-        if [[ $mode == baseline-pins ]]; then
+        if [[ $mode == baseline-* ]]; then
             cmp design/evals/EVAL-047/candidate-metrics.json "$reference/final/metrics.json"
             netlists=("$reference"/final/nl/*.nl.v)
             test "${#netlists[@]}" -eq 1 && test -f "${netlists[0]}"
@@ -74,10 +74,31 @@ rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins)
             modules=test_system_pins
             filter=test_external_pin_interface
         fi
+        bench="$trial/test/tb.v"
+        gate_args=(COCOTB_PLUSARGS=+NO_WAVES)
+        if [[ $mode == baseline-trace ]]; then
+            bench="$trial/test/trace_tb.v"
+            python3 - "$trial/test/tb.v" "$bench" <<'PY'
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1]).read_text()
+assert source.rstrip().endswith('endmodule')
+start = source.rindex('endmodule')
+Path(sys.argv[2]).write_text(source[:start] + '''
+  initial begin
+    #641000;
+    $dumpfile("pad-window.vcd");
+    $dumpvars(1, tb, tb.user_project);
+  end
+''' + source[start:])
+PY
+            gate_args+=(FST= COCOTB_RANDOM_SEED=1796368754)
+        fi
         PDK_ROOT="$pdk_root" PYTHONPATH="$trial${PYTHONPATH:+:$PYTHONPATH}" \
             timeout --kill-after=15s 35m bash "$trial/scripts/gl_sim.sh" "COCOTB_TEST_MODULES=$modules" \
-            "COCOTB_TEST_FILTER='$filter'" COCOTB_PLUSARGS=+NO_WAVES \
-            "VERILOG_SOURCES=$io_models $cells/${prefix}_udp.v $trial/test/functional_stdcell.v $trial/test/gate_level_netlist.v $trial/test/tb.v" \
+            "COCOTB_TEST_FILTER='$filter'" "${gate_args[@]}" \
+            "VERILOG_SOURCES=$io_models $cells/${prefix}_udp.v $trial/test/functional_stdcell.v $trial/test/gate_level_netlist.v $bench" \
             > "$trial/console.log" 2>&1 || status=$?
     fi
     printf '%s\n' "$status" > "$trial/exit-status"
