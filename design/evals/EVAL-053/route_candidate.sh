@@ -55,6 +55,24 @@ Path(sys.argv[2]).write_text(json.dumps(state, indent=2) + '\n')
 PY
 saved_odb=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["odb"])' "$gr_state")
 
+cat > "$trial/filter.tcl" <<'TCL'
+read_db $::env(ODB)
+set block [[[ord::get_db] getChip] getBlock]
+set out [open $::env(OUT) w]
+foreach line [split [string trim [read [open $::env(NAMES) r]]] "\n"] {
+    lassign $line name old new
+    set inst [$block findInst $name]
+    if {$inst ne "NULL" && [[$inst getMaster] getName] eq $old} { puts $out $line }
+}
+close $out
+TCL
+timeout --kill-after=15s 3m "${docker_args[@]}" --env "ODB=$saved_odb" \
+    --env "NAMES=$trial/buffers.swaps" --env "OUT=$trial/effective.swaps" \
+    --volume "$trial/filter.tcl:/filter.tcl:ro" "$image" \
+    openroad -no_splash -exit /filter.tcl
+test "$(wc -l < "$trial/effective.swaps")" -ge 140
+mv "$trial/effective.swaps" "$trial/buffers.swaps"
+
 cell_lib=$(python3 -c '
 import fnmatch, json, sys
 cfg = json.load(open(sys.argv[1]))

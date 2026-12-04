@@ -62,3 +62,15 @@ RESIZE_SCRIPT=$PWD/design/evals/EVAL-053/resize_any.tcl \
   bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
   "$BUILD_DIR/chg031/chg031b-planted" design/evals/EVAL-053/chg031-pass2.swaps
 ```
+
+## Routed four-state result
+
+The CHG-031 RTL revision `7dd55ca` was routed at 16.6666 ns through the standard post-CTS resizer. Only 129 of the 151 planned upsizes matched its netlist; the other 22 names moved when the reset logic shifted Yosys numbering. That route (`chg031c`) fails slow setup at ?0.729074 ns with 45 endpoints, so it is not a timing candidate yet.
+
+The unchanged four-state pad test **passed** on the `chg031c` routed netlist. It completed 8.72 ms in 850.80 s with no unknown pad values (`gates-pins.3T4rv3`). The same test fails at 642.7 ?s on every routed netlist without the reset change. This closes the four-state item at the logic level; the timing route still needs its own closure.
+
+A follow-up (`chg031d`) reruns global and detailed routing from the 129-swap database with `RUN_POST_GRT_RESIZER_TIMING=True` and `RUN_POST_GRT_DESIGN_REPAIR=True`, so the flow can recover the missing timing and electrical fixes with its own STA.
+
+## Electrical convergence
+
+The first repair pass cleared all slew violations and reduced cap violations from 51/44/42 to 7/6/4. A second pass cleared slew again but left 3/3/2 cap violations on one new buffer and regressed slow setup to ?0.133932 ns after upsizing `nor4_1` to `nor4_2`. That candidate is not usable. Each reroute inserts new small buffers, so a fixed list cannot converge alone. The post-GRT design repair and resizer are the intended fix for the next route.
