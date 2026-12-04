@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh"
 cd "$PROTOEMU_ROOT"
 
-mode=${1:?pass physical, rtl, or gates}
+mode=${1:?pass physical, rtl, rtl-uart, gates, gates-pins, or baseline-pins}
 reference=$(realpath "${2:?pass the standard CHG-029 run directory}")
 period=$(realpath "${3:?pass the EVAL-051 period recheck directory}")
 cmp design/evals/EVAL-051/candidate-metrics.json "$period/final/metrics.json"
@@ -32,18 +32,29 @@ physical)
     tail -25 "$trial/console.log"
     exit "$status"
     ;;
-rtl|gates)
+rtl|rtl-uart|gates|gates-pins|baseline-pins)
     git archive c4779f4 src sw models test scripts info.yaml | tar -xC "$trial"
     git archive cb6324c test/test_system_timing.py | tar -xC "$trial"
     mkdir -p "$trial/reports/harden/20261204_candidate"
     cp "$period/final/metrics.json" "$trial/reports/harden/20261204_candidate/metrics.json"
     sha256sum "$period/final/metrics.json" > "$trial/inputs.sha256"
     status=0
-    if [[ $mode == rtl ]]; then
-        timeout --kill-after=15s 35m bash "$trial/scripts/sim.sh" SIM=verilator COCOTB_PLUSARGS=+NO_WAVES \
+    if [[ $mode == rtl || $mode == rtl-uart ]]; then
+        if [[ $mode == rtl ]]; then
+            sim_args=(SIM=icarus "COCOTB_TEST_FILTER='^(?!.*test_uart_rx_tolerance)'")
+        else
+            sim_args=(SIM=verilator COCOTB_TEST_FILTER=test_uart_rx_tolerance)
+        fi
+        timeout --kill-after=15s 35m bash "$trial/scripts/sim.sh" "${sim_args[@]}" COCOTB_PLUSARGS=+NO_WAVES \
             > "$trial/console.log" 2>&1 || status=$?
     else
         netlist=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["nl"])' "$checkpoint")
+        if [[ $mode == baseline-pins ]]; then
+            cmp design/evals/EVAL-047/candidate-metrics.json "$reference/final/metrics.json"
+            netlists=("$reference"/final/nl/*.nl.v)
+            test "${#netlists[@]}" -eq 1 && test -f "${netlists[0]}"
+            netlist=${netlists[0]}
+        fi
         sha256sum "$netlist" >> "$trial/inputs.sha256"
         cp "$netlist" "$trial/test/gate_level_netlist.v"
         prefix=${PDK#ihp-}
@@ -54,6 +65,10 @@ rtl|gates)
             "$trial/test/functional_stdcell.v" > "$trial/model-bindings.txt"
         modules=test,test_system_pins,test_system_uart,test_system_spi,test_system_i2c,test_system_flex,test_system_toolchain,test_system_ps2
         filter='test_pin_load_run_smoke|test_external_pin_interface|test_uart_tx_framing|test_spi_mode_matrix|test_i2c_.*|test_.*_benchmark|test_baseline_examples_from_source|test_post_freeze_protocol'
+        if [[ $mode != gates ]]; then
+            modules=test_system_pins
+            filter=test_external_pin_interface
+        fi
         PDK_ROOT="$pdk_root" PYTHONPATH="$trial${PYTHONPATH:+:$PYTHONPATH}" \
             timeout --kill-after=15s 35m bash "$trial/scripts/gl_sim.sh" "COCOTB_TEST_MODULES=$modules" \
             "COCOTB_TEST_FILTER='$filter'" COCOTB_PLUSARGS=+NO_WAVES \
@@ -64,5 +79,5 @@ rtl|gates)
     tail -40 "$trial/console.log"
     exit "$status"
     ;;
-*) echo "Expected physical, rtl, or gates" >&2; exit 2 ;;
+*) echo "Unknown verification mode: $mode" >&2; exit 2 ;;
 esac

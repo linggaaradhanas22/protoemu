@@ -1129,3 +1129,10 @@ Results: All seven slow-corner slew violations trace to `fanout397`, the same bu
 AI vs human: Lingga approved continuing verification. OpenCode ran checks without changing the layout or the production flow.
 Problems: Icarus did not drive timing-check signals in the installed flop models. The retry uses a separate zero-delay model copy. Final physical and simulation results are pending.
 Next: Record the completed check results before proposing candidate adoption or electrical repair.
+
+## 2026-12-04: OpenCode (TASK-118 regression diagnostics)
+Did: Compared the two routed logical netlists and split RTL regression by simulator. Started isolated gate-level pin tests on both the standard and resized netlists.
+Results: All 41,365 logical cell instances and their connections match after accounting for buffer strengths and physical-only cells. The gate-level smoke passed. The gate-level pad rotation saw an unknown output. The Verilator UART RX sweep passed, but Verilator did not preserve the unknowns required by the untouched-instance test, which passed on Icarus.
+AI vs human: OpenCode narrowed the checks under Lingga's verification request. No layout, PDK, production RTL, or gate status changed.
+Problems: The broader simulation attempts timed out, and the cause of the unknown output during pad rotation is not established.
+Next: Compare the targeted pin results and collect the split RTL and physical reports.

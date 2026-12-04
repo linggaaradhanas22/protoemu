@@ -14,6 +14,7 @@ base="$HOME/protoemu-chg029.gt9ZO0/runs/chg029"
 period="$BUILD_DIR/chg029/fetch-resize.Pl3oz4/period.XWwfZK"
 bash design/evals/EVAL-052/verify.sh physical "$base" "$period"
 bash design/evals/EVAL-052/verify.sh rtl "$base" "$period"
+bash design/evals/EVAL-052/verify.sh rtl-uart "$base" "$period"
 bash design/evals/EVAL-052/verify.sh gates "$base" "$period"
 ```
 
@@ -29,3 +30,19 @@ python3 design/evals/EVAL-052/electrical.py "$period/01-openroad-stapostpnr" \
 ## Gate-level simulation method
 
 The installed IHP Verilog models drive flop primitives with delayed inputs that Icarus does not drive when it ignores timing checks. The unmodified model run returned unknown pin values after reset. The retry drives those inputs directly in a temporary, zero-delay model copy. It does not change the netlist, PDK installation, or STA. The gate-level run selects pin-only tests; the full RTL run covers tests that need hierarchical probes or RTL-only fixtures.
+
+The gate-level retry (`gates.YsSLva`) passed the pin-only load/run smoke test. The external pin test (`TEST-SYS-014`) later observed an unknown `uio_out` value during the pad-rotation sequence. The retry timed out partway through UART TX, so it is not a passing gate regression. To isolate the pin failure, run the same test and models on the two routed netlists:
+
+```sh
+bash design/evals/EVAL-052/verify.sh baseline-pins "$base" "$period"
+bash design/evals/EVAL-052/verify.sh gates-pins "$base" "$period"
+python3 design/evals/EVAL-052/compare_netlists.py "$base"/final/nl/*.nl.v \
+  "$BUILD_DIR/chg029/fetch-resize.Pl3oz4/run"/final/nl/*.nl.v \
+  design/evals/EVAL-051/standard-top120-buf4.swaps
+```
+
+The structural comparison found 41,365 matching logical instances, including pin connectivity, after normalizing the 100 specified buffer swaps and excluding antenna diodes and unconnected fillers and decaps. Non-instance Verilog also matched. This does not explain the unknown output or substitute for the pin test or LVS.
+
+## RTL regression retries
+
+The first Icarus run (`rtl.AndX2j`) passed the first seven tests and timed out in the UART RX tolerance sweep. The Verilator rerun (`rtl.2QpKsK`) passed that sweep, but failed the untouched-instance assertion in `TEST-SYS-003`: the test expects an undriven clock and reset to be unknown, while Verilator resolves them. Icarus passed that same assertion and test. The Verilator run then timed out during the RC5 test. The revised commands split coverage between Icarus for 29 tests and Verilator for the UART RX tolerance sweep, as recommended for that sweep in `test/README.md`. Neither timed-out run counts as a complete regression.
