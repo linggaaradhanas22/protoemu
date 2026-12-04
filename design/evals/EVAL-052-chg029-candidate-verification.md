@@ -116,7 +116,7 @@ The retry (`binary-pins.Xoujue`) exited 0. Each of the three XML reports contain
 
 ### G6 readiness
 
-The strict-period extracted reports list no issues from `check_setup` at any of the three corners. The candidate passes the routed system timing check in the sandbox. The repository checker still lists `TEST-SYS-001` and its dependent `SPEC-PHY-001` because the candidate has not been adopted. Magic DRC and LVS passed, but the electrical issues and full final-netlist functional regression (`TEST-ACC-014`) remain open. Do not update the canonical test status or tag G6 on candidate-only evidence.
+Lingga approved adoption of `c4779f4` and the exact 100-buffer route for G6 verification. `TEST-SYS-001` now passes on the canonical source using the [adopted timing evidence](../../reports/harden/20261204_eval051/README.md). The [reset proof and paired simulation](../../reports/formal/20261204-eval051-reset/README.md) also passed. Adoption is not G6 approval. The four-state pad failure, electrical violations and final-netlist regression (`TEST-ACC-014`) remain open.
 
 ## RTL regression retries
 

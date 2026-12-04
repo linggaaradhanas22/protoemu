@@ -71,6 +71,13 @@ module issue_core (
         end
     endfunction
 
+    function [23:0] carry_bits;
+        input [23:0] a, b, c;
+        begin
+            carry_bits = ((a & b) | ((a | b) & c)) << 1;
+        end
+    endfunction
+
     function malformed;
         input [23:0] w;
         begin
@@ -103,11 +110,10 @@ module issue_core (
     assign running = go && !done;
     assign fault_safe = fault_pending;
 
-    wire [1:0] runnable, pending_future, guard_hit;
+    wire [1:0] runnable;
+    reg [1:0] pending_future, guard_hit;
     genvar k;
     generate for (k = 0; k < 2; k = k + 1) begin : eligibility
-        assign pending_future[k] = future(wait_target[k], cycle);
-        assign guard_hit[k] = wait_target[k] == cycle;
         assign runnable[k] = active[k] && (wait_kind[k] == NONE ||
             (wait_kind[k] == DRIVE && (drive_credit || !pending_future[k])) ||
             (wait_kind[k] == CAPTURE && capture_ready[k]) ||
@@ -127,18 +133,24 @@ module issue_core (
     wire [23:0] insn = fetch_instruction;
     wire [4:0] op = insn[4:0];
     wire [2:0] src = op == WAIT_TO ? insn[20:18] : insn[7:5];
-    wire [2:0] src_b = retry ? wait_rd[ctx] : insn[10:8];
-    wire [15:0] x = regs[{ctx, src}], y = regs[{ctx, src_b}];
+    wire [15:0] x = regs[{fetch_ctx, src}], y = regs[{fetch_ctx, insn[10:8]}];
+    wire [15:0] retry_y = regs[{chosen, wait_rd[chosen]}];
     wire [15:0] in_word = ctx ? ingress_words[31:16] : ingress_words[15:0];
-    wire [22:0] offset = {regs[{ctx, 3'd6}][6:0], regs[{ctx, 3'd0}]};
+    wire [22:0] offset = {regs[{fetch_ctx, 3'd6}][6:0], regs[{fetch_ctx, 3'd0}]};
     wire [8:0] imm = op == DRIVEV ? {1'b0, insn[23:16]} :
         (op == PAD2 || op == SHIFT_PAIR) ? insn[23:15] : op == SHIFT_PIN ? insn[19:11] :
         op == CAP ? insn[21:13] : (op == WAIT_SAVE || op == WAIT_TO) ? insn[17:9] :
         op == FENCE ? insn[13:5] : insn[18:10];
-    wire [23:0] relative = {1'b0, offset} + {15'b0, imm};
-    wire [23:0] target = saved_stamp[ctx] + relative;
-    wire [23:0] expiry = target + {2'b0, x, 6'b0};
-    wire [23:0] interval = capture_stamp - saved_stamp[ctx];
+    wire [23:0] offset_word = {1'b0, offset}, immediate_word = {15'b0, imm};
+    wire [23:0] stamp = saved_stamp[fetch_ctx], timeout_ticks = {2'b0, x, 6'b0};
+    wire [23:0] relative = offset_word + immediate_word;
+    // Expiry uses the same carry-save terms without waiting for target to carry.
+    wire [23:0] target_sum = stamp ^ offset_word ^ immediate_word;
+    wire [23:0] target_carry = carry_bits(stamp, offset_word, immediate_word);
+    wire [23:0] target = target_sum + target_carry;
+    wire [23:0] expiry = (target_sum ^ target_carry ^ timeout_ticks) +
+                         carry_bits(target_sum, target_carry, timeout_ticks);
+    wire [23:0] interval = capture_stamp - saved_stamp[chosen];
     wire [23:0] bumped = {1'b0, offset} + (op == ADDOFF_R ? {8'b0, x} : {{9{insn[19]}}, insn[19:5]});
     wire target_future = future(target, cycle);
 
@@ -159,10 +171,10 @@ module issue_core (
     wire captures = op == CAP || op == WAIT_SAVE || op == WAIT_TO || op == EDGE_SAVE || op == EDGE_DELTA;
     wire [2:0] decode_fault = (fetch_overflow || fetch_rsp_fault) ? BAD_FETCH :
         malformed(insn) ? BAD_INSN :
-        ((op == CALL && depth[ctx] == 2) || (op == RET && depth[ctx] == 0)) ? BAD_STACK :
-        (((drives || op == CAP || op == WAIT_TO || op == FENCE || op == EDGE_DELTA) && !stamp_valid[ctx]) ||
+        ((op == CALL && depth[fetch_ctx] == 2) || (op == RET && depth[fetch_ctx] == 0)) ? BAD_STACK :
+        (((drives || op == CAP || op == WAIT_TO || op == FENCE || op == EDGE_DELTA) && !stamp_valid[fetch_ctx]) ||
          ((drives || op == CAP || op == WAIT_TO || op == WAIT_SAVE || op == FENCE) && relative[23]) ||
-         (op == WAIT_SAVE && !stamp_valid[ctx] && relative != 0) ||
+         (op == WAIT_SAVE && !stamp_valid[fetch_ctx] && relative != 0) ||
          ((drives || op == CAP) && !target_future) ||
          (op == WAIT_TO && x != 0 && !future(expiry, cycle)) ||
          ((op == ADDOFF || op == ADDOFF_R) && bumped[23])) ? BAD_TIME :
@@ -171,10 +183,10 @@ module issue_core (
     assign drive_valid = (execute && decode_fault == 0 && drives) ||
                          (retry && wait_kind[ctx] == DRIVE && pending_future[ctx]);
     assign drive_ctx = ctx;
-    assign drive_deadline = retry ? wait_target[ctx] : target;
-    assign drive_mask = retry ? wait_mask[ctx] : new_mask;
-    assign drive_value = retry ? wait_value[ctx] : new_value;
-    assign drive_oe = retry ? wait_oe[ctx] : new_oe;
+    assign drive_deadline = fetch_live ? target : wait_target[chosen];
+    assign drive_mask = fetch_live ? new_mask : wait_mask[chosen];
+    assign drive_value = fetch_live ? new_value : wait_value[chosen];
+    assign drive_oe = fetch_live ? new_oe : wait_oe[chosen];
 
     assign capture_arm = execute && decode_fault == 0 && captures;
     assign capture_consume = retry && wait_kind[ctx] == CAPTURE && retire;
@@ -183,7 +195,7 @@ module issue_core (
     assign capture_mode = op == CAP ? 2'd0 : (op == WAIT_SAVE || op == WAIT_TO) ? 2'd1 : 2'd2;
     assign capture_polarity = insn[9:8];
     assign capture_level = insn[8];
-    assign capture_guarded = (op == WAIT_SAVE || op == WAIT_TO) && stamp_valid[ctx];
+    assign capture_guarded = (op == WAIT_SAVE || op == WAIT_TO) && stamp_valid[fetch_ctx];
     assign capture_target = target;
     assign capture_timeout = op == WAIT_TO ? x : 16'd0;
 
@@ -191,7 +203,7 @@ module issue_core (
     wire put_word = retire && (retry ? wait_kind[ctx] == PUT : op == HOST_PUT);
     assign ingress_pop = {get_word && ctx, get_word && !ctx};
     assign egress_push = {put_word && ctx, put_word && !ctx};
-    assign egress_word = retry ? wait_word[ctx] : x;
+    assign egress_word = fetch_live ? x : wait_word[chosen];
 
     reg retire, halt, branch, stack_push, stack_pop, wr_reg, wr_offset, wr_stamp, wr_delta;
     reg [7:0] branch_pc;
@@ -220,8 +232,8 @@ module issue_core (
                     if (wait_op[ctx] == CAP) begin
                         wr_reg = 1;
                         case (wait_mode[ctx])
-                            2'd1: word_out = {y[14:0], capture_bit};
-                            2'd2: word_out = {1'b0, y[15:1]} | {8'b0, capture_bit, 7'b0};
+                            2'd1: word_out = {retry_y[14:0], capture_bit};
+                            2'd2: word_out = {1'b0, retry_y[15:1]} | {8'b0, capture_bit, 7'b0};
                             default: word_out = {15'b0, capture_bit};
                         endcase
                     end else if (wait_op[ctx] == WAIT_TO && capture_expired) begin
@@ -267,7 +279,7 @@ module issue_core (
                     SAVE_NOW: begin wr_stamp=1; stamp_out=cycle; wr_offset=1; end
                     JUMP: branch = 1;
                     CALL: begin branch=1; stack_push=1; end
-                    RET: begin branch=1; stack_pop=1; branch_pc=depth[ctx] == 2 ? ret1[ctx] : ret0[ctx]; end
+                    RET: begin branch=1; stack_pop=1; branch_pc=depth[fetch_ctx] == 2 ? ret1[fetch_ctx] : ret0[fetch_ctx]; end
                     LOOP: begin
                         wr_reg=1; word_out=x - 16'd1; branch=word_out != 0;
                         branch_pc={1'b0, insn[14:8]};
@@ -275,24 +287,43 @@ module issue_core (
                     JNZ: begin branch=x != 0; branch_pc={1'b0, insn[14:8]}; end
                     FENCE: if (target_future) begin retire=0; stall_kind=GUARD; end
                     HOST_GET: begin
-                        retire=ingress_ready[ctx]; wr_reg=1; word_out=in_word;
+                        retire=ingress_ready[fetch_ctx]; wr_reg=1; word_out=in_word;
                         if (!retire) stall_kind=GET;
                     end
-                    HOST_PUT: if (!egress_ready[ctx]) begin retire=0; stall_kind=PUT; end
+                    HOST_PUT: if (!egress_ready[fetch_ctx]) begin retire=0; stall_kind=PUT; end
                     default: begin end
                 endcase
             end
         end
     end
 
-    // rst_n clears the flops asynchronously; flush, fault and launch clear them on the clock.
+    wire [23:0] next_cycle = cycle + 24'd1;
+    wire incoming_hit = target == next_cycle;
+    // These stalls install a target only when it is future on the current edge.
+    wire install_timed_wait = stall_kind == DRIVE || stall_kind == GUARD;
+    generate for (k = 0; k < 2; k = k + 1) begin : wait_lookahead
+        localparam CTX = k == 1;
+        wire take_incoming = install_timed_wait && fetch_ctx == CTX;
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                pending_future[k] <= 0;
+                guard_hit[k] <= 0;
+            end else begin
+                pending_future[k] <= take_incoming ? !incoming_hit : future(wait_target[k], next_cycle);
+                guard_hit[k] <= take_incoming ? incoming_hit : wait_target[k] == next_cycle;
+            end
+        end
+    end endgenerate
+
+    // A stopped context cannot read the register file before START initializes it.
+    wire init_regs = start && !started && !faulted;
     genvar r;
     generate for (r = 0; r < 16; r = r + 1) begin : reg_slot
         localparam [0:0] BANK = r[3];
         localparam [2:0] NUM = r[2:0];
         always @(posedge clk or negedge rst_n) begin
             if (!rst_n) regs[r] <= 0;
-            else if (flush || fault_pending || launch) regs[r] <= 0;
+            else if (init_regs) regs[r] <= 0;
             else if (retire && ctx == BANK) begin
                 if (wr_reg && rd == NUM) regs[r] <= word_out;
                 if (wr_offset && NUM == 0) regs[r] <= offset_out[15:0];

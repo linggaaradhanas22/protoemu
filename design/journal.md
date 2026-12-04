@@ -1234,3 +1234,10 @@ Results: The full pin-interface test passed on the exact candidate for seeds 17,
 AI vs human: OpenCode recorded the result of the verification Lingga authorized. No candidate adoption, test status change, or gate approval was made.
 Problems: The four-state pad result, slew and capacitance violations, and full final-netlist acceptance regression remain open.
 Next: Ask Lingga whether to adopt the exact candidate for G6 verification, separately from final sign-off.
+
+## 2026-12-04: Lingga + OpenCode (TASK-118 G6 candidate adoption)
+Did: Adopted the exact `c4779f4` RTL and archived the 100-buffer layout without rerouting. Checked the archive against the timing and physical runs. Bound the canonical timing test to the adopted source and reports. Preserved the baseline timing XML outside the current test results.
+Results: Canonical timing passed at 16.666599 ns at every corner. Worst setup was +0.138058 ns and worst hold was +0.102037 ns. Lint, the reset proof and paired simulation, and PS/2 passed. The drive unit passed after its forced timer jump was corrected to include the compare sampling edge.
+AI vs human: Lingga approved exact candidate adoption for G6 verification only. OpenCode archived, checked and documented the evidence. Lingga did not approve G6 or final sign-off.
+Problems: The short canonical regression is pending. The interim checker lists the reopened integration and capture tests. CHG-030 remains stopped. The four-state pad failure, electrical violations and TEST-ACC-014 remain open.
+Next: Collect the canonical regression and rerun the G6 checker. Ask Lingga for separate G6 approval if the checker reports `MET`.

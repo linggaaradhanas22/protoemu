@@ -41,4 +41,6 @@ Use unordered slots with a due scan, as replayed in [EVAL-003](../evals/EVAL-003
 
 The standalone implementation is [`src/timed_drive.v`](../../src/timed_drive.v). `drive_credit` includes slots due on the sampling edge and does not depend on the selected request. `drive_empty` reports registered occupancy, so a live final update keeps it low until retirement. BLK-PADS will register the merged update and apply the pad drive mode.
 
+The adopted CHG-029 RTL inherits the [CHG-020 lookahead](../changes/CHG-020-drive-due-lookahead.md). Each slot registers a match for the next cycle. On acceptance, it checks the incoming deadline so a new update due on the next edge still retires on time.
+
 TEST-UNIT-003 compares the queue against an event scoreboard. It uses a stub for the core's registered fault-to-flush signal and checks the update bus, not the physical pads.

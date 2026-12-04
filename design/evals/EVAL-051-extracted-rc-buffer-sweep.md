@@ -39,4 +39,4 @@ bash design/evals/EVAL-051/recheck_period.sh "$HOME/protoemu-chg029.gt9ZO0/runs/
 | Typical | +6.149223 | +0.280328 | 0 / 0 |
 | Slow | +0.138058 | +0.596957 | 0 / 0 |
 
-All three reports show a 16.666599 ns clock. See the [saved metrics](EVAL-051/candidate-metrics.json). The 60 MHz setup and hold margins are positive on this candidate, but it is not signed off. Seven slow-corner slew violations and capacitance violations remain. Magic DRC, Netgen LVS, and the full regression have not been run on this exact candidate. Keep the layout as the sign-off candidate without changing the canonical RTL, test status, or gate.
+All three reports show a 16.666599 ns clock. See the [saved metrics](EVAL-051/candidate-metrics.json). Lingga approved adoption of this exact layout for G6 verification only. See the [canonical timing report](../../reports/harden/20261204_eval051/README.md) and the [follow-up checks in EVAL-052](EVAL-052-chg029-candidate-verification.md). Electrical violations, the four-state pad failure, and the full final-netlist regression remain open.

@@ -154,7 +154,9 @@ async def wide_and_wrap(q):
     assert (await q.step(Update(q.now + HALF + 1, 1)))[2]
     target = q.now + HALF - 1
     assert (await q.step(Update(target, 1)))[1]
-    q.now = target
+    # A direct timer deposit must leave an edge for the compare register to sample.
+    q.now = target - 1
+    assert (await q.step())[-3:] == (0, 0, 0)
     assert (await q.step())[-3:] == (1, 1, 1)
     await q.drain(1)
 

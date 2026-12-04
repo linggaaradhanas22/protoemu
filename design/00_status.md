@@ -3,10 +3,10 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-04 (TASK-118 binary gate-level pad checks pass)
-**Current stage:** G6 (integration and system verification); candidate passes extracted setup and hold, canonical verification remains open
+**Last updated:** 2026-12-04 (TASK-118 adopted route passes timing and reset checks)
+**Current stage:** G6 (integration and system verification). Lingga approved the exact EVAL-051 layout for G6 verification only.
 
-The frozen baseline regression passed 29 of 30 checks; its routed timing check failed. The separate baseline reset proof and paired simulation passed. The CHG-029 candidate passed all 30 split regression checks, including the timing check against its own extracted metrics. Gate-level and physical verification are still open.
+`TEST-SYS-001` passes on the adopted layout. The reset proof, paired reset simulation, and PS/2 rerun passed on the adopted RTL. The short canonical regression is pending. The frozen baseline and its failing timing result remain available as history.
 
 ## Gates
 
@@ -17,7 +17,7 @@ The frozen baseline regression passed 29 of 30 checks; its routed timing check f
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | ⛔ Blocked: timing candidate not yet verified for adoption | `g6-verified` | `--gate G6` |
+| G6 | System verified | ⏳ Canonical timing passes. Regression rerun pending. | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -38,18 +38,18 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Preserve the [EVAL-051](evals/EVAL-051-extracted-rc-buffer-sweep.md) routed candidate. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
-2. Ask Lingga whether to adopt the exact EVAL-051 candidate for G6 verification. If approved, record canonical timing evidence and rerun the G6 checker. Keep the four-state pad result, electrical violations, and final-netlist acceptance regression open.
+1. Collect the short canonical regression and rerun the G6 checker. Ask Lingga for G6 approval only if the checker reports `MET`.
+2. Preserve the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md). Leave [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Keep the four-state pad failure, electrical violations, and final-netlist acceptance regression open.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **Routed timing:** the [CHG-018 trial](evals/EVAL-030-post-route-repair.md) improved slow-corner setup from −4.786 ns to −4.205 ns, but 1,164 endpoints still fail. The worst path still starts at `host.enabled`. Hold and the reported recovery/removal checks pass. The candidate was not adopted; no RTL or tracked flow settings changed. TEST-SYS-001 still fails.
-- **CHG-019 candidate:** The [completed trial](evals/EVAL-031-local-flush.md) improved worst setup to −3.072 ns, but 1,116 slow-corner endpoints still fail. The reported worst paths now start at the shared cycle counter; drive-to-drive paths also fail. The candidate passed the selected simulation and reset checks but was not merged. Frozen RTL on `main` is unchanged.
+- **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.
+- **CHG-019 candidate:** The [standalone trial](evals/EVAL-031-local-flush.md) failed setup at −3.072 ns with 1,116 violating endpoints. Its RTL changes are inherited by the adopted CHG-029 RTL, but its route was not adopted.
 - **Physical repair on CHG-019:** [EVAL-036](evals/EVAL-036-post-global-route-repair.md) recovered 0.700 ns, but slow setup is still −2.372 ns with 1,106 violating endpoints. The worst path crosses a core wait-target comparison.
-- **CHG-020 candidate:** Slow-corner setup is −3.178 ns with 1,115 violating endpoints. Worst slack is 0.106 ns worse than CHG-019. The two core wait-target comparisons account for all 1,000 failing paths in the capped report. Selected RTL checks and the candidate reset proof passed. Keep the candidate unmerged. Frozen RTL on `main` is unchanged.
+- **CHG-020 candidate:** The standalone trial failed slow setup at −3.178 ns with 1,115 violating endpoints. CHG-029 inherits the drive lookahead RTL, but not that layout.
 - **CHG-021 candidate:** Magic DRC, Netgen LVS, and routing antenna checks passed. The [full flow](evals/EVAL-035-core-wait-rtl-trial.md) failed on slow setup at −4.295 ns with 1,120 violating endpoints. The candidate was not adopted.
 - **Physical repair on CHG-021:** [EVAL-038](evals/EVAL-038-chg021-post-global-route-repair.md) recovered 0.934 ns, but slow setup remains −3.361 ns with 1,106 violating endpoints. CHG-022 remains the better starting point.
 - **CHG-022 candidate:** Standard routing gave −2.232 ns with 842 violating endpoints. [Post-global-route repair](evals/EVAL-040-chg022-post-global-route-repair.md) worsened setup to −2.506 ns with 844 violating endpoints. Most failures launch from the fetch context flop.
@@ -69,20 +69,20 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-029 physical checks:** Magic DRC, Magic illegal-overlap check, and Netgen LVS passed on the same GDS from the timing candidate. OpenROAD routing DRC and antenna checks also passed. Slew and capacitance violations and final sign-off remain open.
 - **CHG-030 candidate:** Both runs were stopped at Lingga's request. The 60% run ended its initial detailed route with 191 violations and was stopped during the antenna-repair reroute. The 55% run was stopped during iteration 52, with 1,055 violations at the end of iteration 51. Neither produced extracted timing.
 - **CHG-030 checkpoint timing:** [EVAL-048](evals/EVAL-048-predecoded-program-read.md#slow-corner-checkpoint-comparison) found worse slow-corner estimates on `host.enabled` to fetch in both placements. The 55% placement gained only 0.174 ns in worst overall setup. Extracted timing and the source of the local DRC cluster remain unknown. No further routing is recommended on this evidence.
-- **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.
+- **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f`. The unchanged PS/2 regression also passed on adopted RTL `c4779f4`.
 - **I2C transfers:** Writes, reads and the repeated-START sequence returned the expected bytes. Both injected NACK trials stopped with a reported failure. A held SCL now times out at 59,982 of 60,000 cycles and releases both lines.
 - **I2C verification:** Standard mode ran at 97.9 kHz and Fast mode at 392.2 kHz, both inside the specified bands, with no line driven high. Board rise and fall times remain unverified.
 - **SPI verification:** All four modes passed at 100 kHz and 1 MHz in RTL simulation, with every half-period exactly nominal. Board timing and electrical margins remain unverified.
 - **UART verification:** TX and RX passed in RTL simulation at all five rates. RX passed 810 baud-error and start-phase cases and a 64-byte stream with `READN` at 1 MHz. Board behavior remains unverified.
-- **Reset state independence:** The baseline proof rerun passed its base case and induction in 186 s with a 600 s limit. The paired simulation passed. TEST-SYS-002 is passing for frozen RTL.
+- **Reset state independence:** The [adopted RTL proof](../reports/formal/20261204-eval051-reset/README.md) passed its base case and induction in 94 s. The paired simulation passed on the same RTL. The result does not cover the four-state gate-level failure.
 - **Pin verification:** TEST-SYS-014 passes the [pin specs](02_spec.md#pins-and-electrical) in RTL simulation. Board wiring and electrical checks remain open under TEST-ACC-004.
 - **Non-target benchmarks:** WS2812, 1-Wire and RC5 all passed through the loader, including the RC5 wrap case. They are still built from model sources, not the released toolchain.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
 - **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.
-- **Core, drive and capture integration:** TEST-INT-001 checks same-cycle retry, merged updates, and concurrent capture across timer wrap. TEST-INT-002 checks the safe edge and flush. Routed timing remains open.
+- **Core, drive and capture integration:** TEST-INT-001 checks same-cycle retry, merged updates, and concurrent capture across timer wrap. TEST-INT-002 checks the safe edge and flush. The canonical integration rerun is pending.
 - **Encoding freeze:** Lingga approved [CHG-016](changes/CHG-016-frozen-encoding.md). The instruction and host command/status bytes are frozen. Host timeout defaults and `STOP` body fields were not part of the freeze.
 - **Capture timeout storage:** Keep storing `Rt`. Revisit only after a placed capture-block comparison.
-- **60 MHz margin:** In [EVAL-026](evals/EVAL-026-core-payload-eligibility.md), repaired setup slack was −0.004 ns for the baseline and −0.019 ns for the candidate. Both passed hold at +0.080 ns. The worst repaired paths run from the cycle counter to the register file. Full-chip routed timing remains open.
+- **Earlier 60 MHz probe:** In [EVAL-026](evals/EVAL-026-core-payload-eligibility.md), repaired setup slack was −0.004 ns for the baseline and −0.019 ns for the candidate. These are core probe results, not the full-chip timing result.
 - Lingga approved [CHG-012](changes/CHG-012-shift-lsb.md) (LSB-first `shift_pin`). Its area is not measured.
 - Lingga approved the guarded timed wait [CHG-013](changes/CHG-013-timed-wait.md) after the unguarded version failed in the model (EVAL-017 corrected). It costs 5,479 µm² in the capture slots; the core-side adder operand is not measured.
 - Lingga approved [CHG-010](changes/CHG-010-payload-fifo.md) (no pass-through, depth 8) and the 1 MHz loader with four-word transfers ([CHG-011](changes/CHG-011-loader-rate.md), [DEC-005](04_decisions/DEC-005-loader-rate.md) replacing DEC-002). 1 MHz SPI must be checked on the board; the fallback is 500 kHz. `READN`/`WRITEN` framing area is not measured.
@@ -94,5 +94,5 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - Lingga approved [CHG-006](changes/CHG-006-edge-interval.md) for the draft ISA. CHG-009 settled the writeback, CHG-008 the fault behavior, and CHG-016 the final opcodes.
 - Lingga approved [CHG-005](changes/CHG-005-host-payload.md) for the draft ISA; CHG-010 settled simultaneous host/core FIFO access.
 - [EVAL-003](evals/EVAL-003-g4-timed-io.md) supports keeping four output slots and one capture slot per context.
-- Final tile fit and routed 60 MHz timing remain unverified. The repaired core probe used about 0.510 mm² of cells, without the host loader and FIFOs.
+- The adopted route fits 8×4 tiles and meets routed 60 MHz timing. Final sign-off remains open.
 - BLK-TIMER and BLK-PROGRAM pass standalone tests and the wrapper load and timebase checks. Their cell area and routed timing remain unverified.

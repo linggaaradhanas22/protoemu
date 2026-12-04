@@ -10,7 +10,7 @@ Run two contexts through one fetch/execute path. Each context owns its PC, regis
 
 ![Decode, fetch slot and round-robin select over two context states, with ALU, deadline adder and fault record, connected to the program store, timer, drive, capture and host.](diagrams/blk-core_v1.svg)
 
-[Editable draw.io source](diagrams/blk-core_v1.drawio). Solid arrows carry data, dashed arrows control and status; blue blocks are clocked at 60 MHz, grey blocks are combinational, white blocks are neighbours. Routed pipeline timing is still open.
+[Editable draw.io source](diagrams/blk-core_v1.drawio). Solid arrows carry data, dashed arrows control and status. Blue blocks are clocked at 60 MHz, grey blocks are combinational, and white blocks are neighbours. See the [adopted timing report](../../reports/harden/20261204_eval051/README.md).
 
 [Issue-core sequence](sequences.md#issue-core)
 
@@ -51,5 +51,7 @@ Saved requests are the contract ([EVAL-003](../evals/EVAL-003-g4-timed-io.md)); 
 ## Unit-test plan and RTL
 
 The standalone RTL is [`src/issue_core.v`](../../src/issue_core.v). Drive `start` only after the loader admits `START`. Drive `flush` for stop or deselect. Route `fault_safe` to the timed-I/O flush and pad-safe logic for edge F+1. Drive ownership remains a check in the drive queue.
+
+The adopted [CHG-029 RTL](../changes/CHG-029-carry-save-deadlines.md) registers the next-cycle predicates for blocked drives and time guards. It uses carry-save arithmetic for fresh deadlines and expiry, with a separate sum for the range check. It does not add an issue slot.
 
 The unit test uses a registered fetch stub and supplies drive credit separately from the selected request's `ready` and `reject`. It checks the fault-safe signal, not the physical pads. The chip wrapper does not yet instantiate the core.

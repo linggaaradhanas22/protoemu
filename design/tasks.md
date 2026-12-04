@@ -959,6 +959,6 @@ The screened 100-buffer variant routed cleanly. Fresh extracted STA at 16.6666 n
 - Owner: agent
 - Works on: CHG-029, EVAL-051, EVAL-052, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
-Check Magic DRC, Netgen LVS, electrical reports, and regression on the exact routed candidate. Do not alter the layout or adopt the candidate.
+Check Magic DRC, Netgen LVS, electrical reports, and regression on the exact routed candidate. Lingga subsequently approved adoption for G6 verification only. Do not alter the layout or approve the gate.
 
-The split candidate regression passed all 30 checks. Standalone Magic DRC, Netgen LVS, and the binary gate-level pad test for all three startup seeds passed on the exact candidate. A binary proof matched RTL state and deadline for the arm edge preceding the four-state pad failure. Adoption awaits Lingga's decision. The canonical test status remains unchanged.
+The split candidate regression passed all 30 checks. Magic DRC, Netgen LVS, and the binary pad test for three startup seeds passed on the exact route. Canonical timing, reset proof and simulation, and the PS/2 rerun passed after adoption. The short canonical regression is pending. The four-state pad failure, electrical violations, and full final-netlist acceptance regression remain open.

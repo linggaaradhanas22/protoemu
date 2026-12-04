@@ -184,7 +184,7 @@ These checks apply only to features selected for submission. The G7 checker requ
 ## System tests
 
 ### TEST-SYS-001 — Routed timing at the board clock
-- Status: failing
+- Status: passing
 - Level: system
 - Verifies: SPEC-PHY-001
 - Run: test_routed_timing
@@ -192,7 +192,9 @@ Check that `project.clock_hz` is `60000000` and the timing constraint for `clk` 
 Review the final setup and hold reports at each corner required by the shuttle flow.
 Pass if all required corners have nonnegative setup and hold slack and no synchronous path lacks an intended timing constraint.
 
-RTL evidence: the first full-chip run on 2026-11-24 (commit `d16b941`, `CLOCK_PERIOD` 16.667 ns) failed. Setup was −4.054 ns with 1177 violating endpoints at `nom_slow_1p08V_125C`; hold was −0.0097 ns at `nom_fast_1p32V_m40C`. Typical and fast setup passed. DRC, LVS and antenna passed. See [EVAL-027](../evals/EVAL-027-routed-timing.md) and [the run summary](../../reports/harden/20261124_0650/README.md). The asynchronous-reset work (CHG-017) fixed hold but left setup at −4.786 ns with 1167 endpoints; the worst path is now register to register and 996 reports are reset recovery. See [EVAL-028](../evals/EVAL-028-async-reset-timing.md) and [the run summary](../../reports/harden/20261124_1106/README.md). The 60 MHz target is not met, so this test stays failing until the RTL gains a pipeline stage or the clock target changes.
+The adopted EVAL-051 layout passed `test_routed_timing`. The effective `clk` period was 16.666599 ns at all three corners. Worst setup was +0.138058 ns and worst hold was +0.102037 ns. No timing violations or `check_setup` diagnostics were reported. See the [canonical report](../reports/harden/20261204_eval051/README.md) for the layout hashes, clock reports and command.
+
+Baseline history: [EVAL-027](evals/EVAL-027-routed-timing.md) failed at −4.054 ns setup (1177 endpoints) and −0.0097 ns hold. [EVAL-028](evals/EVAL-028-async-reset-timing.md) fixed hold but failed setup at −4.786 ns (1167 endpoints). These results do not apply to the adopted layout.
 
 TASK-100 corrected the footprint assertion to check the IHP 8×4 die dimensions. The same frozen report clears that check and still fails on −4.786 ns slow-corner setup. The timing requirements and assertions are unchanged.
 
@@ -201,7 +203,7 @@ TASK-100 corrected the footprint assertion to check the IHP 8×4 die dimensions.
 - Level: system
 - Verifies: SPEC-RST-001
 - Run: test_reset_state_independence
-- Proof: reports/formal/20261128-frozen-reset/status
+- Proof: reports/formal/20261204-eval051-reset/status
 Run cold-start and warm-start cases at 60 MHz. Use two different legal programs to reach distinct states before warm reset.
 Hold `rst_n` low for four rising edges. Apply the same pin inputs and host transactions to each case after release.
 Pass if the output enables, driven pin values, and host responses are known and identical for the checked sequence.
@@ -219,6 +221,8 @@ The `program`, `store`, and `payload` tasks passed by induction. The loader prov
 TASK-094 reran the unchanged RTL: the reset simulation and the composed proof's base case passed, but induction hit the 120-second limit without a counterexample.
 
 TASK-100 reran the unchanged proof with a 600 s limit on frozen RTL `1ad975f`. Boolector passed the base case and induction in 186 s. The paired reset simulation also passed. See the [run record](../reports/formal/20261128-frozen-reset/README.md). Rerun both checks on any adopted RTL.
+
+TASK-118 reran the proof and paired simulation on the adopted `c4779f4` RTL. All prerequisites passed. Boolector passed the composed base case and induction in 94 s. See the [adoption rerun](../reports/formal/20261204-eval051-reset/README.md).
 
 ### TEST-SYS-003 — Reload without retained state
 - Status: passing
@@ -383,6 +387,8 @@ Chosen transaction: a PS/2 host-to-device receiver on open-drain pads 6 (clock) 
 
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_post_freeze_protocol` passed. The image was built by `sw/build.py` from `sw/examples/ps2_receive.asm` and loaded through the SPI loader. All three bytes decoded correctly, the odd-parity and stop checks passed, the device drove neither line, and no host service was needed during the frames.
 
+TASK-118 reran the unchanged PS/2 test on adopted RTL `c4779f4`. It passed without changes to the program, protocol fixture or programming model. The original post-freeze demonstration on `1ad975f` remains the evidence that PS/2 did not require an RTL change.
+
 ### TEST-SYS-013 — Non-target program benchmarks
 - Status: passing
 - Level: system
@@ -418,7 +424,7 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interfac
 ## Integration tests
 
 ### TEST-INT-001 — Shared issue under timed-I/O contention
-- Status: passing
+- Status: suspect
 - Level: integration
 - Verifies: ARCH-B, DEC-001, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, BLK-TIMER
 - Run: test_shared_issue_deadlines
@@ -440,7 +446,7 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_shared_issue_deadline
 In the full-queue case, both contexts observed the same capture edge. The mixed drive/release vector took the last slot. The pending compact update reused a slot on the first due edge and kept its original capture-derived deadline. In the overcommit case, that deadline expired before admission. The core reported a fault and the rejected update never reached the pads. These clock counts are from RTL simulation, not routed timing.
 
 ### TEST-INT-002 — Load, run and stop across the pad boundary
-- Status: passing
+- Status: suspect
 - Level: integration
 - Verifies: ARCH-B, BLK-HOST, BLK-PROGRAM, BLK-PADS, BLK-CORE, BLK-DRIVE, BLK-CAPTURE
 - Run: test_pin_load_run_smoke, test_load_run_stop_boundary
@@ -489,8 +495,10 @@ Fill all four slots. Enqueue out of deadline order, retire disjoint masks togeth
 With one slot free, admit a full-width mask and retire its mixed values and enables as one event. Repeat with one unowned bit and check that the whole request is rejected.
 Assert a core fault on edge F with updates due on F and F + 1 (CHG-008). The update due on F must retire in full; the one due on F + 1 and all queued entries must never reach a pad.
 
+TASK-118 reran this test on adopted RTL `c4779f4`. The first run failed after a synthetic timer jump skipped the compare register's sampling edge. The corrected stimulus starts one edge before the target. It requires no update on that edge and the same exact update on the target edge. The corrected test passed without an RTL change.
+
 ### TEST-UNIT-004 — Context capture ownership and observation edge
-- Status: passing
+- Status: suspect
 - Level: unit
 - Verifies: BLK-CAPTURE
 - Run: test_capture_slot_ownership

@@ -1,0 +1,17 @@
+SBY 20:10:49 [test/sim_build/formal/reset_program] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 20:10:49 [test/sim_build/formal/reset_program] summary: engine_0 (smtbmc boolector) returned pass for basecase
+SBY 20:10:49 [test/sim_build/formal/reset_program] summary: engine_0 (smtbmc boolector) returned pass for induction
+SBY 20:10:49 [test/sim_build/formal/reset_program] summary: successful proof by k-induction.
+SBY 20:10:49 [test/sim_build/formal/reset_program] DONE (PASS, rc=0)
+SBY 20:10:51 [test/sim_build/formal/reset_payload] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 20:10:51 [test/sim_build/formal/reset_payload] summary: engine_0 (smtbmc boolector) returned pass for basecase
+SBY 20:10:51 [test/sim_build/formal/reset_payload] summary: engine_0 (smtbmc boolector) returned pass for induction
+SBY 20:10:51 [test/sim_build/formal/reset_payload] summary: successful proof by k-induction.
+SBY 20:10:51 [test/sim_build/formal/reset_payload] DONE (PASS, rc=0)
+SBY 20:11:01 [test/sim_build/formal/reset_convergence] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:10 (10)
+SBY 20:11:01 [test/sim_build/formal/reset_convergence] DONE (PASS, rc=0)
+SBY 20:12:36 [test/sim_build/formal/reset_compose] summary: Elapsed clock time [H:MM:SS (secs)]: 0:01:34 (94)
+SBY 20:12:36 [test/sim_build/formal/reset_compose] summary: engine_0 (smtbmc boolector) returned pass for basecase
+SBY 20:12:36 [test/sim_build/formal/reset_compose] summary: engine_0 (smtbmc boolector) returned pass for induction
+SBY 20:12:36 [test/sim_build/formal/reset_compose] summary: successful proof by k-induction.
+SBY 20:12:36 [test/sim_build/formal/reset_compose] DONE (PASS, rc=0)

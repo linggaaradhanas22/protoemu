@@ -33,9 +33,10 @@ module timed_capture (
     wire [23:0] arm_deadline = guard_initially_open ?
         capture_target + {2'b0, arm_limit, 6'b0} : capture_target;
 
-    assign capture_arm_reject = enabled && capture_arm && (occupied[capture_ctx] ||
+    wire arm_illegal = occupied[capture_ctx] ||
         (capture_mode == SAMPLE && !future_target) ||
-        (capture_mode == EDGE && capture_polarity == 2'd3) || capture_mode == 2'd3);
+        (capture_mode == EDGE && capture_polarity == 2'd3) || capture_mode == 2'd3;
+    assign capture_arm_reject = enabled && capture_arm && arm_illegal;
     assign capture_bit = capture_ready[capture_ctx] && result_bit[capture_ctx];
     assign capture_expired = capture_ready[capture_ctx] && result_expired[capture_ctx];
     assign capture_stamp = capture_ready[capture_ctx] ? result_stamp[capture_ctx] : 24'd0;
@@ -62,6 +63,10 @@ module timed_capture (
         wire matched = (mode == SAMPLE && due) ||
             (mode == LEVEL && (guard_open || due) && current == level) ||
             (mode == EDGE && transition && (polarity == 2'd2 || current == polarity[0]));
+        wire consuming = mine && capture_consume && state == RESULT;
+        wire arming = mine && capture_arm && !arm_illegal;
+        wire opening = !guard_open && due;
+        wire timing_out = mode == LEVEL && due && limit != 0;
 
         assign occupied[i] = state != EMPTY;
         assign capture_ready[i] = state == RESULT;
@@ -77,29 +82,36 @@ module timed_capture (
             end else if (flush) begin
                 state <= EMPTY;
                 guard_open <= 0;
-            end else if (mine && capture_consume && state == RESULT) begin
+            end else if (consuming) begin
                 state <= EMPTY;
                 guard_open <= 0;
-            end else if (mine && capture_arm && !capture_arm_reject) begin
+            end else if (arming) begin
                 state <= ARMED;
+                guard_open <= guard_initially_open;
+            end else if (state == ARMED) begin
+                if (matched) state <= RESULT;
+                else if (opening) guard_open <= 1;
+                else if (timing_out) state <= RESULT;
+            end
+        end
+
+        // Discarding a slot makes its data unreachable; only the state needs flush.
+        always @(posedge clk) begin
+            if (arming) begin
                 pin <= capture_pin;
                 mode <= capture_mode;
                 polarity <= capture_polarity;
                 level <= capture_level;
-                guard_open <= guard_initially_open;
                 deadline <= arm_deadline;
                 limit <= arm_limit;
             end else if (state == ARMED) begin
                 if (matched) begin
-                    state <= RESULT;
                     sampled_bit <= current;
                     expired <= 0;
                     stamp <= cycle;
-                end else if (!guard_open && due) begin
-                    guard_open <= 1;
+                end else if (opening) begin
                     deadline <= deadline + {2'b0, limit, 6'b0};
-                end else if (mode == LEVEL && due && limit != 0) begin
-                    state <= RESULT;
+                end else if (timing_out) begin
                     sampled_bit <= 0;
                     expired <= 1;
                     stamp <= cycle;
