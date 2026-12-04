@@ -148,11 +148,14 @@ Compare the AI use section in `WRITEUP.md` with the project journal. Ask Lingga 
 Pass if the section identifies the AI tools used, describes what they produced or checked, and distinguishes AI work from human decisions and review.
 
 ### TEST-ACC-014 — Final gate-level regression
-- Status: planned
+- Status: written
 - Level: acceptance
 - Verifies: REQ-DEL-005
-Run `bash scripts/gl_sim.sh` with the final gate-level netlist from the submitted hardening run. Exercise host load and reload and the UART, SPI, and I2C baseline functional cases. Run the reset simulation without the formal proof. Use the same external fixtures and pass criteria as for the corresponding RTL simulations.
+- Run: test_final_gate_level_regression
+Run `bash design/evals/EVAL-053/acceptance.sh` with the final gate-level netlist from the submitted hardening run. Exercise host load and reload and the UART, SPI, and I2C baseline functional cases. Run the reset simulation without the formal proof. Use the same external fixtures and pass criteria as for the corresponding RTL simulations.
 Pass if every required case runs and passes on the final netlist, with no skipped required case. Save the netlist identifier, command, log, and results. This check does not replace the routed static timing review in `TEST-SYS-001`.
+
+`test/test_gate_acceptance.py` drives only external pins, so it runs on a netlist without hierarchical probes. It builds the released images with `sw/build.py` and loads each one through the real loader at 1 MHz. It checks a power-up reset, a reset with a pad held at `DONE`, and a reload between images. The module is outside the default RTL module list.
 
 ### TEST-ACC-015 — Traceability audit
 - Status: planned

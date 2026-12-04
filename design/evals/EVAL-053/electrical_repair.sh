@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Swap the reported electrical offenders, legalize, reroute and re-extract the adopted layout.
+set -euo pipefail
+source "$(dirname "$0")/../../../scripts/env.sh"
+cd "$PROTOEMU_ROOT"
+
+reference=$(realpath "${1:?pass the standard CHG-029 reference run}")
+planted=$(realpath "${2:?pass the EVAL-051 trial directory containing upsized.odb and state.json}")
+swaps=$(realpath "${3:?pass an instance/old/new buffer swap list}")
+design=$(cd "$reference/../.." && pwd)
+pdk_root=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["PDK_ROOT"])' "$reference/resolved.json")
+test -s "$planted/upsized.odb"
+root="$BUILD_DIR/chg031"
+mkdir -p "$root"
+trial=$(mktemp -d "$root/electrical.XXXXXX")
+echo "Electrical repair: $trial"
+cp -- "$swaps" "$trial/buffers.swaps"
+
+container="protoemu-${trial##*.}-electrical"
+trap 'docker stop --timeout 5 "$container" >/dev/null 2>&1 || true' EXIT
+docker_args=(docker run --rm --name "$container" --network none
+    --user "$(id -u):$(id -g)" --env HOME=/tmp --env "TRIAL_DIR=$trial"
+    --volume "$design:$design:ro" --volume "$pdk_root:$pdk_root:ro"
+    --volume "$trial:$trial" --volume "$(dirname "$planted"):$(dirname "$planted"):ro"
+    --workdir "$trial")
+image="ghcr.io/librelane/librelane:$LIBRELANE_TAG"
+flow=(librelane --pdk-root "$pdk_root" --manual-pdk -p "$PDK" --condensed -j 8)
+
+cell_lib=$(python3 -c '
+import fnmatch, json, sys
+cfg = json.load(open(sys.argv[1]))
+(lib,) = [lib for glob, libs in cfg["CELL_LIBS"].items()
+          if fnmatch.fnmatchcase(cfg["DEFAULT_CORNER"], glob) for lib in libs]
+print(lib)
+' "$reference/resolved.json")
+script=$(realpath "$(dirname "$0")/../../evals/EVAL-050/resize_fetch.tcl")
+timeout --kill-after=15s 3m "${docker_args[@]}" --env "SAVED_ODB=$planted/upsized.odb" \
+    --env "CELL_LIB=$cell_lib" --env "BUFFER_SWAPS=$trial/buffers.swaps" \
+    --volume "$script:/resize_fetch.tcl:ro" "$image" \
+    openroad -no_splash -exit -threads 4 /resize_fetch.tcl 2>&1 | tee -a "$trial/console.log"
+test -s "$trial/upsized.odb"
+
+python3 - "$planted/state.json" "$trial" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+state = json.loads(Path(sys.argv[1]).read_text())
+trial = Path(sys.argv[2])
+state['odb'] = str(trial / 'upsized.odb')
+for view in ('def', 'nl', 'pnl', 'sdf', 'spef'):
+    state.pop(view, None)
+(trial / 'state.json').write_text(json.dumps(state, indent=2) + '\n')
+PY
+
+mkdir "$trial/run"
+status=0
+timeout --kill-after=15s 90m "${docker_args[@]}" "$image" "${flow[@]}" \
+    --run-tag chg031-electrical --force-run-dir "$trial/run" \
+    --with-initial-state "$trial/state.json" \
+    --from OpenROAD.GlobalRouting --to OpenROAD.STAPostPNR \
+    -c CLOCK_PERIOD=16.6666 "$design/src/config_merged.json" \
+    2>&1 | tee -a "$trial/console.log" || status=$?
+printf '%s\n' "$status" > "$trial/exit-status"
+tail -20 "$trial/console.log"
+exit "$status"
