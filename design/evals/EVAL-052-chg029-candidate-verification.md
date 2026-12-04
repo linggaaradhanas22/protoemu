@@ -18,6 +18,10 @@ bash design/evals/EVAL-052/verify.sh rtl-uart "$base" "$period"
 bash design/evals/EVAL-052/verify.sh gates "$base" "$period"
 ```
 
+## Physical checks
+
+The physical continuation (`physical.826hXz`) completed Magic and KLayout stream-out and reached Magic DRC. It hit the 40-minute limit during Magic DRC and exited 137 after the kill grace period. The DRC log was empty and the step did not produce a completed result. The flow did not reach Netgen LVS or the post-DRC electrical checkers. This is an incomplete run, not a DRC failure or pass. The prior OpenROAD routing DRC result still stands.
+
 ## Electrical review
 
 All seven max-slew violations are slow-corner mux select inputs on `net397`, driven by one `sg13cmos5l_buf_1` instance, `fanout397`. The worst transition is 2.601868 ns against a 2.507400 ns limit. This same buffer has the largest capacitance overage: 0.403592 pF against 0.300000 pF at the fast corner. All capacitance violations are on `sg13cmos5l_buf_1` outputs: 51 fast, 44 typical, and 42 slow. There are 344 max-fanout violations per corner, down from 348 on standard CHG-029. See the [pin and net report](EVAL-052/electrical.txt).
@@ -42,6 +46,8 @@ python3 design/evals/EVAL-052/compare_netlists.py "$base"/final/nl/*.nl.v \
 ```
 
 The structural comparison found 41,365 matching logical instances, including pin connectivity, after normalizing the 100 specified buffer swaps and excluding antenna diodes and unconnected fillers and decaps. Non-instance Verilog also matched. This does not explain the unknown output or substitute for the pin test or LVS.
+
+The isolated candidate run (`gates-pins.RuhOzB`) and the standard-netlist control (`baseline-pins.lGorR9`) both failed `TEST-SYS-014` at 642716.67 ns with seed 1796368754. Both used Icarus 12.0 and the same test and model-preparation procedure. In each case the test could not convert `uio_out` to an integer during pad rotation because at least one bit was unknown. The failure is not specific to the buffer swaps in this simulation. The result does not distinguish a model issue from a shared netlist behavior. Keep the failure open and preserve the routed candidate.
 
 ## RTL regression retries
 

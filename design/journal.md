@@ -1136,3 +1136,24 @@ Results: All 41,365 logical cell instances and their connections match after acc
 AI vs human: OpenCode narrowed the checks under Lingga's verification request. No layout, PDK, production RTL, or gate status changed.
 Problems: The broader simulation attempts timed out, and the cause of the unknown output during pad rotation is not established.
 Next: Compare the targeted pin results and collect the split RTL and physical reports.
+
+## 2026-12-04: OpenCode (TASK-118 isolated candidate pin result)
+Did: Recorded the isolated gate-level `TEST-SYS-014` run on the resized CHG-029 netlist.
+Results: The run reproduced the unknown `uio_out` at 642716.67 ns. The standard-netlist control and the other verification jobs have not reported results in this session.
+AI vs human: OpenCode recorded the finding under Lingga's verification request. No further run was launched and no design or gate status changed.
+Problems: Gate-level pad rotation has failed twice on the candidate, and the cause is unknown.
+Next: Collect the already launched control and verification results. Ask Lingga before starting further diagnosis.
+
+## 2026-12-04: OpenCode (TASK-118 physical verification timeout)
+Did: Checked the saved physical verification output after the flow stopped.
+Results: Magic and KLayout stream-out completed. The 40-minute cap stopped the run in Magic DRC, with exit 137 and no finished DRC report. Netgen LVS was not reached.
+AI vs human: OpenCode recorded the incomplete checks under Lingga's verification request. No design, PDK, or gate status changed.
+Problems: Physical sign-off remains incomplete. The reported timeout is not a DRC finding.
+Next: Recommend separate DRC and LVS runs on the unchanged candidate so a DRC timeout cannot prevent LVS from running.
+
+## 2026-12-04: OpenCode (TASK-118 standard-netlist pin control)
+Did: Compared the completed standard-netlist control with the resized candidate's isolated gate-level pin test.
+Results: Both failed `TEST-SYS-014` with an unknown `uio_out` bit at 642716.67 ns, using the same seed and simulation procedure. The observed failure is not specific to the buffer changes.
+AI vs human: OpenCode recorded the comparison under Lingga's verification request. No extra run was launched and no design or gate status changed.
+Problems: The source of the unknown bit is not established. Physical sign-off and the split RTL results remain open.
+Next: Ask Lingga before running a narrow waveform trace on the standard netlist or restarting physical checks separately.
