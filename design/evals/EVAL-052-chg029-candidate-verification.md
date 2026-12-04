@@ -2,7 +2,7 @@
 - Status: running
 - Traces to: SPEC-PHY-001, SPEC-RST-001, BLK-CORE, BLK-PROGRAM
 - Compares: EVAL-051's exact routed candidate against physical sign-off and regression checks
-- Model: LibreLane 3.1.0.dev4, IHP 8×4, Magic, Netgen, cocotb, Icarus Verilog
+- Model: LibreLane 3.1.0.dev4, IHP 8×4, Magic, Netgen, cocotb, Icarus Verilog, Verilator
 
 Continue from the saved 16.6666 ns STA checkpoint. Do not place or route again. Run Magic DRC, Netgen LVS, and the flow's electrical checkers. Keep the verification results separate from the released RTL and template settings. Run the full RTL suite against `c4779f4` and run pin-level tests on the exact routed netlist. The RTL suite uses the footprint assertion from `cb6324c` and the exact candidate's STA metrics in a separate sandbox.
 
@@ -13,7 +13,8 @@ source scripts/env.sh
 base="$HOME/protoemu-chg029.gt9ZO0/runs/chg029"
 period="$BUILD_DIR/chg029/fetch-resize.Pl3oz4/period.XWwfZK"
 bash design/evals/EVAL-052/verify.sh physical "$base" "$period"
-bash design/evals/EVAL-052/verify.sh rtl "$base" "$period"
+bash design/evals/EVAL-052/verify.sh rtl-short "$base" "$period"
+bash design/evals/EVAL-052/verify.sh rtl-rc5 "$base" "$period"
 bash design/evals/EVAL-052/verify.sh rtl-uart "$base" "$period"
 bash design/evals/EVAL-052/verify.sh gates "$base" "$period"
 ```
@@ -56,3 +57,5 @@ The first Icarus run (`rtl.AndX2j`) passed the first seven tests and timed out i
 The dedicated Verilator job (`rtl-uart.L4YkVj`, seed 1796368887) passed `test_uart_rx_tolerance` with exit status 0. All 810 baud-error and start-phase combinations passed, 162 at each of the five baud rates. This is the UART portion of the split RTL regression, not a gate-level result or a full regression pass.
 
 The 29-test Icarus job (`rtl.PTW7vp`) logged 15 passes, including the RTL pad test and the untouched-instance reset test, before hitting the 35-minute limit in the RC5 benchmark. It exited 124. RC5 logged an intermediate result but did not report a test pass. The job did not write `results.xml`, and the remaining 13 tests did not start. No assertion failure was logged in this run. A follow-up should run RC5 separately from the shorter tests so a timeout cannot block their results.
+
+The follow-up (`rtl-rc5.83J6ot`) runs the unchanged RC5 test, including its timer-wrap case, alone on Verilator with a 60-minute cap. A separate Icarus job (`rtl-short.hOHHOO`) runs the other 28 tests, excluding only RC5 and the already-passed UART RX sweep. The first Icarus launch stopped before executing any tests because Make expanded the regex end anchor. Using Python's `\Z` anchor fixed the filter, and the retry confirmed that cocotb selected 28 tests. Both results are pending.

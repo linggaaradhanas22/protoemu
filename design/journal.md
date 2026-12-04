@@ -1171,3 +1171,10 @@ Results: The first 15 tests logged passes. The 35-minute limit stopped the run d
 AI vs human: OpenCode recorded the result from the verification Lingga approved. No new jobs were started and no design or gate status changed.
 Problems: RTL regression is incomplete. The shared gate-level pad failure and physical sign-off are still open.
 Next: Recommend running RC5 separately from the shorter RTL tests. Wait for Lingga's approval before starting another run.
+
+## 2026-12-04: Lingga + OpenCode (TASK-118 isolated RC5 regression)
+Did: Started the unchanged RC5 test on Verilator with a 60-minute cap and the other 28 RTL tests on Icarus in a separate job. The UART RX sweep already passed.
+Results: Both new jobs are pending. Their separate reports let the shorter tests finish even if RC5 times out.
+AI vs human: Lingga approved splitting the remaining RTL runs. OpenCode started them without changing RTL, the routed candidate, or gate status.
+Problems: The shared gate-level pad failure and physical sign-off remain open. No further gate-level or physical runs were started.
+Next: Check both result files before recording complete RTL coverage.

@@ -39,7 +39,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Preserve the [EVAL-051](evals/EVAL-051-extracted-rc-buffer-sweep.md) routed candidate. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
-2. The Icarus portion of [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md) timed out in RC5. Ask Lingga before running RC5 separately from the shorter RTL tests, tracing the shared gate-level pad failure, or running Magic DRC and Netgen LVS separately. Review `fanout397` if an electrical repair is needed.
+2. Collect the standalone RC5 and 28-test Icarus results for [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md). Ask Lingga before tracing the shared gate-level pad failure or running Magic DRC and Netgen LVS separately. Review `fanout397` if an electrical repair is needed.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 

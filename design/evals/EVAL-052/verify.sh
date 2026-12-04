@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh"
 cd "$PROTOEMU_ROOT"
 
-mode=${1:?pass physical, rtl, rtl-uart, gates, gates-pins, or baseline-pins}
+mode=${1:?pass physical, rtl, rtl-short, rtl-rc5, rtl-uart, gates, gates-pins, or baseline-pins}
 reference=$(realpath "${2:?pass the standard CHG-029 run directory}")
 period=$(realpath "${3:?pass the EVAL-051 period recheck directory}")
 cmp design/evals/EVAL-051/candidate-metrics.json "$period/final/metrics.json"
@@ -32,20 +32,25 @@ physical)
     tail -25 "$trial/console.log"
     exit "$status"
     ;;
-rtl|rtl-uart|gates|gates-pins|baseline-pins)
+rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins)
     git archive c4779f4 src sw models test scripts info.yaml | tar -xC "$trial"
     git archive cb6324c test/test_system_timing.py | tar -xC "$trial"
     mkdir -p "$trial/reports/harden/20261204_candidate"
     cp "$period/final/metrics.json" "$trial/reports/harden/20261204_candidate/metrics.json"
     sha256sum "$period/final/metrics.json" > "$trial/inputs.sha256"
     status=0
-    if [[ $mode == rtl || $mode == rtl-uart ]]; then
-        if [[ $mode == rtl ]]; then
-            sim_args=(SIM=icarus "COCOTB_TEST_FILTER='^(?!.*test_uart_rx_tolerance)'")
-        else
-            sim_args=(SIM=verilator COCOTB_TEST_FILTER=test_uart_rx_tolerance)
-        fi
-        timeout --kill-after=15s 35m bash "$trial/scripts/sim.sh" "${sim_args[@]}" COCOTB_PLUSARGS=+NO_WAVES \
+    if [[ $mode == rtl* ]]; then
+        limit=35m
+        case "$mode" in
+            rtl) sim_args=(SIM=icarus "COCOTB_TEST_FILTER='^(?!.*test_uart_rx_tolerance)'") ;;
+            rtl-short) sim_args=(SIM=icarus "COCOTB_TEST_FILTER='^(?!.*\.(test_uart_rx_tolerance|test_rc5_benchmark)\Z)'") ;;
+            rtl-rc5)
+                sim_args=(SIM=verilator COCOTB_TEST_FILTER=test_rc5_benchmark)
+                limit=60m
+                ;;
+            rtl-uart) sim_args=(SIM=verilator COCOTB_TEST_FILTER=test_uart_rx_tolerance) ;;
+        esac
+        timeout --kill-after=15s "$limit" bash "$trial/scripts/sim.sh" "${sim_args[@]}" COCOTB_PLUSARGS=+NO_WAVES \
             > "$trial/console.log" 2>&1 || status=$?
     else
         netlist=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["nl"])' "$checkpoint")
