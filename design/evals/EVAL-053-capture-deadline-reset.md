@@ -74,3 +74,15 @@ A follow-up (`chg031d`) reruns global and detailed routing from the 129-swap dat
 ## Electrical convergence
 
 The first repair pass cleared all slew violations and reduced cap violations from 51/44/42 to 7/6/4. A second pass cleared slew again but left 3/3/2 cap violations on one new buffer and regressed slow setup to ?0.133932 ns after upsizing `nor4_1` to `nor4_2`. That candidate is not usable. Each reroute inserts new small buffers, so a fixed list cannot converge alone. The post-GRT design repair and resizer are the intended fix for the next route.
+
+## Screen on the CHG-031 route
+
+The fixed-RC screen on the `chg031c` extracted database reproduced its ?0.729074 ns slow setup. Upsizing the 30 highest-ranked buffers recovered to ?0.068511 ns, but no variant reached zero. The worst path after screening runs through `hold10850`, a `dlygate4sd3_1` hold-fix delay on a data path. The same path is hold-critical at the fast corner, so removing the delay would trade a 0.589 ns setup gain for a hold failure. A setup-only buffer ECO cannot resolve it.
+
+```sh
+source scripts/env.sh
+python3 design/evals/EVAL-053/screen.py \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/run/17-openroad-stapostpnr"
+```
+
+`chg031e` reruns the full flow with `PL_RESIZER_FIX_HOLD_FIRST=True` and a 0.15 ns setup margin, then applies the matching timing and electrical swaps and enables the post-GRT resizer and design repair. This gives the setup repair a chance to see the hold delays instead of adding them afterward.
