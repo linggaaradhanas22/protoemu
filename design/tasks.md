@@ -955,10 +955,17 @@ Upsized seven buffers on an isolated post-CTS checkpoint and finished routing an
 The screened 100-buffer variant routed cleanly. Fresh extracted STA at 16.6666 ns gave +0.138 ns worst setup and +0.102 ns worst hold with zero setup or hold violations across three corners. Electrical checks and full candidate sign-off remain open. No tracked RTL or constraints changed.
 
 ### TASK-118 — Verify the timing-passing CHG-029 candidate
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: CHG-029, EVAL-051, EVAL-052, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
 Check Magic DRC, Netgen LVS, electrical reports, and regression on the exact routed candidate. Lingga subsequently approved adoption for G6 verification only. Do not alter the layout or approve the gate.
 
-The split candidate regression passed all 30 checks. Magic DRC, Netgen LVS, and the binary pad test for three startup seeds passed on the exact route. Canonical timing, reset proof and simulation, and the PS/2 rerun passed after adoption. The short canonical regression is pending. The four-state pad failure, electrical violations, and full final-netlist acceptance regression remain open.
+The split candidate regression passed all 30 checks. Magic DRC, Netgen LVS, and the binary pad test for three startup seeds passed on the exact route. Canonical timing, reset proof and simulation, and the PS/2 rerun passed after adoption. TASK-119 records the canonical regression and G6 check. The four-state pad failure, electrical violations, and full final-netlist acceptance regression remain open.
+
+### TASK-119 — Check G6 readiness after adoption
+- Status: done
+- Owner: agent
+- Works on: CHG-029, TEST-INT-001, TEST-INT-002, TEST-UNIT-004, SPEC-PHY-001, TEST-SYS-001
+- Blocked by: none
+Check the canonical regression and run the G6 checker. The fresh Icarus run passed 28 checks. The two preserved Verilator runs account for the remaining checks on the identical RTL. The checker reports `MET` with zero errors and two existing warnings. Lingga's approval is still required.

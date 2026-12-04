@@ -3,10 +3,10 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-04 (TASK-118 adopted route passes timing and reset checks)
-**Current stage:** G6 (integration and system verification). Lingga approved the exact EVAL-051 layout for G6 verification only.
+**Last updated:** 2026-12-04 (TASK-119 G6 checker reports MET)
+**Current stage:** G6 (integration and system verification), awaiting Lingga's approval.
 
-`TEST-SYS-001` passes on the adopted layout. The reset proof, paired reset simulation, and PS/2 rerun passed on the adopted RTL. The short canonical regression is pending. The frozen baseline and its failing timing result remain available as history.
+The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
 
 ## Gates
 
@@ -17,7 +17,7 @@ every session. Only Lingga marks a gate ✅.
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | ⏳ Canonical timing passes. Regression rerun pending. | `g6-verified` | `--gate G6` |
+| G6 | System verified | ⏳ Checker reports MET. Awaiting Lingga's approval. | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -38,14 +38,15 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Collect the short canonical regression and rerun the G6 checker. Ask Lingga for G6 approval only if the checker reports `MET`.
-2. Preserve the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md). Leave [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Keep the four-state pad failure, electrical violations, and final-netlist acceptance regression open.
+1. Ask Lingga to approve G6 on the exact adopted EVAL-051 layout. Do not tag G6 or start G7 before approval.
+2. Preserve the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md) and leave [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Keep the four-state pad failure, electrical violations, and final-netlist acceptance regression open.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
+- **G6 approval:** The checker reports `MET`, with zero errors and the two existing history warnings. Approving G6 does not approve final sign-off or waive any open check.
 - **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.
 - **CHG-019 candidate:** The [standalone trial](evals/EVAL-031-local-flush.md) failed setup at −3.072 ns with 1,116 violating endpoints. Its RTL changes are inherited by the adopted CHG-029 RTL, but its route was not adopted.
 - **Physical repair on CHG-019:** [EVAL-036](evals/EVAL-036-post-global-route-repair.md) recovered 0.700 ns, but slow setup is still −2.372 ns with 1,106 violating endpoints. The worst path crosses a core wait-target comparison.
@@ -79,7 +80,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **Non-target benchmarks:** WS2812, 1-Wire and RC5 all passed through the loader, including the RC5 wrap case. They are still built from model sources, not the released toolchain.
 - **Host integration:** TEST-INT-001 checks multiple payload words under protocol contention. TEST-INT-002 checks pin-level loading and payload echo. Production recovery remains open under TEST-SYS-010.
 - **Pad integration:** The nominal SPI simulation and exact safe-edge tests pass. Routed synchronizer timing is unverified.
-- **Core, drive and capture integration:** TEST-INT-001 checks same-cycle retry, merged updates, and concurrent capture across timer wrap. TEST-INT-002 checks the safe edge and flush. The canonical integration rerun is pending.
+- **Core, drive and capture integration:** TEST-INT-001 and TEST-INT-002 passed on the adopted RTL. They cover same-cycle retry, merged updates, capture across timer wrap, and the safe edge and flush.
 - **Encoding freeze:** Lingga approved [CHG-016](changes/CHG-016-frozen-encoding.md). The instruction and host command/status bytes are frozen. Host timeout defaults and `STOP` body fields were not part of the freeze.
 - **Capture timeout storage:** Keep storing `Rt`. Revisit only after a placed capture-block comparison.
 - **Earlier 60 MHz probe:** In [EVAL-026](evals/EVAL-026-core-payload-eligibility.md), repaired setup slack was −0.004 ns for the baseline and −0.019 ns for the candidate. These are core probe results, not the full-chip timing result.

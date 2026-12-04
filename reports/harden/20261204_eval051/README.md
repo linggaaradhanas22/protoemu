@@ -31,6 +31,19 @@ The canonical test passed with Icarus 12.0 and cocotb 2.0.1. It checks the fixed
 
 ## Regression evidence
 
+The short canonical rerun passed all 28 selected checks in 832 s, including both integration tests, capture ownership, and routed timing. Icarus reported no failures or skips among the selected checks. The XML contains two filtered entries for the long tests. The exit status, log and XML are in `runs/adopted/eval-051/canonical-rtl-short/`.
+
+```sh
+bash scripts/sim.sh SIM=icarus \
+  "COCOTB_TEST_FILTER='^(?!.*\.(test_uart_rx_tolerance|test_rc5_benchmark)\Z)'" \
+  COCOTB_RESULTS_FILE=results.xml SIM_BUILD=sim_build/eval051-rtl \
+  COCOTB_PLUSARGS=+NO_WAVES COCOTB_RANDOM_SEED=1796371395
+```
+
 The Verilator UART RX tolerance and RC5 wrap passes from EVAL-052 apply to the identical RTL. Both tests, their models and software, and the preprocessed Verilog bench match the adopted sources. The RC5 helper differs only in an optional `frozen_project` branch. That instance was absent in both runs. The original XML and logs are in `runs/adopted/eval-051/rtl-uart.L4YkVj/` and `runs/adopted/eval-051/rtl-rc5.83J6ot/`.
+
+The three XML files account for 30 distinct passing checks. The regression combines fresh canonical results with the two preserved Verilator results. It is not a final-netlist acceptance run.
+
+`python3 scripts/check_trace.py --gate G6` returned `GATE G6: MET` with zero errors. The two existing warnings concern historical links to the replaced DEC-002. No G6 approval or tag was recorded.
 
 [EVAL-052](../../../design/evals/EVAL-052-chg029-candidate-verification.md) records the physical checks and the separate gate-level results. The four-state pad failure, electrical violations and TEST-ACC-014 remain open. Passing timing is not sign-off.

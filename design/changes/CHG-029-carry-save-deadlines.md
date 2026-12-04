@@ -1,5 +1,5 @@
 # CHG-029 — Shorten the core deadline sums
-- Status: approved
+- Status: done
 - Size: small
 - Affects: BLK-CORE, BLK-DRIVE, BLK-CAPTURE, TEST-UNIT-001, TEST-UNIT-003, TEST-UNIT-004, TEST-INT-001, TEST-INT-002, TEST-SYS-001, TEST-SYS-002, TEST-SYS-012
 

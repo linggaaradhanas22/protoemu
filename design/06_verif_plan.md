@@ -424,7 +424,7 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interfac
 ## Integration tests
 
 ### TEST-INT-001 — Shared issue under timed-I/O contention
-- Status: suspect
+- Status: passing
 - Level: integration
 - Verifies: ARCH-B, DEC-001, BLK-CORE, BLK-DRIVE, BLK-CAPTURE, BLK-PADS, BLK-TIMER
 - Run: test_shared_issue_deadlines
@@ -446,7 +446,7 @@ RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_shared_issue_deadline
 In the full-queue case, both contexts observed the same capture edge. The mixed drive/release vector took the last slot. The pending compact update reused a slot on the first due edge and kept its original capture-derived deadline. In the overcommit case, that deadline expired before admission. The core reported a fault and the rejected update never reached the pads. These clock counts are from RTL simulation, not routed timing.
 
 ### TEST-INT-002 — Load, run and stop across the pad boundary
-- Status: suspect
+- Status: passing
 - Level: integration
 - Verifies: ARCH-B, BLK-HOST, BLK-PROGRAM, BLK-PADS, BLK-CORE, BLK-DRIVE, BLK-CAPTURE
 - Run: test_pin_load_run_smoke, test_load_run_stop_boundary
@@ -498,7 +498,7 @@ Assert a core fault on edge F with updates due on F and F + 1 (CHG-008). The upd
 TASK-118 reran this test on adopted RTL `c4779f4`. The first run failed after a synthetic timer jump skipped the compare register's sampling edge. The corrected stimulus starts one edge before the target. It requires no update on that edge and the same exact update on the target edge. The corrected test passed without an RTL change.
 
 ### TEST-UNIT-004 — Context capture ownership and observation edge
-- Status: suspect
+- Status: passing
 - Level: unit
 - Verifies: BLK-CAPTURE
 - Run: test_capture_slot_ownership

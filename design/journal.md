@@ -1241,3 +1241,10 @@ Results: Canonical timing passed at 16.666599 ns at every corner. Worst setup wa
 AI vs human: Lingga approved exact candidate adoption for G6 verification only. OpenCode archived, checked and documented the evidence. Lingga did not approve G6 or final sign-off.
 Problems: The short canonical regression is pending. The interim checker lists the reopened integration and capture tests. CHG-030 remains stopped. The four-state pad failure, electrical violations and TEST-ACC-014 remain open.
 Next: Collect the canonical regression and rerun the G6 checker. Ask Lingga for separate G6 approval if the checker reports `MET`.
+
+## 2026-12-04: OpenCode (TASK-119 G6 readiness)
+Did: Checked the canonical regression exit status and XML. Combined its passing test names with the two preserved Verilator results. Rechecked the source and layout hashes. Restored the reopened test statuses after their passes and ran the G6 checker.
+Results: The 28 fresh Icarus passes and two preserved Verilator passes cover all 30 checks. The G6 checker reports MET, zero errors and two existing history warnings.
+AI vs human: OpenCode checked and recorded the evidence. Lingga approved candidate adoption only. G6 remains unapproved and untagged.
+Problems: Final sign-off remains open. The four-state pad failure, electrical violations, and TEST-ACC-014 are not waived. CHG-030 remains stopped.
+Next: Ask Lingga to approve G6 on the adopted EVAL-051 layout.
