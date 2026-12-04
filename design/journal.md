@@ -1108,3 +1108,10 @@ Results: The original path improved by 0.510 ns. Worst slow setup fell from −1
 AI vs human: Lingga approved a targeted CHG-029 trial. OpenCode chose the buffer swaps and ran the experiment. Production RTL and constraints did not change. Neither CHG-030 run restarted.
 Problems: The new worst path goes through a different buffer branch. Two slow-corner slew violations remain. The candidate does not meet 60 MHz.
 Next: Keep standard CHG-029 as the measured baseline. If Lingga approves another sizing trial, map the branches shared by the failing fetch paths before selecting cells.
+
+## 2026-12-04: Lingga + OpenCode (TASK-117 extracted-RC screen)
+Did: Loaded the routed CHG-029 wire parasitics and verified baseline timing. Ranked buffers across both failing launch families, screened combinations, and started a fresh route of the 100-swap candidate.
+Results: With fixed RC, worst slow setup improved from −1.650 ns to +0.162 ns and fast hold stayed at +0.088 ns. Including near-critical paths improved the screen result to +0.218 ns but was not routed.
+AI vs human: Lingga asked OpenCode to continue timing closure. OpenCode chose the screen and trial. RTL, clock, and footprint did not change. CHG-030 stayed stopped.
+Problems: The fixed-wire screen does not model changed placement and routes. The routed result is still pending.
+Next: Compare freshly extracted timing and physical checks before adopting the candidate.

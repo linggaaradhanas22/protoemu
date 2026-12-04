@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-04 (TASK-116 CHG-029 fetch buffer sizing)
+**Last updated:** 2026-12-04 (TASK-117 extracted-RC sizing trial)
 **Current stage:** G6 (integration and system verification); routed timing remains open
 
 The full regression on the unchanged RTL passed 29 of 30 checks. Only the baseline routed timing check failed. The separate baseline reset proof and its paired simulation now pass.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Keep standard CHG-029 as the timing baseline. If another trial is approved, map the common buffer branches across the failing `host.enabled`-to-fetch paths before sizing more cells. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
+1. Compare the [EVAL-051](evals/EVAL-051-extracted-rc-buffer-sweep.md) reroute with standard CHG-029 after fresh extraction. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
 2. Run full sign-off and regression on the exact candidate if it meets routed timing.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
@@ -63,6 +63,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-029 candidate:** Best measured routed setup: −1.650 ns with 306 failing endpoints. The worst path starts at `host.enabled` and crosses the program-read mux. Hold, routing DRC, and antenna checks passed. Two slew violations remain.
 - **CHG-029 setup repair:** Extracted worst slow setup fell to −1.738 ns from −1.650 ns, despite reducing failing endpoints from 306 to 265. The resizer found no setup failures before extraction. Hold, routing DRC, and antenna checks passed. Do not adopt.
 - **CHG-029 fetch buffer sizing:** [EVAL-050](evals/EVAL-050-chg029-fetch-buffer-sizing.md) reduced failing endpoints to 130 and recovered 0.510 ns on the original worst path to fetch bit 18. Fetch bit 1 became the worst endpoint at −1.687 ns. Hold, routing DRC, and antenna checks passed. The variant does not meet 60 MHz.
+- **CHG-029 extracted-RC screen:** The best variant in the failing-path sweep uses 100 buffer swaps and estimates +0.162 ns slow setup with the original wires. It has not passed a reroute and fresh extraction yet.
 - **CHG-030 candidate:** Both runs were stopped at Lingga's request. The 60% run ended its initial detailed route with 191 violations and was stopped during the antenna-repair reroute. The 55% run was stopped during iteration 52, with 1,055 violations at the end of iteration 51. Neither produced extracted timing.
 - **CHG-030 checkpoint timing:** [EVAL-048](evals/EVAL-048-predecoded-program-read.md#slow-corner-checkpoint-comparison) found worse slow-corner estimates on `host.enabled` to fetch in both placements. The 55% placement gained only 0.174 ns in worst overall setup. Extracted timing and the source of the local DRC cluster remain unknown. No further routing is recommended on this evidence.
 - **Post-freeze protocol:** TEST-SYS-012 passed on frozen revision `1ad975f` after the asynchronous-reset work. Any further RTL change reopens it.

@@ -44,8 +44,13 @@ cfg = json.load(open(sys.argv[1]))
 print(lib)
 ' "$reference/resolved.json")
     script=$(realpath "$(dirname "$0")/resize_fetch.tcl")
+    swap_args=()
+    if [[ -n ${BUFFER_SWAPS:-} ]]; then
+        cp -- "$BUFFER_SWAPS" "$trial/buffers.swaps"
+        swap_args=(--env "BUFFER_SWAPS=$trial/buffers.swaps")
+    fi
     timeout --kill-after=15s 3m "${docker_args[@]}" --env "SAVED_ODB=$odb" --env "CELL_LIB=$cell_lib" \
-        --volume "$script:/resize_fetch.tcl:ro" "$image" \
+        "${swap_args[@]}" --volume "$script:/resize_fetch.tcl:ro" "$image" \
         openroad -no_splash -exit -threads 4 /resize_fetch.tcl 2>&1 | tee -a "$trial/console.log"
     test -s "$trial/upsized.odb"
     python3 - "$checkpoint" "$trial" <<'PY'
