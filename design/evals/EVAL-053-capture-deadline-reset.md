@@ -153,9 +153,11 @@ The initial four-state runs used the exact archived logical netlist, SHA-256 `c8
 |---|---|---|
 | `TEST-SYS-014`, four-state pad | `gates-pins.5j794G` | Inconclusive: 35 min wall-clock timeout (124), no result XML or pad assertion |
 | `TEST-SYS-014`, four-state pad retry | `gates-pins.Ob42X7` | Pending |
-| `TEST-ACC-014`, pin-only acceptance | `acceptance.XSsDAu` | Pending |
+| `TEST-ACC-014`, pin-only acceptance | `acceptance.XSsDAu` | Pass on `electrical.ARgGqC` only: 1 pass, 0 failures, 0 skips |
 
 The pad retry uses the same inputs and seed `1796368754`. The runner now defaults to a 120 min wall-clock limit, configurable through `GATE_PINS_TIMEOUT`. The simulator, test, binding generation, and pass criteria did not change.
+
+The acceptance replay used seed `1796388754`. UART TX and RX, SPI, I2C, load and reload, and both reset cases passed at 10.639233 ms simulated time. The runner recorded exit status 0 and one passing test in `test/results.xml`. The test netlist hash matches the archived 89-buffer layout manifest. The harness SHA-256 is `602bb379a7c03c2a3221f717af253524e8d66c9af4c4f1d0e50caff036943ae9`. The local archive at `runs/adopted/chg031-89buffer/acceptance/` contains the XML, log, input hashes, and model binding report. This evidence does not apply to the relay route or a later netlist.
 
 ```sh
 source scripts/env.sh
@@ -202,4 +204,28 @@ Routing DRC, antenna, and critical disconnected-pin counts are zero. Fanout rose
 
 The local archive is `runs/adopted/chg031-relay/`. Check its `final/` views with [the SHA-256 manifest](EVAL-053/chg031-relay-layout.sha256). This is a separate netlist and layout. It has no four-state or final physical sign-off result yet.
 
-Treat fanout as a separate repair. The CTS log reports a clustering size of eight, but the routed leaf fanout exceeds eight. Screen options against actual clock pin counts before routing. The fast hold margin is only 0.044453 ns. Check hold as well as setup after the clock changes and fresh extraction. Repair the non-clock drivers separately. Run the four-state pad test, acceptance, Magic DRC, the illegal-overlap check, and Netgen LVS on the selected candidate.
+### Fanout inventory
+
+A read-only OpenDB inventory compared the driver pins named in the fast-corner fanout report. It counted connected instance terminals other than the driver and checked for top-level terminals. None of the reported nets has a top-level terminal. The input databases were `electrical.eeEVcP/upsized.odb` and the exact routed ODB in its layout manifest. The raw inventory is in `$BUILD_DIR/chg031/fanout-inventory.iCA6YN/{pre,final}.txt`.
+
+All 334 violating clock leaves were already over the limit before routing. None gained an antenna diode. The CTS log reports a clustering size of eight, but actual leaf loads range from 10 to 18 on the violating nets. Screen clock changes against actual pin counts before routing. Check both setup and hold after fresh extraction, especially the fast hold margin of 0.044453 ns.
+
+All 13 non-clock nets met the limit of eight before routing. Antenna repair added 48 diode loads across those nets, and those loads account for every increase in fanout below. Non-clock repair must allow for diode loads and still pass the antenna check.
+
+| Driver | Pre-route loads | Routed loads | Routed diode loads |
+|---|---:|---:|---:|
+| `fanout1449/X` | 8 | 15 | 7 |
+| `fanout531/X` | 8 | 14 | 6 |
+| `_37486_/X` | 8 | 12 | 4 |
+| `_37511_/X` | 7 | 11 | 4 |
+| `_44660_/X` | 6 | 11 | 5 |
+| `_45600_/X` | 7 | 11 | 4 |
+| `_45657_/X` | 7 | 11 | 4 |
+| `_31915_/X` | 3 | 9 | 6 |
+| `fanout1821/X` | 5 | 9 | 4 |
+| `fanout250/X` | 8 | 9 | 1 |
+| `fanout293/X` | 8 | 9 | 1 |
+| `fanout349/X` | 8 | 9 | 1 |
+| `fanout503/X` | 8 | 9 | 1 |
+
+Run the four-state pad test, acceptance, Magic DRC, the illegal-overlap check, and Netgen LVS on the selected candidate.

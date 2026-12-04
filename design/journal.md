@@ -1290,3 +1290,10 @@ Results: The relay route cleared slew and capacitance at all three corners. Wors
 AI vs human: OpenCode analyzed the results and increased the wall-clock limit. Lingga's G6 approval is unchanged. No submission decision changed.
 Problems: Fanout rose from 345 to 347 per corner. The first exact 89-buffer pad run hit its 35 min wall-clock limit without a test result. The retry and acceptance replay are pending.
 Next: Screen fanout repair without changing G6. Check hold after any clock changes. Repeat the required gate and physical checks on the exact selected candidate.
+
+## 2026-12-05: OpenCode (TASK-122 candidate acceptance and fanout inventory)
+Did: Matched the acceptance input to the archived 89-buffer netlist hash and checked the test XML. Archived the acceptance evidence locally. Compared relay-route loads before and after routing.
+Results: All four-state acceptance cases passed on the exact 89-buffer netlist in 10.639233 ms simulated time. The relay route's 334 violating clock leaves were already over the limit before routing. Antenna diodes caused the 13 non-clock violations.
+AI vs human: OpenCode recorded the run and diagnosed fanout. Lingga's G6 approval remains unchanged. No candidate was selected for submission.
+Problems: The separate 89-buffer pad retry has no final result yet. The relay route still fails fanout. The candidate acceptance pass does not cover a submission netlist.
+Next: Screen clock fanout and allow for antenna loads in non-clock repair. Rerun exact-netlist and physical checks after selecting a candidate.
