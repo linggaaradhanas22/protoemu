@@ -1255,3 +1255,10 @@ Results: G6 is MET with zero errors and two existing history warnings. The appro
 AI vs human: Lingga approved G6 and requested the outstanding tests. OpenCode recorded the approval and tag. Lingga did not approve final sign-off or submission.
 Problems: The four-state pad failure, electrical violations and TEST-ACC-014 remain open. CHG-030 remains stopped.
 Next: Run the outstanding checks on the unchanged route and mapped netlist under TASK-121.
+
+## 2026-12-05: OpenCode (TASK-121 four-state fix and physical trials)
+Did: Found the four-state cause in the unreset capture deadline registers. Added CHG-031, synthesized and routed it, and reran the unchanged pad test. Screened the CHG-031 route for buffer fixes and tried three routing variants.
+Results: The synthesis netlist and the `chg031c` routed netlist both pass the four-state pad test. The routed CHG-031 candidate misses slow setup by 0.849 ns because the flow inserted a hold delay on a setup-critical path. The fixed-RC screen reached ?0.0685 ns. Electrical work cleared all slew and about 90% of cap violations on the G6 route, but a second pass regressed setup. The final acceptance harness passes on RTL and fails on the G6 netlist at 3.46 ms for the same unknown-pad reason.
+AI vs human: OpenCode ran the trials under Lingga's instruction to resolve the three items. No RTL, gate, or submission decision was made. The G6 tag stays on the timing-clean EVAL-051 candidate.
+Problems: A timing-clean CHG-031 route is still missing. Clock-leaf fanout violations remain. TEST-ACC-014 cannot pass until the four-state fix is in the submitted netlist.
+Next: Ask Lingga whether to fund the dedicated CHG-031 ECO or patch the G6 netlist's deadline-flop reset pins, then finish the electrical and acceptance checks on the chosen netlist.
