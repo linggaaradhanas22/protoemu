@@ -1164,3 +1164,10 @@ Results: All 810 UART RX tolerance cases passed across five baud rates on CHG-02
 AI vs human: OpenCode recorded the result from the verification Lingga approved. No additional jobs were started and no design or gate status changed.
 Problems: The UART pass does not resolve the gate-level pad failure or complete physical sign-off.
 Next: Collect the remaining split RTL result. Wait for Lingga's approval before further gate-level or physical checks.
+
+## 2026-12-04: OpenCode (TASK-118 split Icarus timeout)
+Did: Checked the split Icarus job's exit status and test log.
+Results: The first 15 tests logged passes. The 35-minute limit stopped the run during RC5, before any RC5 pass or final XML report. No assertion failure was logged.
+AI vs human: OpenCode recorded the result from the verification Lingga approved. No new jobs were started and no design or gate status changed.
+Problems: RTL regression is incomplete. The shared gate-level pad failure and physical sign-off are still open.
+Next: Recommend running RC5 separately from the shorter RTL tests. Wait for Lingga's approval before starting another run.
