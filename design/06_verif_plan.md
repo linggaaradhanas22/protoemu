@@ -157,6 +157,8 @@ Pass if every required case runs and passes on the final netlist, with no skippe
 
 `test/test_gate_acceptance.py` drives only external pins, so it runs on a netlist without hierarchical probes. It builds the released images with `sw/build.py` and loads each one through the real loader at 1 MHz. It checks a power-up reset, a reset with a pad held at `DONE`, and a reload between images. The module is outside the default RTL module list.
 
+The G6 replay failed during SPI on an unknown pad value. The [89-buffer CHG-031 replay](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) is pending. Neither is a pass on the submission netlist.
+
 ### TEST-ACC-015 — Traceability audit
 - Status: planned
 - Level: acceptance

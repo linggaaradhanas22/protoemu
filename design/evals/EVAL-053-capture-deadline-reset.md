@@ -125,8 +125,60 @@ bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/ru
   "$base" design/evals/EVAL-053/refine24-buf2-cap.swaps "$base/src/config_merged.json"
 ```
 
-The routed trial `electrical.ARgGqC` uses the CHG-031 post-CTS database and configuration. Fresh extraction must establish timing and electrical results. The baseline fanout report has 334 clock-leaf entries and 16 other entries at each corner. Buffer upsizing does not by itself fix fanout.
+The routed trial `electrical.ARgGqC` uses the CHG-031 post-CTS database and configuration. The baseline fanout report has 334 clock-leaf entries and 16 other entries at each corner. Buffer upsizing does not by itself fix fanout.
 
 Verilator lint and the focused Icarus checks passed on `7dd55ca`: capture ownership, external pins and paired reset. The results are in `runs/worktrees/protoemu-chg031/test/sim_build/chg031-focused/results.xml`. These are RTL checks. The gate-level acceptance replay `acceptance.GqmWK4` uses the earlier `chg031c` route for diagnosis, not the 89-buffer trial.
 
 The [reset proof summary](EVAL-053/chg031-reset-proof.txt) records `prove_reset.sh` on `7dd55ca`. The program and payload lemmas, reset convergence, and the composed proof all passed. The composed base case and induction finished in 137 s. This proof covers RTL state independence, not the mapped pad trace.
+
+## Extracted 89-buffer route
+
+`electrical.ARgGqC/run` passed setup and hold after fresh extraction. The clock report shows a period of 16.666599 ns at every corner, below the 60 MHz limit of 50/3 ns. Each corner has zero setup and hold violations and no `check_setup` diagnostics.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +10.010799 | +0.081854 | 0 | 8 | 345 |
+| Typical | +6.646303 | +0.277586 | 0 | 5 | 345 |
+| Slow | +0.880881 | +0.593756 | 3 | 4 | 345 |
+
+Routing DRC, antenna, and critical disconnected-pin checks each reported zero violations. The three slow slew violations are on `_13408_`, driven by `_44631_/Y`. In the fast report, 334 fanout violations are on clock leaves and 11 are on other nets. The fanout limit is eight loads. No electrical limit was waived.
+
+The local archive is `runs/adopted/chg031-89buffer/`. It contains the final views and corner reports. Check the layout and netlist against [the SHA-256 manifest](EVAL-053/chg031-89buffer-layout.sha256) from the archive's `final/` directory. The 89-buffer swap list has SHA-256 `6344f8382d2c11923158abfa3474a3b24150679defbde8b7dc61ff9c1217a9b7`. The archive name does not imply sign-off or adoption for submission. This trial did not run Magic DRC, the illegal-overlap check, or Netgen LVS.
+
+Both four-state test directories below contain a copy of the exact archived logical netlist, SHA-256 `c8b3f25062ab1c2d6a47b362db260b81f60e5ac52a50f64eacb63466997033d5`. The pad runner used `g6-verified` for its unchanged fixture and program inputs, not for its netlist. The acceptance runner used `7dd55ca` for the release corpus and copied the pin-only harness from the project. Neither run had a recorded exit status at this checkpoint.
+
+| Check | Directory under `$BUILD_DIR/chg031` | Result |
+|---|---|---|
+| `TEST-SYS-014`, four-state pad | `gates-pins.5j794G` | Pending |
+| `TEST-ACC-014`, pin-only acceptance | `acceptance.XSsDAu` | Pending |
+
+```sh
+source scripts/env.sh
+r="$BUILD_DIR/chg031/electrical.ARgGqC/run"
+ref="$HOME/protoemu-chg029.gt9ZO0/runs/chg029"
+bash design/evals/EVAL-053/gate_pins.sh g6-verified "$r" "$ref"
+bash design/evals/EVAL-053/acceptance.sh 7dd55ca "$r" "$ref"
+```
+
+## Residual capacitance and slew trial stopped
+
+The follow-up uses the 89-buffer pre-route checkpoint. It upsizes the eight remaining capacitance offenders and attempts to insert a `buf_4` between `_44631_/Y` and `_44632_/A`. Both attempts stopped before producing an ECO database or starting routing.
+
+| Trial | Stop reason in `console.log` |
+|---|---|
+| `electrical.yZJjqt` | `Relay connectivity does not match the intended serial buffer` |
+| `electrical.RmLVNg` | `OpenROAD did not create eco_slew_relay` |
+
+The second attempt checked actual connectivity instead of assuming which side would retain the original net name. It did not find the relay under the requested instance name. The log does not establish whether OpenROAD inserted a cell under a different name or inserted no cell. No results from these trials replace the extracted 89-buffer results.
+
+```sh
+source scripts/env.sh
+base="$BUILD_DIR/chg031/chg031c.bZgjv4"
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+SLEW_RELAY='_44631_ _44632_ _13408_' \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.ARgGqC" design/evals/EVAL-053/refine89-residual-cap.swaps \
+  "$base/src/config_merged.json"
+```
+
+Pause after the second failure. The recommended next step is an isolated OpenROAD probe on a copy of the pre-route database. Compare the connected pins and instance names before and after insertion. Do not reroute until the probe confirms the intended topology. Treat clock and non-clock fanout as a separate repair. Rerun timing, electrical, four-state acceptance, and physical sign-off checks on the exact selected layout and netlist.

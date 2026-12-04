@@ -37,6 +37,7 @@ print(lib)
 script=$(realpath "${RESIZE_SCRIPT:-$(dirname "$0")/../../evals/EVAL-050/resize_fetch.tcl}")
 timeout --kill-after=15s 3m "${docker_args[@]}" --env "SAVED_ODB=$planted/upsized.odb" \
     --env "CELL_LIB=$cell_lib" --env "BUFFER_SWAPS=$trial/buffers.swaps" \
+    --env "SLEW_RELAY=${SLEW_RELAY:-}" \
     --volume "$script:/resize_fetch.tcl:ro" "$image" \
     openroad -no_splash -exit -threads 4 /resize_fetch.tcl 2>&1 | tee -a "$trial/console.log"
 test -s "$trial/upsized.odb"

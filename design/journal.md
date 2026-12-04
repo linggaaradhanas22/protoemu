@@ -1269,3 +1269,10 @@ Results: The 89-buffer list estimates +0.660799 ns worst setup and +0.057641 ns 
 AI vs human: Lingga approved the dedicated ECO. OpenCode selected and launched the routed trial. The G6 tag and layout remain unchanged.
 Problems: These estimates do not establish routed slack or close the fanout reports. The acceptance replay on the previous CHG-031 netlist is diagnostic only.
 Next: Check extracted setup, hold and electrical limits after reroute. Verify the exact netlist before considering final sign-off.
+
+## 2026-12-05: OpenCode (TASK-122 extracted timing and stopped relay trial)
+Did: Archived the 89-buffer layout and checked its hashes. Matched both gate test inputs to the archived logical netlist. Checked the G6 layout hashes and tag again.
+Results: Fresh extraction passed 60 MHz timing at all three corners. Worst setup was +0.880881 ns and worst hold was +0.081854 ns. Routing DRC and antenna checks passed. The four-state pad and acceptance runs had no final result at this checkpoint.
+AI vs human: Lingga approved the dedicated CHG-031 ECO. OpenCode recorded the evidence and paused after the second relay failure. No gate or submission decision changed.
+Problems: The route still has capacitance, slew, and fanout violations. Both relay attempts stopped before routing. The second attempt found no instance named `eco_slew_relay`. The cause is unknown.
+Next: Collect the gate results. Ask Lingga whether to diagnose the relay on a copy of the checkpoint or run the capacitance swaps alone first. Keep the G6 layout unchanged.

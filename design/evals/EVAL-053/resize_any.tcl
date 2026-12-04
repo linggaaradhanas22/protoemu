@@ -46,6 +46,37 @@ foreach {name old new} $swaps {
     puts "Resized $name from $old to $new on [dict get $after [expr {[dict exists $after X] ? "X" : "Y"}]]"
 }
 
+if {[info exists ::env(SLEW_RELAY)] && $::env(SLEW_RELAY) ne ""} {
+    lassign $::env(SLEW_RELAY) driver sink net_name
+    set src [$block findInst $driver]
+    set dst [$block findInst $sink]
+    set net [$block findNet $net_name]
+    if {$src eq "NULL" || $dst eq "NULL" || $net eq "NULL" ||
+        [dict get [pin_nets $src] Y] ne $net_name ||
+        [dict get [pin_nets $dst] A] ne $net_name ||
+        [llength [$net getITerms]] != 2 || [llength [$net getBTerms]]} {
+        error "Expected the reported NAND-to-buffer connection before antenna repair"
+    }
+    lassign [$src getLocation] x y
+    set dbu [$block getDbUnitsPerMicron]
+    insert_buffer -load_pins [get_pins $sink/A] -buffer_cell sg13cmos5l_buf_4 \
+        -location [list [expr {$x / double($dbu) + 10.0}] [expr {$y / double($dbu)}]] \
+        -buffer_name eco_slew_relay -net_name eco_slew_relay_out
+    set relay [$block findInst eco_slew_relay]
+    if {$relay eq "NULL"} { error "OpenROAD did not create eco_slew_relay" }
+    set upstream [dict get [pin_nets $src] Y]
+    set downstream [dict get [pin_nets $dst] A]
+    set relay_pins [pin_nets $relay]
+    if {$upstream eq "" || $downstream eq "" || $upstream eq $downstream ||
+        [dict get $relay_pins A] ne $upstream || [dict get $relay_pins X] ne $downstream ||
+        [llength [[$block findNet $upstream] getITerms]] != 2 ||
+        [llength [[$block findNet $downstream] getITerms]] != 2} {
+        error "Unexpected relay topology: $driver/Y=$upstream, relay=$relay_pins, $sink/A=$downstream"
+    }
+    puts "Inserted $driver/Y -> eco_slew_relay -> $sink/A on $upstream and $downstream"
+    global_connect
+}
+
 detailed_placement -max_displacement {500 100}
 check_placement -verbose
 write_db $::env(TRIAL_DIR)/upsized.odb
