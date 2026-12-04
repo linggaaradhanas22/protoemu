@@ -1213,3 +1213,10 @@ Results: Netgen LVS passed with zero errors and Magic reported zero illegal over
 AI vs human: Lingga asked OpenCode to continue toward G6. OpenCode ran checks without modifying RTL, the layout, or the gate. Lingga has not approved candidate adoption.
 Problems: The canonical timing test has not been updated because the candidate is not adopted. The four-state pad failure and the remaining electrical violations are still recorded.
 Next: Collect Magic DRC and pad results. Review evidence for adopting the exact candidate before updating canonical test status or requesting G6 approval.
+
+## 2026-12-04: OpenCode (TASK-118 binary pad runner retry)
+Did: Fixed the Python import path in the binary gate-level runner after cocotb could not import the archived model package. Restarted the same pad test.
+Results: The earlier run built the simulator but did not execute the test. The retry is pending.
+AI vs human: OpenCode corrected the verification harness under Lingga's G6 request. No RTL, routed artifact, or gate status changed.
+Problems: The import error was a harness issue, not a design result. Magic DRC and the gate-level pad result are still open.
+Next: Record the completed results before making a candidate adoption recommendation.

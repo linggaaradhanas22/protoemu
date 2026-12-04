@@ -92,6 +92,7 @@ rtl|rtl-short|rtl-rc5|rtl-uart|rtl-trace|gates|gates-pins|baseline-pins|baseline
             timeout --kill-after=15s 35m bash -c '
                 set -e
                 cd "$1/test"
+                export PYTHONPATH="$1${PYTHONPATH:+:$PYTHONPATH}"
                 libdir=$(cocotb-config --lib-dir)
                 make SIM=verilator GATES=yes COCOTB_TEST_MODULES=test_system_pins \
                     COCOTB_TEST_FILTER=test_external_pin_interface \

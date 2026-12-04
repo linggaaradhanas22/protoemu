@@ -110,6 +110,8 @@ Run the full pin-interface test on the exact 100-buffer logical netlist, with ze
 bash design/evals/EVAL-052/verify.sh binary-pins "$base" "$period"
 ```
 
+Run `binary-pins.NAFqEa` built the gate-level executable, but cocotb could not import the archived `models` package. No test ran. The retry adds the sandbox root to `PYTHONPATH`; the test, simulator settings, and candidate netlist are unchanged.
+
 ### G6 readiness
 
 The strict-period extracted reports list no issues from `check_setup` at any of the three corners. The candidate passes the routed system timing check in the sandbox. The repository checker still lists `TEST-SYS-001` and its dependent `SPEC-PHY-001` because the candidate has not been adopted. Full final-netlist functional regression (`TEST-ACC-014`), Magic DRC, and the electrical issues remain separate from that timing result. Do not update the canonical test status or tag G6 on candidate-only evidence.
