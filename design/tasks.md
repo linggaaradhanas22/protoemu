@@ -932,3 +932,10 @@ Candidate `6c02296` passed lint, the standalone store proof, the composed reset 
 - Works on: CHG-029, EVAL-049, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
 The trial finished routing and extracted STA. Slow setup violations fell from 306 to 265, but worst slack fell from −1.650 ns to −1.738 ns. Keep standard CHG-029. The production RTL, constraints, and flow configuration did not change.
+
+### TASK-115 — Compare saved slow-corner timing checkpoints
+- Status: done
+- Owner: agent
+- Works on: EVAL-047, EVAL-048, CHG-029, CHG-030, SPEC-PHY-001
+- Blocked by: none
+Compared standard CHG-029 and both CHG-030 placements at the same post-global-route stage. The 55% placement improved worst estimated setup slack by 0.174 ns but lost 0.846 ns on the targeted `host.enabled`-to-fetch path. The 60% placement regressed on both. No detailed routing started.

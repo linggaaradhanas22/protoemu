@@ -1094,3 +1094,10 @@ Results: At typical corner, estimated setup/hold were +7.283/+0.287 ns at 60% de
 AI vs human: Lingga asked for suggestions. OpenCode inspected saved outputs; no routing run was launched or approved.
 Problems: The recurring cluster identifies a region, not its cause. Extracted CHG-030 timing is unknown.
 Next: Compare slow-corner estimates at the same stage and map the local markers to nets and pins before choosing any placement change.
+
+## 2026-12-04: Lingga + OpenCode (TASK-115 slow-corner checkpoint comparison)
+Did: Loaded the three saved post-global-route databases and ran slow-corner STA with identical saved constraints and the same global-route RC estimation method. Saved the probe, logs, and path reports.
+Results: CHG-029 estimated +1.619 ns worst setup and +2.991 ns from `host.enabled` to fetch. CHG-030 at 60% estimated +1.324 ns and +1.603 ns, respectively. At 55% it estimated +1.793 ns and +2.146 ns. EVAL-048 records the full comparison.
+AI vs human: Lingga approved the checkpoint comparison and started Docker. OpenCode ran the probe and recommended leaving detailed routing stopped. No RTL, constraints, or routing settings changed.
+Problems: CHG-029's extracted setup slack is −1.650 ns despite the positive estimate. CHG-030 still has no extracted timing. The checkpoints use different track reservations.
+Next: Keep standard CHG-029 as the measured baseline. Ask Lingga before starting another physical trial.

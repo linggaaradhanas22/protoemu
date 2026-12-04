@@ -109,3 +109,21 @@ bash design/evals/EVAL-048/probe_route.sh "$archive/protoemu-chg030.fyPLpJ/runs/
 ## Both runs stopped on December 2
 
 Lingga asked to stop both jobs. Neither reached extracted STA. The 60% run ended its initial detailed route at iteration 64 with 191 violations, then entered antenna repair and rerouted. The last completed pass of that reroute had 5,231 violations. The 55% run had 1,055 violations after iteration 51 and was stopped during iteration 52. Both run directories and logs remain under `runs/chg030/`. No jobs were restarted.
+
+## Slow-corner checkpoint comparison
+
+```sh
+bash design/evals/EVAL-048/compare_checkpoints.sh
+```
+
+The probe opened the saved post-global-route databases for CHG-029 `c4779f4` and the two CHG-030 `6c02296` placements. It used OpenROAD `dcf36133a369abc8f3c5e5738cd4d82e4903c0e0` from LibreLane `3.1.0.dev4`, the IHP `nom_slow_1p08V_125C` libraries, identical saved SDCs with a propagated 16.667 ns clock, and global-route parasitic estimates with Metal2–Metal4 tech LEF RC. The probe ran no router or extraction. CHG-029 used 30% track reservation; the CHG-030 checkpoints used 12%. This ranks the saved implementations, not the RTL change in isolation.
+
+| Checkpoint | Worst setup (ns) | Worst host-to-fetch setup (ns) | Worst hold (ns) | Worst setup path |
+|---|---:|---:|---:|---|
+| CHG-029 standard | +1.619208 | +2.991381 | +0.610463 | `core.fetch_instruction[0]` to `capture.slot[0].deadline[16]` |
+| CHG-030, 60% | +1.324246 | +1.602798 | +0.591196 | `host.stop_pending` to `core.fetch_instruction[10]` |
+| CHG-030, 55% | +1.792815 | +2.145521 | +0.587299 | `host.stop_pending` to `core.fetch_instruction[10]` |
+
+The targeted comparison checks `host.enabled` to all 19 surviving fetch instruction registers. Its worst endpoint is bit 23 for CHG-029 and bit 10 for both CHG-030 checkpoints. Estimated setup total negative slack was zero in all three. OpenSTA reported 248, 254, and 267 unannotated drivers, respectively, and no partially annotated drivers. See the [saved metrics](EVAL-048/checkpoint-timing.json). The full reports and logs are under `runs/chg030/sta-compare-029.823v5tcj/`, `runs/chg030/sta-compare-030-60.0nkxcc7n/`, and `runs/chg030/sta-compare-030-55.gxbkzost/`.
+
+Both CHG-030 placements made the targeted path worse by 1.389 ns and 0.846 ns, respectively. The 55% placement gained only 0.174 ns in worst overall estimated setup. CHG-029's own estimate is +1.619 ns, but its extracted slow-corner setup is −1.650 ns. The positive estimates do not establish 60 MHz. Keep standard CHG-029 as the measured baseline and leave both CHG-030 routes stopped.

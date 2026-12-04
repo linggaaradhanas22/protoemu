@@ -1,0 +1,28 @@
+{
+  "corner": "nom_slow_1p08V_125C",
+  "clock_period_ns": 16.667,
+  "parasitics": "estimated from saved global routes",
+  "checkpoints": {
+    "CHG-029": {
+      "overall_setup_slack_ns": 1.619208,
+      "host_to_fetch_setup_slack_ns": 2.991381,
+      "hold_slack_ns": 0.610463,
+      "setup_tns_ns": 0.0,
+      "unannotated_drivers": 248
+    },
+    "CHG-030-60": {
+      "overall_setup_slack_ns": 1.324246,
+      "host_to_fetch_setup_slack_ns": 1.602798,
+      "hold_slack_ns": 0.591196,
+      "setup_tns_ns": 0.0,
+      "unannotated_drivers": 254
+    },
+    "CHG-030-55": {
+      "overall_setup_slack_ns": 1.792815,
+      "host_to_fetch_setup_slack_ns": 2.145521,
+      "hold_slack_ns": 0.587299,
+      "setup_tns_ns": 0.0,
+      "unannotated_drivers": 267
+    }
+  }
+}
