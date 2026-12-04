@@ -1276,3 +1276,10 @@ Results: Fresh extraction passed 60 MHz timing at all three corners. Worst setup
 AI vs human: Lingga approved the dedicated CHG-031 ECO. OpenCode recorded the evidence and paused after the second relay failure. No gate or submission decision changed.
 Problems: The route still has capacitance, slew, and fanout violations. Both relay attempts stopped before routing. The second attempt found no instance named `eco_slew_relay`. The cause is unknown.
 Next: Collect the gate results. Ask Lingga whether to diagnose the relay on a copy of the checkpoint or run the capacitance swaps alone first. Keep the G6 layout unchanged.
+
+## 2026-12-05: Lingga + OpenCode (TASK-122 relay diagnosis)
+Did: Probed a copy of the 89-buffer checkpoint. Fixed the relay lookup to use its connected pins. Checked placement on a second copy before starting a new route.
+Results: OpenROAD inserted `eco_slew_relay10865`, not the bare base name `eco_slew_relay`. The relay and eight capacitance swaps passed placement checks. The earlier `chg031c` netlist passed the full four-state acceptance replay.
+AI vs human: Lingga delegated the choice of next step. OpenCode chose the isolated probe before rerouting. The G6 baseline and gate statuses did not change.
+Problems: Extracted results for `electrical.eeEVcP` are pending. The diagnostic acceptance pass belongs only to the earlier route, which misses setup timing. Fanout remains open.
+Next: Collect the extracted results and the exact 89-buffer gate results. Check fanout separately. Keep G7 open until one candidate passes all required checks.

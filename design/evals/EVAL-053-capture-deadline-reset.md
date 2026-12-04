@@ -127,7 +127,9 @@ bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/ru
 
 The routed trial `electrical.ARgGqC` uses the CHG-031 post-CTS database and configuration. The baseline fanout report has 334 clock-leaf entries and 16 other entries at each corner. Buffer upsizing does not by itself fix fanout.
 
-Verilator lint and the focused Icarus checks passed on `7dd55ca`: capture ownership, external pins and paired reset. The results are in `runs/worktrees/protoemu-chg031/test/sim_build/chg031-focused/results.xml`. These are RTL checks. The gate-level acceptance replay `acceptance.GqmWK4` uses the earlier `chg031c` route for diagnosis, not the 89-buffer trial.
+Verilator lint and the focused Icarus checks passed on `7dd55ca`: capture ownership, external pins and paired reset. The results are in `runs/worktrees/protoemu-chg031/test/sim_build/chg031-focused/results.xml`. These are RTL checks.
+
+The gate-level acceptance replay `acceptance.GqmWK4` passed all cases at 10.639233 ms, with exit status 0 and one pass in `test/results.xml`. It exercised UART TX and RX, SPI, I2C, reload, and reset. This pass applies only to the earlier `chg031c` route. Its logical netlist SHA-256 is `4d0be6293636110d300576c2ec98e187148a42ec4a9d89cdbaefd9fe71e0effa`. That route misses setup timing, and this result does not pass `TEST-ACC-014` on the submission netlist.
 
 The [reset proof summary](EVAL-053/chg031-reset-proof.txt) records `prove_reset.sh` on `7dd55ca`. The program and payload lemmas, reset convergence, and the composed proof all passed. The composed base case and induction finished in 137 s. This proof covers RTL state independence, not the mapped pad trace.
 
@@ -160,16 +162,18 @@ bash design/evals/EVAL-053/gate_pins.sh g6-verified "$r" "$ref"
 bash design/evals/EVAL-053/acceptance.sh 7dd55ca "$r" "$ref"
 ```
 
-## Residual capacitance and slew trial stopped
+## Residual capacitance and slew repair
 
-The follow-up uses the 89-buffer pre-route checkpoint. It upsizes the eight remaining capacitance offenders and attempts to insert a `buf_4` between `_44631_/Y` and `_44632_/A`. Both attempts stopped before producing an ECO database or starting routing.
+The follow-up uses the 89-buffer pre-route checkpoint. It upsizes the eight remaining capacitance offenders and inserts a `buf_4` between `_44631_/Y` and `_44632_/A`. The first two attempts stopped before producing an ECO database or starting routing.
 
 | Trial | Stop reason in `console.log` |
 |---|---|
 | `electrical.yZJjqt` | `Relay connectivity does not match the intended serial buffer` |
 | `electrical.RmLVNg` | `OpenROAD did not create eco_slew_relay` |
 
-The second attempt checked actual connectivity instead of assuming which side would retain the original net name. It did not find the relay under the requested instance name. The log does not establish whether OpenROAD inserted a cell under a different name or inserted no cell. No results from these trials replace the extracted 89-buffer results.
+With Lingga's go-ahead, a probe on a copy of the checkpoint reproduced the lookup failure and found its cause. OpenROAD treats `-buffer_name` as a base name and adds a unique suffix. The probe (`relay-probe.7Koeno`) showed exactly one new instance, `eco_slew_relay10865`. Its input is on `_13408_` with `_44631_/Y`, and its output is on `eco_slew_relay_out10865` with `_44632_/A`.
+
+The corrected script checks the actual pins on both nets instead of looking for an exact instance name. On another copy (`relay-check.MWQkZV`), the eight swaps and relay passed placement checks. The relay was placed at (490.560, 234.360) µm with VDD on `VPWR` and VSS on `VGND`. The probe did not modify the source checkpoint. The same repair started a fresh route and extraction in `electrical.eeEVcP`. The placement check does not establish extracted electrical or timing results.
 
 ```sh
 source scripts/env.sh
@@ -181,4 +185,4 @@ SLEW_RELAY='_44631_ _44632_ _13408_' \
   "$base/src/config_merged.json"
 ```
 
-Pause after the second failure. The recommended next step is an isolated OpenROAD probe on a copy of the pre-route database. Compare the connected pins and instance names before and after insertion. Do not reroute until the probe confirms the intended topology. Treat clock and non-clock fanout as a separate repair. Rerun timing, electrical, four-state acceptance, and physical sign-off checks on the exact selected layout and netlist.
+Check the fresh timings and electrical results against the 89-buffer route. Treat fanout as a separate repair. The 89-buffer fast report shows 334 of 335 clock leaves over the limit, with 10 to 18 loads on each violating leaf. The 11 other violations consist of seven nets with nine loads and four with eleven. The CTS log reports a clustering size of eight, but the routed leaf fanout exceeds eight. Check actual pin counts on any new tree rather than relying on the reported clustering size. On the selected layout and netlist, rerun timing, electrical checks, the four-state pad test, acceptance, and physical sign-off checks.

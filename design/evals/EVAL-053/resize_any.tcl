@@ -59,21 +59,29 @@ if {[info exists ::env(SLEW_RELAY)] && $::env(SLEW_RELAY) ne ""} {
     }
     lassign [$src getLocation] x y
     set dbu [$block getDbUnitsPerMicron]
-    insert_buffer -load_pins [get_pins $sink/A] -buffer_cell sg13cmos5l_buf_4 \
+    set inserted [insert_buffer -load_pins [get_pins $sink/A] -buffer_cell sg13cmos5l_buf_4 \
         -location [list [expr {$x / double($dbu) + 10.0}] [expr {$y / double($dbu)}]] \
-        -buffer_name eco_slew_relay -net_name eco_slew_relay_out
-    set relay [$block findInst eco_slew_relay]
-    if {$relay eq "NULL"} { error "OpenROAD did not create eco_slew_relay" }
+        -buffer_name eco_slew_relay -net_name eco_slew_relay_out]
+    if {$inserted eq "NULL" || $inserted eq ""} { error "OpenROAD did not insert a relay" }
     set upstream [dict get [pin_nets $src] Y]
     set downstream [dict get [pin_nets $dst] A]
-    set relay_pins [pin_nets $relay]
     if {$upstream eq "" || $downstream eq "" || $upstream eq $downstream ||
-        [dict get $relay_pins A] ne $upstream || [dict get $relay_pins X] ne $downstream ||
         [llength [[$block findNet $upstream] getITerms]] != 2 ||
-        [llength [[$block findNet $downstream] getITerms]] != 2} {
+        [llength [[$block findNet $downstream] getITerms]] != 2 ||
+        [llength [[$block findNet $upstream] getBTerms]] ||
+        [llength [[$block findNet $downstream] getBTerms]]} {
+        error "Unexpected relay nets: $driver/Y=$upstream, $sink/A=$downstream"
+    }
+    # OpenROAD adds a unique suffix to -buffer_name. Read the relay from the new connection.
+    foreach term [[$block findNet $upstream] getITerms] {
+        if {[$term getInst] ne $src} { set relay [$term getInst] }
+    }
+    set relay_pins [pin_nets $relay]
+    if {[[$relay getMaster] getName] ne "sg13cmos5l_buf_4" ||
+        [dict get $relay_pins A] ne $upstream || [dict get $relay_pins X] ne $downstream} {
         error "Unexpected relay topology: $driver/Y=$upstream, relay=$relay_pins, $sink/A=$downstream"
     }
-    puts "Inserted $driver/Y -> eco_slew_relay -> $sink/A on $upstream and $downstream"
+    puts "Inserted $driver/Y -> [$relay getName] -> $sink/A on $upstream and $downstream"
     global_connect
 }
 
