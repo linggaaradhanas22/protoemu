@@ -1,0 +1,29 @@
+nom_fast_1p32V_m40C
+max slew: 0
+max capacitance: 51
+  fanout397/X (sg13cmos5l_buf_1), net net397: 0.403592 vs 0.300000, slack -0.103592
+max fanout: 344
+  clkbuf_leaf_87_clk/X (sg13cmos5l_buf_8), net clknet_leaf_87_clk: 19 vs 8, slack -11
+  Cap drivers: sg13cmos5l_buf_1=51
+nom_slow_1p08V_125C
+  _34268_/S0 (sg13cmos5l_mux4_1), net net397: 2.601868 vs 2.507400, slack -0.094468; driver fanout397/X (sg13cmos5l_buf_1)
+  _34350_/S0 (sg13cmos5l_mux4_1), net net397: 2.601727 vs 2.507400, slack -0.094327; driver fanout397/X (sg13cmos5l_buf_1)
+  _34269_/S0 (sg13cmos5l_mux4_1), net net397: 2.601508 vs 2.507400, slack -0.094108; driver fanout397/X (sg13cmos5l_buf_1)
+  _34273_/S0 (sg13cmos5l_mux4_1), net net397: 2.592312 vs 2.507400, slack -0.084912; driver fanout397/X (sg13cmos5l_buf_1)
+  _33178_/S0 (sg13cmos5l_mux4_1), net net397: 2.574010 vs 2.507400, slack -0.066610; driver fanout397/X (sg13cmos5l_buf_1)
+  _33462_/S0 (sg13cmos5l_mux4_1), net net397: 2.565752 vs 2.507400, slack -0.058351; driver fanout397/X (sg13cmos5l_buf_1)
+  _32854_/S0 (sg13cmos5l_mux4_1), net net397: 2.557085 vs 2.507400, slack -0.049685; driver fanout397/X (sg13cmos5l_buf_1)
+max slew: 7
+  _34268_/S0 (sg13cmos5l_mux4_1), net net397: 2.601868 vs 2.507400, slack -0.094468
+max capacitance: 42
+  fanout397/X (sg13cmos5l_buf_1), net net397: 0.394829 vs 0.300000, slack -0.094829
+max fanout: 344
+  clkbuf_leaf_87_clk/X (sg13cmos5l_buf_8), net clknet_leaf_87_clk: 19 vs 8, slack -11
+  Cap drivers: sg13cmos5l_buf_1=42
+nom_typ_1p20V_25C
+max slew: 0
+max capacitance: 44
+  fanout397/X (sg13cmos5l_buf_1), net net397: 0.398460 vs 0.300000, slack -0.098460
+max fanout: 344
+  clkbuf_leaf_87_clk/X (sg13cmos5l_buf_8), net clknet_leaf_87_clk: 19 vs 8, slack -11
+  Cap drivers: sg13cmos5l_buf_1=44

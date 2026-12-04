@@ -953,3 +953,10 @@ Upsized seven buffers on an isolated post-CTS checkpoint and finished routing an
 - Works on: CHG-029, EVAL-050, EVAL-051, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
 The screened 100-buffer variant routed cleanly. Fresh extracted STA at 16.6666 ns gave +0.138 ns worst setup and +0.102 ns worst hold with zero setup or hold violations across three corners. Electrical checks and full candidate sign-off remain open. No tracked RTL or constraints changed.
+
+### TASK-118 — Verify the timing-passing CHG-029 candidate
+- Status: doing
+- Owner: agent
+- Works on: CHG-029, EVAL-051, EVAL-052, SPEC-PHY-001, TEST-SYS-001
+- Blocked by: none
+Check Magic DRC, Netgen LVS, electrical reports, and regression on the exact routed candidate. Do not alter the layout or adopt the candidate.

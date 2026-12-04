@@ -1122,3 +1122,10 @@ Results: All three corners passed setup and hold. Worst slack was +0.138 ns for 
 AI vs human: OpenCode verified and recorded the candidate result under Lingga's timing-closure request. Lingga has not approved adoption or a gate change. No tracked RTL or flow constraints changed.
 Problems: Seven slow-corner slew violations and capacitance violations remain. No full candidate sign-off or regression has run.
 Next: Preserve the routed candidate for electrical review, Magic DRC, Netgen LVS, and regression.
+
+## 2026-12-04: Lingga + OpenCode (TASK-118 candidate verification started)
+Did: Identified the exact routed layout by checksum. Started the physical checks, full RTL regression, and pin-level gate simulation in separate output directories. Mapped electrical violations to routed nets and cells.
+Results: All seven slow-corner slew violations trace to `fanout397`, the same buffer with the largest capacitance overage. The candidate still passes extracted setup and hold.
+AI vs human: Lingga approved continuing verification. OpenCode ran checks without changing the layout or the production flow.
+Problems: Icarus did not drive timing-check signals in the installed flop models. The retry uses a separate zero-delay model copy. Final physical and simulation results are pending.
+Next: Record the completed check results before proposing candidate adoption or electrical repair.
