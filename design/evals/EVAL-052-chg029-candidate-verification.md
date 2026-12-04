@@ -75,7 +75,24 @@ python3 design/evals/EVAL-052/trace_pad.py "$trace/test/gate_level_netlist.v" "$
 "$ICARUS_BIN_DIR/vvp" "$trace/deadline-x.vvp"
 ```
 
-Next, verify at the mapped-netlist level that reset and a valid arm make observable behavior independent of arbitrary initial capture state. Keep the timing-passing layout unchanged until that evidence shows whether any RTL or synthesis change is necessary. Do not force unknowns to zero or waive the pin test.
+### Binary proof of the failing arm event
+
+The RTL replay of `TEST-SYS-014` passed (Icarus 12.0, seed 1796368754, run `rtl-trace.qNszxZ`). At 642424.999 ns it accepted the slot 0 SAMPLE arm and loaded deadline 38554. The 100-buffer candidate has the same logical connectivity and binary cell functions as the standard netlist, after excluding physical-only cells. This lets the proof use the standard run's pre-edge values as a snapshot for the candidate. The SAT log is in `capture-arm-proof-final/proof.log` under the trial directory.
+
+The proof checks that the six slot state/guard flops and eight previous-pin flops receive `rst_n` through non-inverting buffers. It then extracts the candidate's combinational logic feeding the 24 slot 0 deadline flops and both slot 0 state flops. At the captured pre-arm edge, it leaves all old deadline bits, the other inactive slot 0 fields in the cone, and all unknown register values free to take either binary value. It holds the remaining pre-edge values to the trace. Yosys 0.33 with the typical IHP Liberty models proves that the 5,445-gate cone always enters `ARMED` and loads 38554, over 100 free bits. The solver rejected an intentionally wrong deadline of 38555.
+
+```sh
+bash design/evals/EVAL-052/verify.sh rtl-trace "$base" "$period"
+# Set rtl to the new rtl-trace directory printed by verify.sh.
+candidate="$BUILD_DIR/chg029/fetch-resize.Pl3oz4/run/final"
+liberty=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["CELL_LIBS"]["*_typ_1p20V_25C"][0])' "$base/resolved.json")
+python3 design/evals/EVAL-052/prove_capture_arm.py "$base"/final/nl/*.nl.v \
+  "$candidate"/nl/*.nl.v design/evals/EVAL-051/standard-top120-buf4.swaps \
+  "$trace/test/pad-window.vcd" "$rtl/test/capture-rtl.vcd" "$liberty" \
+  "$BUILD_DIR/chg029/fetch-resize.Pl3oz4/capture-arm-proof-new"
+```
+
+This proves the mapped state and deadline load for this arm snapshot. It does not prove all post-reset sequences or compare subsequent capture and pad outputs. Keep the timing-passing layout unchanged. The next check should compare observable outputs through the subsequent capture and pad-update sequence without masking unknowns. The full gate-level pin test remains open.
 
 ## RTL regression retries
 

@@ -1199,3 +1199,10 @@ Results: Two deadline bits stayed unknown across the capture arm edge. The unkno
 AI vs human: Lingga approved the waveform investigation. OpenCode added diagnostic tooling and recorded the results without altering RTL, routed netlists, PDK models, or gate status.
 Problems: The full gate-level pin test still fails. The isolated result does not prove independence from arbitrary startup state across the mapped design. Physical checks remain open.
 Next: Check startup-state independence on the mapped capture logic before changing RTL or waiving a test.
+
+## 2026-12-04: Lingga + OpenCode (TASK-118 capture arm proof)
+Did: Replayed the pad test on CHG-029 RTL. Checked the reset wiring of the mapped slot control and previous-pin flops. Used the recorded arm inputs to prove the candidate's mapped next state and deadline against the RTL.
+Results: The RTL pad test passed. The mapped cone always entered ARMED and loaded deadline 38554 over 100 free bits, including all 24 old deadline bits. A deliberately wrong deadline failed the proof.
+AI vs human: Lingga approved the mapped check. OpenCode built and ran the proof without modifying the design or physical outputs.
+Problems: The proof covers one arm edge only. Later capture and pad behavior, Magic DRC, and Netgen LVS remain open.
+Next: Extend the check through the capture and pad-update sequence before changing RTL or the test.

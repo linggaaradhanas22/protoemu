@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh"
 cd "$PROTOEMU_ROOT"
 
-mode=${1:?pass physical, rtl, rtl-short, rtl-rc5, rtl-uart, gates, gates-pins, baseline-pins, or baseline-trace}
+mode=${1:?pass physical, rtl, rtl-short, rtl-rc5, rtl-uart, rtl-trace, gates, gates-pins, baseline-pins, or baseline-trace}
 reference=$(realpath "${2:?pass the standard CHG-029 run directory}")
 period=$(realpath "${3:?pass the EVAL-051 period recheck directory}")
 cmp design/evals/EVAL-051/candidate-metrics.json "$period/final/metrics.json"
@@ -32,7 +32,7 @@ physical)
     tail -25 "$trial/console.log"
     exit "$status"
     ;;
-rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins|baseline-trace)
+rtl|rtl-short|rtl-rc5|rtl-uart|rtl-trace|gates|gates-pins|baseline-pins|baseline-trace)
     git archive c4779f4 src sw models test scripts info.yaml | tar -xC "$trial"
     git archive cb6324c test/test_system_timing.py | tar -xC "$trial"
     mkdir -p "$trial/reports/harden/20261204_candidate"
@@ -49,6 +49,13 @@ rtl|rtl-short|rtl-rc5|rtl-uart|gates|gates-pins|baseline-pins|baseline-trace)
                 limit=60m
                 ;;
             rtl-uart) sim_args=(SIM=verilator COCOTB_TEST_FILTER=test_uart_rx_tolerance) ;;
+            rtl-trace)
+                cp design/evals/EVAL-052/rtl_capture_trace.v "$trial/test/rtl_capture_trace.v"
+                sim_args=(SIM=icarus COCOTB_TEST_FILTER=test_external_pin_interface
+                    COCOTB_RANDOM_SEED=1796368754 FST=)
+                sim_args+=("CUSTOM_COMPILE_DEPS=$trial/test/rtl_capture_trace.v"
+                    "COMPILE_ARGS+=-srtl_capture_trace $trial/test/rtl_capture_trace.v")
+                ;;
         esac
         timeout --kill-after=15s "$limit" bash "$trial/scripts/sim.sh" "${sim_args[@]}" COCOTB_PLUSARGS=+NO_WAVES \
             > "$trial/console.log" 2>&1 || status=$?
