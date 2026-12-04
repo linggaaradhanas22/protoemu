@@ -86,3 +86,13 @@ python3 design/evals/EVAL-053/screen.py \
 ```
 
 `chg031e` reruns the full flow with `PL_RESIZER_FIX_HOLD_FIRST=True` and a 0.15 ns setup margin, then applies the matching timing and electrical swaps and enables the post-GRT resizer and design repair. This gives the setup repair a chance to see the hold delays instead of adding them afterward.
+
+## Hold-first trial
+
+`chg031e` applied `PL_RESIZER_FIX_HOLD_FIRST=True`, a 0.15 ns setup margin, and the post-GRT resizer and design repair. The resolved configuration confirms the settings. Its extracted result is identical to `chg031d`: slow setup ?0.848907 ns with 36 endpoints, hold positive, two slow slew violations and 34 to 36 cap violations. The hold delay `hold10850` remains on the failing path. The flow's resizers do not remove it because the same path is hold-critical at the fast corner.
+
+The CHG-031 route therefore needs the same kind of dedicated buffer ECO that closed the standard CHG-029 route (EVAL-051), with setup and hold scored together. The fixed-RC screen reached ?0.068511 ns, so the remaining gap is small but not reachable by setup-only buffer upsizes.
+
+## Final acceptance on the G6 netlist
+
+`bash design/evals/EVAL-053/acceptance.sh g6-verified runs/adopted/eval-051 "$HOME/protoemu-chg029.gt9ZO0/runs/chg029"` reached 3.4636 ms and then failed on an unknown pad value. This is the same four-state cone, reached later in the sequence. The acceptance harness is correct; the G6 netlist cannot pass it. The CHG-031 netlist must be used for TEST-ACC-014.
