@@ -3,8 +3,8 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-04 (TASK-119 G6 checker reports MET)
-**Current stage:** G6 (integration and system verification), awaiting Lingga's approval.
+**Last updated:** 2026-12-04 (TASK-120 Lingga approved G6)
+**Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
 
@@ -17,7 +17,7 @@ The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 3
 | G3 | Architecture decided | ✅ Approved by Lingga; ARCH-B selected in DEC-001 | `g3-arch` | `--gate G3` |
 | G4 | Micro-architecture agreed | ✅ Reapproved by Lingga after the decision review and EVAL-025 | `g4-uarch-r2` (prior `g4-uarch`) | `--gate G4` |
 | G5 | RTL + unit tests | ✅ Approved by Lingga; 7 of 7 blocks implemented, 8 of 8 unit tests passing | `g5-rtl` | `--gate G5` |
-| G6 | System verified | ⏳ Checker reports MET. Awaiting Lingga's approval. | `g6-verified` | `--gate G6` |
+| G6 | System verified | ✅ Approved by Lingga on the exact EVAL-051 candidate | `g6-verified` | `--gate G6` |
 | G7 | Sign-off: precheck + write-up | ⏳ | `g7-submit` | `--gate G7` |
 
 What each gate needs (the checker tests these; Lingga also reviews the content):
@@ -38,15 +38,15 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Ask Lingga to approve G6 on the exact adopted EVAL-051 layout. Do not tag G6 or start G7 before approval.
-2. Preserve the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md) and leave [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Keep the four-state pad failure, electrical violations, and final-netlist acceptance regression open.
+1. Run the four-state pad, electrical and final-netlist acceptance checks on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md).
+2. Preserve the route and leave [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Do not submit or waive any final sign-off check.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **G6 approval:** The checker reports `MET`, with zero errors and the two existing history warnings. Approving G6 does not approve final sign-off or waive any open check.
+- **Final sign-off:** Lingga approved G6, not G7. The four-state pad failure, electrical violations and TEST-ACC-014 remain open.
 - **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.
 - **CHG-019 candidate:** The [standalone trial](evals/EVAL-031-local-flush.md) failed setup at −3.072 ns with 1,116 violating endpoints. Its RTL changes are inherited by the adopted CHG-029 RTL, but its route was not adopted.
 - **Physical repair on CHG-019:** [EVAL-036](evals/EVAL-036-post-global-route-repair.md) recovered 0.700 ns, but slow setup is still −2.372 ns with 1,106 violating endpoints. The worst path crosses a core wait-target comparison.

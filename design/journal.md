@@ -1248,3 +1248,10 @@ Results: The 28 fresh Icarus passes and two preserved Verilator passes cover all
 AI vs human: OpenCode checked and recorded the evidence. Lingga approved candidate adoption only. G6 remains unapproved and untagged.
 Problems: Final sign-off remains open. The four-state pad failure, electrical violations, and TEST-ACC-014 are not waived. CHG-030 remains stopped.
 Next: Ask Lingga to approve G6 on the adopted EVAL-051 layout.
+
+## 2026-12-04: Lingga + OpenCode (TASK-120 G6 approval)
+Did: Reran the G6 checker and recorded Lingga's approval on the exact adopted EVAL-051 candidate.
+Results: G6 is MET with zero errors and two existing history warnings. The approved snapshot is tagged `g6-verified`.
+AI vs human: Lingga approved G6 and requested the outstanding tests. OpenCode recorded the approval and tag. Lingga did not approve final sign-off or submission.
+Problems: The four-state pad failure, electrical violations and TEST-ACC-014 remain open. CHG-030 remains stopped.
+Next: Run the outstanding checks on the unchanged route and mapped netlist under TASK-121.

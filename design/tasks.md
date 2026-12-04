@@ -969,3 +969,17 @@ The split candidate regression passed all 30 checks. Magic DRC, Netgen LVS, and 
 - Works on: CHG-029, TEST-INT-001, TEST-INT-002, TEST-UNIT-004, SPEC-PHY-001, TEST-SYS-001
 - Blocked by: none
 Check the canonical regression and run the G6 checker. The fresh Icarus run passed 28 checks. The two preserved Verilator runs account for the remaining checks on the identical RTL. The checker reports `MET` with zero errors and two existing warnings. Lingga's approval is still required.
+
+### TASK-120 — Record G6 approval
+- Status: done
+- Owner: agent
+- Works on: CHG-029, TEST-SYS-001
+- Blocked by: none
+Lingga approved G6 on the exact 100-buffer EVAL-051 candidate. Record the approval and tag the approved snapshot. G7 remains open.
+
+### TASK-121 — Run the outstanding checks on the G6 netlist
+- Status: doing
+- Owner: agent
+- Works on: EVAL-052, TEST-ACC-014, TEST-SYS-014
+- Blocked by: none
+Check the exact archived route and mapped netlist. Rerun the four-state pad test and extracted electrical checks. Exercise the required acceptance scenarios. Record failures and missing coverage separately from passes. Do not alter the layout or waive a check.
