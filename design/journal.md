@@ -1227,3 +1227,10 @@ Results: Magic DRC finished with zero errors and exit status 0. Magic DRC and Ne
 AI vs human: OpenCode recorded results of the checks run under Lingga's G6 request. No adoption or gate change was made.
 Problems: Electrical violations and the four-state pad failure remain open. The binary pad retry has not reported a result in this session.
 Next: Record the binary pad result and present the exact candidate for adoption review without claiming full sign-off.
+
+## 2026-12-04: OpenCode (TASK-118 binary gate-level pad pass)
+Did: Verified the binary pad runner's exit status, three XML reports, and candidate netlist hash.
+Results: The full pin-interface test passed on the exact candidate for seeds 17, 109, and 271. The G6 checker still lists canonical TEST-SYS-001 and its dependent SPEC-PHY-001 as open.
+AI vs human: OpenCode recorded the result of the verification Lingga authorized. No candidate adoption, test status change, or gate approval was made.
+Problems: The four-state pad result, slew and capacitance violations, and full final-netlist acceptance regression remain open.
+Next: Ask Lingga whether to adopt the exact candidate for G6 verification, separately from final sign-off.

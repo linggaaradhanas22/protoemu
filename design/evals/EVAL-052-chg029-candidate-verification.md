@@ -112,6 +112,8 @@ bash design/evals/EVAL-052/verify.sh binary-pins "$base" "$period"
 
 Run `binary-pins.NAFqEa` built the gate-level executable, but cocotb could not import the archived `models` package. No test ran. The retry adds the sandbox root to `PYTHONPATH`; the test, simulator settings, and candidate netlist are unchanged.
 
+The retry (`binary-pins.Xoujue`) exited 0. Each of the three XML reports contains one passing `test_external_pin_interface` result with no skips. Each run completed 8.7223 ms of simulated time. Wall time was 1262.73 s for seed 17, 1587.90 s for seed 109, and 1988.43 s for seed 271. The netlist hash in the run matches `candidate.sha256`. All three binary startup samples passed the full pad rotation and release-edge test. This supports the X-pessimism diagnosis for the reported failure but is not an exhaustive startup proof or a pass of the four-state run.
+
 ### G6 readiness
 
 The strict-period extracted reports list no issues from `check_setup` at any of the three corners. The candidate passes the routed system timing check in the sandbox. The repository checker still lists `TEST-SYS-001` and its dependent `SPEC-PHY-001` because the candidate has not been adopted. Magic DRC and LVS passed, but the electrical issues and full final-netlist functional regression (`TEST-ACC-014`) remain open. Do not update the canonical test status or tag G6 on candidate-only evidence.
