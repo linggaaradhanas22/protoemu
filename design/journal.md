@@ -1157,3 +1157,10 @@ Results: Both failed `TEST-SYS-014` with an unknown `uio_out` bit at 642716.67 n
 AI vs human: OpenCode recorded the comparison under Lingga's verification request. No extra run was launched and no design or gate status changed.
 Problems: The source of the unknown bit is not established. Physical sign-off and the split RTL results remain open.
 Next: Ask Lingga before running a narrow waveform trace on the standard netlist or restarting physical checks separately.
+
+## 2026-12-04: OpenCode (TASK-118 split UART RX result)
+Did: Verified the dedicated Verilator UART RX job's exit status and cocotb result.
+Results: All 810 UART RX tolerance cases passed across five baud rates on CHG-029 RTL.
+AI vs human: OpenCode recorded the result from the verification Lingga approved. No additional jobs were started and no design or gate status changed.
+Problems: The UART pass does not resolve the gate-level pad failure or complete physical sign-off.
+Next: Collect the remaining split RTL result. Wait for Lingga's approval before further gate-level or physical checks.

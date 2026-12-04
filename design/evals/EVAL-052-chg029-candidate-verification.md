@@ -52,3 +52,5 @@ The isolated candidate run (`gates-pins.RuhOzB`) and the standard-netlist contro
 ## RTL regression retries
 
 The first Icarus run (`rtl.AndX2j`) passed the first seven tests and timed out in the UART RX tolerance sweep. The Verilator rerun (`rtl.2QpKsK`) passed that sweep, but failed the untouched-instance assertion in `TEST-SYS-003`: the test expects an undriven clock and reset to be unknown, while Verilator resolves them. Icarus passed that same assertion and test. The Verilator run then timed out during the RC5 test. The revised commands split coverage between Icarus for 29 tests and Verilator for the UART RX tolerance sweep, as recommended for that sweep in `test/README.md`. Neither timed-out run counts as a complete regression.
+
+The dedicated Verilator job (`rtl-uart.L4YkVj`, seed 1796368887) passed `test_uart_rx_tolerance` with exit status 0. All 810 baud-error and start-phase combinations passed, 162 at each of the five baud rates. This is the UART portion of the split RTL regression, not a gate-level result or a full regression pass.

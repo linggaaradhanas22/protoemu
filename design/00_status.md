@@ -39,7 +39,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 
 ## Next tasks
 1. Preserve the [EVAL-051](evals/EVAL-051-extracted-rc-buffer-sweep.md) routed candidate. Leave the [CHG-030](evals/EVAL-048-predecoded-program-read.md) trials stopped.
-2. Collect the split RTL results for [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md). Ask Lingga before tracing the shared gate-level pad failure or running Magic DRC and Netgen LVS separately. Review `fanout397` if an electrical repair is needed.
+2. Collect the Icarus portion of [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md); the separate Verilator UART RX sweep passed. Ask Lingga before tracing the shared gate-level pad failure or running Magic DRC and Netgen LVS separately. Review `fanout397` if an electrical repair is needed.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
@@ -65,7 +65,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-029 fetch buffer sizing:** [EVAL-050](evals/EVAL-050-chg029-fetch-buffer-sizing.md) reduced failing endpoints to 130 and recovered 0.510 ns on the original worst path to fetch bit 18. Fetch bit 1 became the worst endpoint at −1.687 ns. Hold, routing DRC, and antenna checks passed. The variant does not meet 60 MHz.
 - **CHG-029 100-buffer candidate:** Fresh extracted STA at 16.6666 ns has +0.138 ns worst setup and +0.102 ns worst hold. All three corners pass setup and hold. Routing DRC and antenna checks passed. Seven slow-corner slew violations, capacitance violations, and full sign-off remain open.
 - **CHG-029 electrical review:** All seven slow-corner slew violations occur on mux select pins driven by `fanout397`. This driver also has the highest capacitance overage. The verified layout has not been modified.
-- **CHG-029 verification:** Gate-level smoke passed. The isolated `TEST-SYS-014` failed at the same simulation time on both the standard and resized netlists because `uio_out` contained an unknown bit. The cause remains open. The two complete-suite attempts timed out; the RTL suite is now split by simulator. See [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md).
+- **CHG-029 verification:** The split RTL UART RX sweep passed all 810 cases in Verilator. The remaining split RTL results are open. Gate-level smoke passed, but the isolated `TEST-SYS-014` failed at the same simulation time on both netlists because `uio_out` contained an unknown bit. The cause remains open. See [EVAL-052](evals/EVAL-052-chg029-candidate-verification.md).
 - **CHG-029 physical checks:** Stream-out completed. The 40-minute cap stopped Magic DRC before it returned a result. Netgen LVS did not run. OpenROAD routing DRC passed earlier, but full physical verification is open.
 - **CHG-030 candidate:** Both runs were stopped at Lingga's request. The 60% run ended its initial detailed route with 191 violations and was stopped during the antenna-repair reroute. The 55% run was stopped during iteration 52, with 1,055 violations at the end of iteration 51. Neither produced extracted timing.
 - **CHG-030 checkpoint timing:** [EVAL-048](evals/EVAL-048-predecoded-program-read.md#slow-corner-checkpoint-comparison) found worse slow-corner estimates on `host.enabled` to fetch in both placements. The 55% placement gained only 0.174 ns in worst overall setup. Extracted timing and the source of the local DRC cluster remain unknown. No further routing is recommended on this evidence.
