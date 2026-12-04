@@ -44,3 +44,21 @@ bash scripts/sim.sh SIM=icarus COCOTB_TEST_MODULES=test_gate_acceptance \
 `chg031a` restarted the clock tree from scratch and stopped before the post-CTS resizer, then applied the 100 timing swaps. Setup passed at all corners, but hold failed at the fast corner at ?0.132138 ns with 4,055 violations and at typical at ?0.069661 ns with 17. The adopted EVAL-051 route reused the standard run's resized clock tree, so it did not show this. Max slew was two at slow; max capacitance was 46, 42 and 38. The strict-period recheck could not load its saved state because the hierarchical JSON view was gone.
 
 A second trial (`chg031b`) runs the standard flow through global routing, so the post-CTS resizer sets hold before any swap. It then applies all 151 upsizes (100 timing, 51 electrical) and reroutes at 16.6666 ns.
+
+## Routed trial
+
+`chg031b` ran the standard flow through global routing, so the post-CTS resizer set hold, then applied 151 upsizes and rerouted at 16.6666 ns. It completed with zero setup and hold violations:
+
+| Corner | Worst setup (ns) | Worst hold (ns) |
+|---|---:|---:|
+| Fast | +9.701085 | +0.102051 |
+| Typical | +6.098360 | +0.280437 |
+| Slow | +0.038089 | +0.598311 |
+
+Max capacitance was 13 fast, 9 typical and 8 slow. Max slew was two at slow on the cone driven by `_37270_/Y` (`nor4_1`) into a flop data pin. Every cap offender was a `sg13cmos5l_buf_1`. A second repair pass upsizes those 13 buffers and the `nor4_1` driver, then reroutes. The 151-swap database is the input, so the timing and reset changes stay together.
+
+```sh
+RESIZE_SCRIPT=$PWD/design/evals/EVAL-053/resize_any.tcl \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/chg031b-planted" design/evals/EVAL-053/chg031-pass2.swaps
+```

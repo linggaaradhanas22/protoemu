@@ -33,7 +33,7 @@ cfg = json.load(open(sys.argv[1]))
           if fnmatch.fnmatchcase(cfg["DEFAULT_CORNER"], glob) for lib in libs]
 print(lib)
 ' "$reference/resolved.json")
-script=$(realpath "$(dirname "$0")/../../evals/EVAL-050/resize_fetch.tcl")
+script=$(realpath "${RESIZE_SCRIPT:-$(dirname "$0")/../../evals/EVAL-050/resize_fetch.tcl}")
 timeout --kill-after=15s 3m "${docker_args[@]}" --env "SAVED_ODB=$planted/upsized.odb" \
     --env "CELL_LIB=$cell_lib" --env "BUFFER_SWAPS=$trial/buffers.swaps" \
     --volume "$script:/resize_fetch.tcl:ro" "$image" \
