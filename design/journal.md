@@ -1220,3 +1220,10 @@ Results: The earlier run built the simulator but did not execute the test. The r
 AI vs human: OpenCode corrected the verification harness under Lingga's G6 request. No RTL, routed artifact, or gate status changed.
 Problems: The import error was a harness issue, not a design result. Magic DRC and the gate-level pad result are still open.
 Next: Record the completed results before making a candidate adoption recommendation.
+
+## 2026-12-04: OpenCode (TASK-118 standalone Magic DRC pass)
+Did: Checked the standalone Magic DRC result and compared its GDS and layout hashes against the LVS and timing candidate artifacts.
+Results: Magic DRC finished with zero errors and exit status 0. Magic DRC and Netgen LVS used the same GDS; both output directories match the timing candidate's recorded ODB, logical netlist, and SPEF hashes.
+AI vs human: OpenCode recorded results of the checks run under Lingga's G6 request. No adoption or gate change was made.
+Problems: Electrical violations and the four-state pad failure remain open. The binary pad retry has not reported a result in this session.
+Next: Record the binary pad result and present the exact candidate for adoption review without claiming full sign-off.

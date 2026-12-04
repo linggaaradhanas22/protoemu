@@ -23,7 +23,7 @@ bash design/evals/EVAL-052/verify.sh gates "$base" "$period"
 
 The physical continuation (`physical.826hXz`) completed Magic and KLayout stream-out and reached Magic DRC. It hit the 40-minute limit during Magic DRC and exited 137 after the kill grace period. The DRC log was empty and the step did not produce a completed result. The flow did not reach Netgen LVS or the post-DRC electrical checkers. This is an incomplete run, not a DRC failure or pass. The prior OpenROAD routing DRC result still stands.
 
-The independent LVS run (`netgen-lvs.XmuYMr`) reused that stream-out checkpoint. Magic reported zero illegal overlaps, and Netgen reported that the circuits match uniquely, with zero LVS errors, unmatched device, net, or pin counts, and property failures. The wrapper checks that the checkpoint and passing STA reference the same ODB, logical and powered netlists, DEF, and SPEF. A separate Magic DRC continuation (`magic-drc.1j6YdK`, 90-minute cap) was started from the same checkpoint.
+The independent LVS run (`netgen-lvs.XmuYMr`) reused that stream-out checkpoint. Magic reported zero illegal overlaps, and Netgen reported that the circuits match uniquely, with zero LVS errors, unmatched device, net, or pin counts, and property failures. The wrapper checks that the checkpoint and passing STA reference the same ODB, logical and powered netlists, DEF, and SPEF. The standalone Magic DRC run (`magic-drc.1j6YdK`) finished in 1 h 12 min 21 s with exit status 0 and `magic__drc_error__count=0`. The DRC and LVS outputs contain the same GDS (SHA-256 `6f08c8bb0517053990216300249accf4310b9c36a037b2470d25f9ea93005559`). Both outputs also match the recorded ODB, logical netlist, and SPEF hashes. Neither continuation changed the layout or reran timing.
 
 ```sh
 stream="$BUILD_DIR/chg029/fetch-resize.Pl3oz4/physical.826hXz/05-odb-checkdesignantennaproperties/state_out.json"
@@ -114,7 +114,7 @@ Run `binary-pins.NAFqEa` built the gate-level executable, but cocotb could not i
 
 ### G6 readiness
 
-The strict-period extracted reports list no issues from `check_setup` at any of the three corners. The candidate passes the routed system timing check in the sandbox. The repository checker still lists `TEST-SYS-001` and its dependent `SPEC-PHY-001` because the candidate has not been adopted. Full final-netlist functional regression (`TEST-ACC-014`), Magic DRC, and the electrical issues remain separate from that timing result. Do not update the canonical test status or tag G6 on candidate-only evidence.
+The strict-period extracted reports list no issues from `check_setup` at any of the three corners. The candidate passes the routed system timing check in the sandbox. The repository checker still lists `TEST-SYS-001` and its dependent `SPEC-PHY-001` because the candidate has not been adopted. Magic DRC and LVS passed, but the electrical issues and full final-netlist functional regression (`TEST-ACC-014`) remain open. Do not update the canonical test status or tag G6 on candidate-only evidence.
 
 ## RTL regression retries
 

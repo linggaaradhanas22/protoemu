@@ -961,4 +961,4 @@ The screened 100-buffer variant routed cleanly. Fresh extracted STA at 16.6666 n
 - Blocked by: none
 Check Magic DRC, Netgen LVS, electrical reports, and regression on the exact routed candidate. Do not alter the layout or adopt the candidate.
 
-The split candidate regression passed all 30 checks, and the exact candidate passed standalone Netgen LVS. A binary proof matched RTL state and deadline for the arm edge preceding the four-state pad failure. Standalone Magic DRC and binary gate-level pad runs are pending. The canonical test status remains unchanged.
+The split candidate regression passed all 30 checks. Standalone Magic DRC and Netgen LVS both passed on the exact candidate. A binary proof matched RTL state and deadline for the arm edge preceding the four-state pad failure. The binary gate-level pad retry is pending. The canonical test status remains unchanged.
