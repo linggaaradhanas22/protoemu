@@ -29,3 +29,18 @@ bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/ru
 The first repair (`electrical.Ghi292`) applied all 51 swaps and legalized with a 44.3 µm total displacement. Detailed routing finished with zero DRC violations. The strict-period STA at 16.666599 ns passed with +0.126809 ns worst setup and +0.102667 ns worst hold, with zero setup or hold violations. Max slew fell from seven to zero. Max capacitance fell from 51 fast, 44 typical and 42 slow to 7, 6 and 4. The remaining offenders are seven `sg13cmos5l_buf_1` instances whose loads grew during rerouting; all seven exist in the post-CTS database. A second pass can upsize them.
 
 The 344 max-fanout reports rose to 347. They are clock leaf nets driven by `sg13cmos5l_buf_8` with 14 to 19 sinks against a library limit of 8. The slow-corner clock-leaf slew and capacitance checks pass. Closing this item requires a different clock tree, not a buffer swap.
+
+## Final acceptance harness
+
+`test/test_gate_acceptance.py` builds the released images, loads each through the real host loader at 1 MHz, and checks the external pin traffic only. It runs the UART transmit, UART receive, SPI mode 0 and I2C Fast-mode combined cases, plus a power-up reset and a reset with a pad held at `DONE`. A first run failed before the program started because the START frame's deselect edge was missing. The corrected harness passed on RTL in 104 s (`runs/adopted/eval-051/acceptance-rtl/`). It is not final-netlist evidence.
+
+```sh
+bash scripts/sim.sh SIM=icarus COCOTB_TEST_MODULES=test_gate_acceptance \
+  COCOTB_TEST_FILTER=test_final_gate_level_regression COCOTB_PLUSARGS=+NO_WAVES
+```
+
+## First routed trial
+
+`chg031a` restarted the clock tree from scratch and stopped before the post-CTS resizer, then applied the 100 timing swaps. Setup passed at all corners, but hold failed at the fast corner at ?0.132138 ns with 4,055 violations and at typical at ?0.069661 ns with 17. The adopted EVAL-051 route reused the standard run's resized clock tree, so it did not show this. Max slew was two at slow; max capacitance was 46, 42 and 38. The strict-period recheck could not load its saved state because the hierarchical JSON view was gone.
+
+A second trial (`chg031b`) runs the standard flow through global routing, so the post-CTS resizer sets hold before any swap. It then applies all 151 upsizes (100 timing, 51 electrical) and reroutes at 16.6666 ns.

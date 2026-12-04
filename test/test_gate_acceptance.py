@@ -70,6 +70,8 @@ async def begin(host, name, bus, *, ingress=(), open_drain=None):
         await host.command(WRITE, body=CTX0 + word16(word))
     await host.request(START, close=False)
     bench = Bench(host, bus)
+    # Raise the deselect line to close the START frame, then run the launch edges.
+    host.dut.ui_in.value = 1
     await bench.run(4)
     return bench
 

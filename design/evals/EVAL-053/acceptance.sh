@@ -25,7 +25,7 @@ sha256sum "$netlist" "$io_models" "$cells/${prefix}_udp.v" "$cells/${prefix}_std
 
 status=0
 PDK_ROOT="$pdk_root" PYTHONPATH="$trial${PYTHONPATH:+:$PYTHONPATH}" \
-    timeout --kill-after=15s 90m bash "$trial/scripts/gl_sim.sh" \
+    timeout --kill-after=15s 150m bash "$trial/scripts/gl_sim.sh" \
     COCOTB_TEST_MODULES=test_gate_acceptance COCOTB_TEST_FILTER=test_final_gate_level_regression \
     COCOTB_PLUSARGS=+NO_WAVES COCOTB_RANDOM_SEED=1796388754 \
     SIM_BUILD="sim_build/acceptance-$suffix" \
