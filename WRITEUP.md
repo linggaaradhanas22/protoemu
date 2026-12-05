@@ -2,9 +2,10 @@
 
 [Read the PDF](writeup/protoemu-writeup.pdf) · [LaTeX source](writeup/protoemu-writeup.tex) · [Routed layout snapshot](writeup/protoemu-layout.png)
 
-The report follows the project from requirements and architecture trials through
-RTL verification, place and route, and checks on the accepted layout. It also
-explains the three fanout exceptions and what still needs board testing.
+The report shows how the V-model connects the design stages to their tests,
+then follows the project through RTL verification and checks on the routed
+layout. It also walks through loading a UART example from the RP2350 and
+explains what still needs board testing.
 
 ## Build the PDF
 

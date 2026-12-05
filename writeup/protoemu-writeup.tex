@@ -12,13 +12,17 @@
 \setlength{\parskip}{5pt plus 1pt}
 \raggedbottom
 
-\title{\texttt{protoemu}: a programmable protocol engine}
-\author{Lingga\\[2pt]
-  \small Jane Street $\times$ Tiny Tapeout, IHP SG13G2, 8$\times$4 tiles}
-\date{December 2026}
+\hypersetup{pdftitle={Protoemu: a programmable protocol engine},
+  pdfauthor={Lingga Aradhana Sahadewa}}
 
 \begin{document}
-\maketitle
+\begin{center}
+  {\LARGE \texttt{protoemu}: a programmable protocol engine\par}
+  \vspace{7pt}
+  {\large Lingga Aradhana Sahadewa\par}
+  {\small Jane Street $\times$ Tiny Tapeout, IHP SG13G2, 8$\times$4 tiles
+  \quad | \quad December 2026\par}
+\end{center}
 
 \section{What I set out to build}
 
@@ -34,8 +38,47 @@ into measurable specifications, and wrote down how each one would be checked.
 For example, the SPI spec calls for checking every active clock half-period
 against its nominal length to within one 60\,MHz cycle. That became a system
 test at the pins. The internal rules for admitting and retiring pad events
-became block and integration tests. The trace checker links those records to
-the tests so I can see what needs to be rerun after a change.
+became block and integration tests. Figure~\ref{fig:vmodel} shows how I paired
+the design stages with their checks. The trace checker links the records so I
+can see what needs to be rerun after a change.
+
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  stagebox/.style={draw, rounded corners=2pt, minimum height=5.5mm, align=center, inner xsep=6pt},
+  design/.style={stagebox, fill=blockfill, anchor=west},
+  check/.style={stagebox, fill=outsidefill, anchor=east},
+  flow/.style={-{Latex[length=1.7mm]}, semithick, traceblue},
+  pair/.style={densely dashed, gray, semithick}]
+  \node[anchor=west,font=\small\bfseries] at (0,3.58) {Design};
+  \node[anchor=east,font=\small\bfseries] at (14,3.58) {Verification};
+  \node[design] (req) at (0,3.05) {Requirements};
+  \node[design] (spec) at (0.60,2.34) {Specifications};
+  \node[design] (arch) at (1.20,1.63) {Architecture choice};
+  \node[design] (blk) at (1.80,0.92) {Block interfaces};
+  \node[stagebox,fill=blockfill] (impl) at (7,0.06) {Verilog RTL and Python models};
+  \node[check] (unit) at (12.20,0.92) {Unit tests};
+  \node[check] (integ) at (12.80,1.63) {Integration tests};
+  \node[check] (sys) at (13.40,2.34) {System tests};
+  \node[check] (acc) at (14,3.05) {Acceptance tests};
+  \draw[flow] (req.south west) -- (spec.north west);
+  \draw[flow] (spec.south west) -- (arch.north west);
+  \draw[flow] (arch.south west) -- (blk.north west);
+  \draw[flow] (blk.south) -- (impl.west);
+  \draw[flow] (impl.east) -- (unit.south);
+  \draw[flow] (unit.north east) -- (integ.south east);
+  \draw[flow] (integ.north east) -- (sys.south east);
+  \draw[flow] (sys.north east) -- (acc.south east);
+  \draw[pair] (req.east) -- (acc.west);
+  \draw[pair] (spec.east) -- (sys.west);
+  \draw[pair] (arch.east) -- (integ.west);
+  \draw[pair] (blk.east) -- (unit.west);
+\end{tikzpicture}
+\caption{The project's V-model. Solid arrows show the path through the work.
+Dashed lines pair each design stage with the tests that check it.}
+\label{fig:vmodel}
+\end{figure}
 
 \section{Choosing the architecture}
 
@@ -50,9 +93,11 @@ I gave the most weight to the space left for a program. The shared store had
 in each of the other designs had two. The bit-lane probe was smaller, but I
 chose the shared core because that extra program space gave me room to extend
 the I$^2$C program. The cost was a shared issue path, so I needed to test what
-happens when the two contexts need it at the same time.
+happens when the two contexts need it at the same time. Table~\ref{tab:arch}
+shows how the options scored.
 
-\begin{table}[!h]
+\clearpage
+\begin{table}[!ht]
 \centering\small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -64,24 +109,22 @@ Placed slow-corner setup slack (ns) & $+3.339$ & $+2.934$ & $+2.289$ \\
 Weighted score (out of 5) & 1.800 & 4.264 & 2.200 \\
 \bottomrule
 \end{tabular}
-\caption{Architecture comparison from DEC-001. The weights were 50\% for
-program space, 30\% for area and 20\% for setup slack.}
+\caption{DEC-001 weights: program space 50\%, area 30\%, setup slack 20\%.}
+\label{tab:arch}
 \end{table}
 
-\clearpage
 \section{How the chip runs a program}
 
-The RP2350 loads an image over the dedicated SPI link. It sends \texttt{BEGIN},
-one or more \texttt{DATA} frames, then \texttt{COMMIT}. A separate
-\texttt{START} command runs the committed image. This leaves all eight
-bidirectional pads for the program. Each of the two contexts has a program
-counter and eight 16-bit registers. They share one issue path and a store of
-128 instructions, each 24 bits wide.
+The RP2350 loads the image over a dedicated SPI link, leaving all eight
+bidirectional pads for the program. Section~\ref{sec:rp2350} shows how to
+load and run an image. Each of the two contexts has a program counter and
+eight 16-bit registers. They share one issue path and a store of 128
+instructions, each 24 bits wide.
 
 \begin{figure}[!h]
 \centering
 \begin{tikzpicture}[
-  font=\small,
+  font=\small, y=0.90cm,
   block/.style={draw, fill=blockfill, minimum width=2.5cm, minimum height=9mm, align=center},
   outside/.style={block, fill=outsidefill, minimum width=1.75cm},
   data/.style={-{Latex[length=1.8mm]}, semithick},
@@ -113,8 +156,7 @@ counter and eight 16-bit registers. They share one issue path and a store of
   \draw[timewire] (8.10,0.35) -| (5.9,0.75);
   \draw[timewire] (8.10,0.35) -- (8.10,1.75) -| (drive.south);
 \end{tikzpicture}
-\caption{Signal paths between the seven blocks. The dashed lines carry cycle
-numbers from the counter, not a separate clock.}
+\caption{The seven blocks. Dashed lines carry cycle numbers, not a clock.}
 \label{fig:arch}
 \end{figure}
 
@@ -128,12 +170,10 @@ and samples the synchronized input at its target cycle. For I$^2$C clock
 stretching, \texttt{wait\_to} lets the program detect a held line and take an
 error path rather than wait indefinitely.
 
-The UART transmit example in \texttt{sw/examples/uart\_tx\_115200.asm} shows
-why the timestamp matters. It queues the low start bit, then uses
-\texttt{shift\_pin} to send eight data bits least-significant bit first, and
-finishes by queuing a high stop bit. Each \texttt{addoff 521} advances the
-scheduled time by one bit period at a 60\,MHz clock. It does not stall the core
-for 521 cycles. Figure~\ref{fig:uart} shows the first two scheduled updates.
+The UART example queues a low start bit, sends eight data bits least-significant
+bit first with \texttt{shift\_pin}, then queues a high stop bit. Each
+\texttt{addoff 521} advances the scheduled time by one bit period at 60\,MHz
+without stalling the core. Figure~\ref{fig:uart} shows the first two updates.
 
 \begin{figure}[!h]
 \centering
@@ -256,6 +296,98 @@ replay is one part of acceptance; the remaining checks and Tiny Tapeout
 precheck are still open.
 
 \clearpage
+\section{Programming Protoemu from the RP2350}
+\label{sec:rp2350}
+
+The assembly program runs on Protoemu, not on the RP2350. The RP2350 firmware
+sends the image over SPI and passes data to the running program. Protoemu then
+times the protocol pins using its own 60\,MHz clock.
+
+\subsection*{1. Assemble the program}
+
+From the repository root, build the UART transmit example:
+\begin{verbatim}
+python3 sw/asm.py sw/examples/uart_tx_115200.asm -o sw/build/uart_tx_115200.hex
+\end{verbatim}
+The \texttt{.hex} file contains one 24-bit instruction per line. The matching
+\texttt{.json} lists the word count, entry points, output ownership and
+open-drain mask. Put both the program words and the configuration into the
+RP2350 firmware. The image lives in volatile memory, so the host must load it
+again after reset.
+
+\subsection*{2. Connect the host and reset Protoemu}
+
+Use SPI0 in mode 0 at 1\,MHz, most-significant bit first. Use a GPIO for
+active-low \texttt{CS} so the firmware can hold it low throughout a frame. Use
+another GPIO as the \texttt{READY} input. Share ground, keep the ASIC selected
+with \texttt{ena}, and provide the ASIC clock. Begin with \texttt{CS} high and
+\texttt{SCK} low. Hold \texttt{rst\_n} low for at least four ASIC clock edges.
+After releasing reset, keep \texttt{CS} high for at least 2\,\textmu s and
+check that \texttt{READY} is low before sending the first command.
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+RP2350 signal & Tiny Tapeout connection \\
+\midrule
+Chip-select GPIO, SPI0 SCK, SPI0 MOSI & \texttt{ui\_in[0]}, \texttt{ui\_in[1]}, \texttt{ui\_in[2]} \\
+SPI0 MISO, reply-ready GPIO & \texttt{uo\_out[3]}, \texttt{uo\_out[4]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{3. Load the image, then start it}
+
+While Protoemu is halted, send these commands in order. Read and check each
+reply before sending the next request.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}llp{9.1cm}@{}}
+\toprule
+Command & Reply & Body for this example \\
+\midrule
+\texttt{BEGIN} (1) & \texttt{OK} & Seven bytes: word count, context enable mask,
+entry PC 0, entry PC 1, owner mask 0, owner mask 1, open-drain mask.
+For this image: \texttt{0F 01 00 00 20 00 00} (hex). \\
+\texttt{DATA} (2) & \texttt{OK} & All 15 instructions in a single frame: three
+bytes per word, least-significant byte first. Do not transmit the hex text. \\
+\texttt{COMMIT} (3) & \texttt{COMPLETE} & Empty. This marks the image valid without running it. \\
+\texttt{WRITE} (6) & \texttt{OK} & Queue the byte count and then each byte for
+context 0. To send one \texttt{0x55} byte, send separate bodies
+\texttt{00 01 00} and \texttt{00 55 00} (hex). \\
+\texttt{START} (4) & \texttt{OK} & Empty. Protoemu now sends UART on \texttt{uio[5]} at 115{,}200 baud, 8N1. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection*{SPI framing and reload}
+
+A request has one command byte, a two-byte little-endian body length, the
+body, and a two-byte little-endian CRC-16/CCITT-FALSE. Compute the CRC over
+the command, length and body, starting at \texttt{0xFFFF}. Raise \texttt{CS}
+to end the request. When \texttt{READY} goes high, assert \texttt{CS} again
+and clock out the reply in one frame. Replies follow the same format with a
+status byte (\texttt{OK}=0, \texttt{COMPLETE}=1) in place of the command.
+Check the length, CRC and status. Leave \texttt{CS} high between frames and
+confirm that \texttt{READY} has cleared after the complete reply.
+
+For UART, connect \texttt{uio[5]} to the receiver. Programs using open-drain
+outputs instead need external pull-ups on those lines. After a run, read any
+queued results before sending \texttt{STOP}; it releases the pads and clears
+the image and payload queues. Reload before the next \texttt{START}. If a
+transfer times out or the reply is corrupt, reset and reload rather than
+repeat a command whose outcome is unknown.
+
+The repository's \texttt{PinHost} helper in \texttt{test/test.py} is a
+simulation reference for the firmware, not an RP2350 firmware binary. The
+gate-level replay used this UART program and loader sequence with a five-byte
+payload. The RP2350 wiring and SPI timing still need to be checked on the board.
+See \texttt{BLK-HOST.md} in \texttt{design/05\_microarch/} for the command
+table and recovery rules.
+
 \section{Reproducing the checks}
 
 The requirements, specifications and verification plan are in \texttt{design/}.
@@ -263,7 +395,6 @@ DEC-001 records the architecture comparison. EVAL-051 records the first
 timing-clean route, and EVAL-053 records the capture reset change, the
 accepted route, its SHA-256 manifest, and the physical and gate-level replay
 commands. The final replay result is in \texttt{test/gate-acceptance/}.
-The assembler and the example programs are in \texttt{sw/}.
 
 These are the starting commands from the repository root:
 \begin{verbatim}
@@ -274,26 +405,5 @@ bash scripts/harden.sh                  # base place-and-route flow
 \end{verbatim}
 The base flow does not recreate the accepted route on its own. The route
 trials and exact-layout checks are recorded in EVAL-053.
-
-\subsection*{Pin map for bring-up}
-
-The loader uses SPI mode 0, with an active-low chip select and a separate
-reply-ready line. The image assigns pad ownership and selects push-pull or
-open-drain drive per output. An open-drain pad can pull low or release the
-line; it needs an external pull-up on the board.
-
-\begin{table}[!h]
-\centering
-\begin{tabular}{@{}ll@{}}
-\toprule
-Tiny Tapeout signal & Use \\
-\midrule
-\texttt{ui\_in[0]}, \texttt{[1]}, \texttt{[2]} & loader chip select, clock, MOSI \\
-\texttt{uo\_out[3]}, \texttt{[4]} & loader MISO, reply ready \\
-\texttt{uio[0]} to \texttt{uio[7]} & program-controlled protocol pads \\
-\texttt{clk}, \texttt{rst\_n}, \texttt{ena} & Tiny Tapeout clock, reset and enable \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \end{document}

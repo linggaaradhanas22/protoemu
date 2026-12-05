@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-124 write-up revised; G7 still open)
+**Last updated:** 2026-12-05 (TASK-125 write-up adds the V-model and host loading; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -42,14 +42,14 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 2. Check each acceptance test's pass criteria in `06_verif_plan.md` before marking it. Do not mark a test passing without the evidence it demands.
 3. Keep the G6 layout untouched, and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped.
 
-The [write-up](../WRITEUP.md) now includes a KLayout view of the accepted CHG-031 GDS.
+The [write-up](../WRITEUP.md) includes the project V-model, an RP2350 loading example and a KLayout view of the accepted CHG-031 GDS.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **G7 write-up:** Review the revised PDF for voice and technical clarity before submission. The layout image does not change the accepted design or close the precheck.
+- **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; board bring-up and precheck remain open.
 - **CHG-031 89-buffer tests:** The [89-buffer route](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) passed 60 MHz timing, the unchanged four-state pad test, and all four-state acceptance cases. Both simulations used the exact archived netlist. These results do not transfer to another route.
 - **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.
 - **CHG-031 clock trial:** The [routed size-eight run](evals/EVAL-053-capture-deadline-reset.md#size-eight-clock-route-trial) has zero clock fanout violations. It fails slow setup by 1.196 ns and has 20 non-clock fanout violations after antenna repair, plus slew and capacitance violations.

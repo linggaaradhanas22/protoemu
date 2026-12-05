@@ -1012,6 +1012,13 @@ The source is [`writeup/protoemu-writeup.tex`](../writeup/protoemu-writeup.tex),
 
 The document covers the problem, the architecture with a block diagram, the timed-I/O model with a time line, the instruction set, the design process, the silicon figures, the two hard parts of the physical work, AI use, limits, reproducibility and pin use. It names the accepted fanout deviation in DEC-006. It does not close G7 on its own: the acceptance tests and the remaining Must requirements are still open.
 
+### TASK-125 — Show the V-model and document RP2350 loading
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-002, REQ-DEL-003, SPEC-HOST-001
+- Blocked by: none
+Add the author's full name, show how the project pairs design stages with test levels, and walk through assembling and loading the UART example from the RP2350. Check the instructions against the assembler output, the implemented loader and the gate-level test sequence.
+
 ### TASK-124 — Revise the submission write-up and add a layout snapshot
 - Status: done
 - Owner: agent
