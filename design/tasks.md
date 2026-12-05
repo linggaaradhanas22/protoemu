@@ -1056,3 +1056,10 @@ Done when: journal entries are numbered in chronological order, tasks and tests 
 - Works on: REQ-DEL-001, REQ-DEL-002
 - Blocked by: none
 Done when: the root README links the standard template paths, the datasheet describes the chip and a reproducible test, and readers can find the numbered design records without moving or renumbering them.
+
+### TASK-129 — Match the Tiny Tapeout docs PDK to the GDS PDK
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-002
+- Blocked by: none
+Done when: the docs workflow passes the same IHP PDK as the GDS workflow and the Tiny Tapeout datasheet builds and is checked locally.

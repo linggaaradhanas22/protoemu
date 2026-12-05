@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-128 Tiny Tapeout documentation navigation; G7 still open)
+**Last updated:** 2026-12-05 (TASK-129 IHP datasheet build verified locally; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -41,10 +41,10 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 1. Check the pass criteria and record the evidence for `TEST-ACC-001` through `TEST-ACC-013`, `TEST-ACC-015`, and `TEST-ACC-016` in [the verification plan](06_verif_plan.md#acceptance-tests). Mark a test passing only when its evidence meets the criteria. G7 still lists 26 open points: those 15 tests and 11 Must requirements.
 2. Keep the G6 layout untouched, and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped.
 3. If continuing USB, try edge resynchronization and a second valid payload as an exploration. Do not change the tapeout RTL.
-4. After Lingga confirms the docs workflow PDK setting, run the Tiny Tapeout datasheet build and check the generated PDF.
 
 The [write-up](../WRITEUP.md) includes the project V-model, an RP2350 loading example and a KLayout view of the accepted CHG-031 GDS.
 The [repository overview](../README.md) links the [Tiny Tapeout datasheet source](../docs/info.md) and the [design records index](README.md).
+The docs and GDS workflows both use `ihp-sg13cmos5l`. Tiny Tapeout's docs check and two-page PDF build passed locally. GitHub Actions was not run.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
@@ -53,7 +53,6 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 ## Open questions for Lingga
 - **Low-speed USB:** [EVAL-054](evals/EVAL-054-usb-low-speed.md) passed one fixed SETUP/DATA0 handshake at nominal speed on unchanged RTL. It missed both tested ±1% host bit-period offsets. This is not USB acceptance or board evidence.
 - **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; board bring-up and precheck remain open.
-- **Datasheet CI:** Tiny Tapeout's local documentation check passed with `ihp-sg13cmos5l`. The existing docs workflow leaves `pdk` unset, so the docs action defaults to `sky130A`. Confirm whether to set it to `ihp-sg13cmos5l` to match the GDS workflow and current IHP template. No workflow changes were made in TASK-128.
 
 ## Earlier approved changes by ID
 

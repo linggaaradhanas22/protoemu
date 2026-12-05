@@ -1483,3 +1483,9 @@ Results: The Tiny Tapeout documentation check passed for `ihp-sg13cmos5l`. Verif
 AI vs human: Lingga asked to align navigation with the Tiny Tapeout template. OpenCode wrote and checked the documentation. RTL, metadata, workflows and acceptance status did not change.
 Problems: The existing docs workflow does not set the IHP PDK explicitly. The full CI datasheet build was not run locally.
 Next: Continue G7 acceptance evidence review. Confirm the docs workflow PDK setting before changing it.
+
+## 215 · 2026-12-05: OpenCode (TASK-129 IHP datasheet build)
+Did: Set the Tiny Tapeout docs workflow to `ihp-sg13cmos5l`, matching the GDS workflow. Ran `tt_tool.py --check-docs --create-pdf --pdk ihp-sg13cmos5l` in a local copy with tt-support-tools `53ac72e`, Pandoc 3.1.3 and Typst 0.13.1.
+Results: The docs check and PDF build passed. Inspected both pages, including the UART instructions and generated pinout, and verified the repository link targets in the PDF. The generated file is local at `runs/task129-datasheet/datasheet.pdf`.
+AI vs human: Lingga approved setting the workflow PDK. OpenCode made the change and checked the datasheet. No RTL, layout or gate status changed.
+Next: Continue G7 acceptance evidence review. GitHub Actions has not run for this change.
