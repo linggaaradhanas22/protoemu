@@ -568,7 +568,9 @@ bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/ru
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
 
-The enabled step `OpenROAD.RepairDesignPostGRT` ran and repaired **0 nets**: its log shows zero resizes, zero buffers and zero nets repaired across 41,277 candidates. At the global-route stage the estimated capacitance stays under 0.300 pF, and the limit is only crossed once detailed routing adds the real wire capacitance. The step cannot see the violations it was enabled to fix, so it is not a route to closure here. Enabling it is harmless but useless for this design.
+The enabled step `OpenROAD.RepairDesignPostGRT` repaired **0 nets**: its log shows zero resizes, zero buffers and zero nets repaired across 41,277 candidates. At the global-route stage the estimated capacitance stays under 0.300 pF, and the limit is only crossed once detailed routing adds the real wire capacitance. The step cannot see the violations it was enabled to fix.
+
+It also made the result worse. `electrical.uTOtgR` reports fanout violations of 7 and capacitance violations of 5, against 3 and 3 for the jumper-only base. Its parasitic estimate logged more than 1,000 `EST-0026` missing-route warnings, so the re-routed design was scored on an inconsistent picture and detailed routing moved the diodes again. Slow setup stayed positive at +0.563 ns. Do not enable this step for this design.
 
 The remaining path is a targeted edit of the six known offenders on the jumper-first base: split `fanout1137`, `fanout387` and `fanout419` from 8 loads into two branches of 4, and upsize `fanout316`, `fanout244` and `_31769_` from `buf_1` to `buf_2`. All six are buffers, their input nets carry 3 loads, and the pre-route outputs carry exactly 8, so the topology checks pass. The manifest is [cts8-final-fix.splits](EVAL-053/cts8-final-fix.splits) and the swaps are [cts8-final-fix.swaps](EVAL-053/cts8-final-fix.swaps).
 
