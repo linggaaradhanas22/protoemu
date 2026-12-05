@@ -657,6 +657,8 @@ Lingga accepted the three fanout items on `electrical.cNW8TR` in [DEC-006](../04
 
 The verification set is the four-state pad test, the gate-level acceptance replay, stream-out, Magic DRC, the illegal-overlap check and Netgen LVS. None of these is waived by DEC-006, which covers only the fanout count on three non-clock nets.
 
+Stream-out `stream.npTHkD` completed with exit status 0. All five routed views matched the manifest. The GDS SHA-256 is `6ba49bc6084eb53cb0117c9b2bebaeac49378de5aa9bddae532ed3b73419b8b1`. The pin antenna-property warning names five input pins without antenna gate information, which are the same five unused dedicated inputs reported on the earlier diagnostic stream-out. Magic DRC, the illegal-overlap check and Netgen LVS use this exact checkpoint.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
