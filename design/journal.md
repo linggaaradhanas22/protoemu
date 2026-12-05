@@ -1367,3 +1367,10 @@ Results: Worst setup is +0.463929 ns and worst hold is +0.100448 ns at 60 MHz. R
 AI vs human: OpenCode chose to test a local routing method under Lingga's existing repair request. G6 archive hashes still match. No gate or submission decision changed.
 Problems: The full reroute moved fanout violations to eight other nets and introduced three capacitance offenders. The probe is not a repaired candidate and has not reported results yet.
 Next: Check whether the router preserved all non-target wires before trying a local fanout repair. Run exact-netlist four-state and physical checks only after timing and electrical closure.
+
+## 2026-12-05: OpenCode (TASK-122 local routing isolation failed)
+Did: Compared the full DEF net sections before and after the one-net route. Tried encoding `FIXED` in wire paths through incremental DEF import on a separate copy.
+Results: The one-net probe changed 14 unrelated nets, six of them clock nets. The second probe stopped before routing because the clock wire still decoded as `ROUTED`. Neither changed the archived design. G6 hashes still match.
+AI vs human: OpenCode ran and rejected both probes under Lingga's repair request. No G7 approval or submission decision changed.
+Problems: Eight non-clock fanout violations and up to three capacitance violations remain on `electrical.LloCtT`. It is not clear how to lock non-target wires in the pinned OpenROAD build.
+Next: Ask Lingga whether to test a fresh DEF import on a copy or run another full reroute. Recommend the bounded import test to avoid moving the violations again.

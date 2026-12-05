@@ -428,6 +428,10 @@ The local archive `runs/adopted/chg031-cts8-split-only/` holds the views and cor
 
 `local-route-probe.oC2c7f` tests whether the pinned OpenROAD build can reroute one existing net without changing the others. It mounts the final ODB read-only, writes a reference DEF, marks other routed nets `FIXED`, and clears only `net253`'s detailed wire. It runs `detailed_route -droute_end_iter 12 -or_seed 42` with the saved guides. It checks whether the target wire returns, restores the prior wire types, and compares all other DEF net entries. It does not alter the netlist or remove diodes. The probe is a routing capability test, not a fanout repair or sign-off result.
 
+The router restored `net253` with zero reported routing and antenna violations, but the probe failed its isolation check. Of 41,143 DEF net entries, 15 changed: the target, six clock nets (including `clk`), and eight other signal nets. The clock diffs include changes to wire segments and vias, not just formatting. The OpenROAD subprocess exited 0, but the comparison made the full probe exit 1. Do not use its output as a candidate.
+
+The follow-up `fixed-wire-probe.TJMENs` marked 41,138 signal wire paths `FIXED` in a scratch DEF and loaded it with `read_def -incremental` on a copy of the original ODB. The wire decoder still read `clk` as `ROUTED`. The guard stopped the probe before routing. It is not yet clear whether the pinned build can preserve fixed wire paths in a targeted ECO. Pause the local routing experiments after these two failed isolation attempts. Recommend a bounded fresh DEF import on a copy, with route, connectivity, and guide checks before changing a target net. The fallback is a full reroute with another load split pass. Neither option alters a limit or waives a check.
+
 ### Antenna repair screen
 
 Two isolated probes replay only antenna repair on the same global-route input from `electrical.E89pbD`. Each starts with 66 reported antenna violations. The nominal-margin arm uses the unmodified antenna ratios for repair instead of the 10% repair margin. Neither arm changes the required final antenna check.
