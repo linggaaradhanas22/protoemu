@@ -1049,3 +1049,10 @@ The 58-word image returned a correct ACK after 162 cycles at nominal speed. A fi
 - Works on: REQ-GOAL-002
 - Blocked by: none
 Done when: journal entries are numbered in chronological order, tasks and tests are listed in ID order within their series, and all existing IDs, statuses and evidence remain unchanged.
+
+### TASK-128 — Make the Tiny Tapeout entry points project-specific
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-001, REQ-DEL-002
+- Blocked by: none
+Done when: the root README links the standard template paths, the datasheet describes the chip and a reproducible test, and readers can find the numbered design records without moving or renumbering them.

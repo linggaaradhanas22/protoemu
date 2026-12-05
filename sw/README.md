@@ -2,6 +2,8 @@
 
 The released toolchain turns example sources into host-loadable images.
 
+See the [datasheet](../docs/info.md#how-to-test) for the UART transmit example and the [project report](../WRITEUP.md) for the complete RP2350 loading walkthrough.
+
 ## Build
 
 From the repository root:

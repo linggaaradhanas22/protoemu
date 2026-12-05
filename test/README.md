@@ -2,6 +2,8 @@
 
 The bench uses [cocotb](https://docs.cocotb.org/en/stable/) to test the individual RTL blocks and the Tiny Tapeout wrapper.
 
+For the standard `test/Makefile` smoke test, follow the [repository quick start](../README.md#run-a-smoke-test). Test IDs and recorded results are in the [verification plan](../design/06_verif_plan.md).
+
 ## How to run
 
 From the repository root in WSL:

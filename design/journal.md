@@ -1476,3 +1476,10 @@ Did: Numbered the journal in session order, sorted tasks, system tests and statu
 Results: Checked the numbered design series for gaps and duplicates. Existing records kept their IDs, statuses and evidence.
 AI vs human: Lingga requested the cleanup. OpenCode audited and organized the records. No design or sign-off decisions changed.
 Next: Continue G7 acceptance evidence review.
+
+## 214 · 2026-12-05: OpenCode (TASK-128 Tiny Tapeout documentation navigation)
+Did: Replaced the stock README with a project overview and smoke-test instructions. Filled the Tiny Tapeout datasheet sections and linked the existing numbered design records through an index.
+Results: The Tiny Tapeout documentation check passed for `ihp-sg13cmos5l`. Verified 43 local links and workflow targets. The Icarus smoke test passed and the UART example assembled to 15 words.
+AI vs human: Lingga asked to align navigation with the Tiny Tapeout template. OpenCode wrote and checked the documentation. RTL, metadata, workflows and acceptance status did not change.
+Problems: The existing docs workflow does not set the IHP PDK explicitly. The full CI datasheet build was not run locally.
+Next: Continue G7 acceptance evidence review. Confirm the docs workflow PDK setting before changing it.
