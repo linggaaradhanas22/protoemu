@@ -400,7 +400,7 @@ None of the nine targeted drivers still violates fanout. OpenDB counts show that
 
 The local archive `runs/adopted/chg031-cts8-antenna-retry/` holds the routed views and reports. The [SHA-256 manifest](EVAL-053/chg031-cts8-antenna-retry-layout.sha256) identifies the exact layout and netlist. No gate-level or final physical result applies to it.
 
-The next trial, `electrical.LloCtT`, keeps the previous repairs and [splits only the eight remaining offenders](EVAL-053/cts8-residual4-fanout.splits). There are no new upsizes. Each output branch starts with at most four loads, and each shared input has at most eight before routing. The swaps argument `-` requests a split-only repair. The topology and placement checks passed. The placed ODB SHA-256 is `c6ffe99f6fd1856a908c1a606d1c670f851ea2783c2e31d48c649c4b7a9b9204`. Fresh route and extraction results are pending.
+The next trial, `electrical.LloCtT`, keeps the previous repairs and [splits only the eight remaining offenders](EVAL-053/cts8-residual4-fanout.splits). There are no new upsizes. Each output branch starts with at most four loads, and each shared input has at most eight before routing. The swaps argument `-` requests a split-only repair. The topology and placement checks passed. The placed ODB SHA-256 is `c6ffe99f6fd1856a908c1a606d1c670f851ea2783c2e31d48c649c4b7a9b9204`.
 
 ```sh
 source scripts/env.sh
@@ -411,6 +411,22 @@ DRT_REPAIR_ROUNDS=6 \
   bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
   "$BUILD_DIR/chg031/electrical.eGaEG1" - "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
+
+#### Split-only extraction and local routing probe
+
+`electrical.LloCtT` passed extracted timing at 16.666599 ns. There were zero setup and hold violations and no `check_setup` diagnostics. Routing DRC, antenna, and critical disconnected-pin counts are zero.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.870936 | +0.100448 | 0 | 3 | 8 |
+| Typical | +6.394421 | +0.274935 | 0 | 3 | 8 |
+| Slow | +0.463929 | +0.588358 | 0 | 2 | 8 |
+
+The original eight targets and their split branches are not in the new fanout report. For example, `_50317_/X` fell from 15 to seven loads. The eight new offenders all exceed the limit only after diode insertion: four during global-route repair and four during detailed routing. The worst net, `_06377_`, has seven logic loads and ten diodes. The three capacitance offenders are `fanout307/X`, `fanout246/X`, and `fanout400/X`. All three are `buf_1` outputs with no antenna diode. These results do not close the electrical checks.
+
+The local archive `runs/adopted/chg031-cts8-split-only/` holds the views and corner reports. Use the [SHA-256 manifest](EVAL-053/chg031-cts8-split-only-layout.sha256) to check the exact routed design. The route is not a sign-off candidate.
+
+`local-route-probe.oC2c7f` tests whether the pinned OpenROAD build can reroute one existing net without changing the others. It mounts the final ODB read-only, writes a reference DEF, marks other routed nets `FIXED`, and clears only `net253`'s detailed wire. It runs `detailed_route -droute_end_iter 12 -or_seed 42` with the saved guides. It checks whether the target wire returns, restores the prior wire types, and compares all other DEF net entries. It does not alter the netlist or remove diodes. The probe is a routing capability test, not a fanout repair or sign-off result.
 
 ### Antenna repair screen
 

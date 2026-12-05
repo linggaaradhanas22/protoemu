@@ -1360,3 +1360,10 @@ Results: Worst setup is +0.315012 ns and worst hold is +0.100695 ns at 60 MHz. S
 AI vs human: OpenCode selected the eight fanout splits under Lingga's existing repair request. G6 hashes still match. No gate or submission decision changed.
 Problems: Eight new non-clock drivers exceed the fanout limit after diode insertion. This netlist has no gate-level or final physical sign-off evidence. Results from the split-only reroute are pending.
 Next: Check all corners and final antenna on `electrical.LloCtT`. If violations move again, compare detailed-route diode loads before selecting the next repair.
+
+## 2026-12-05: OpenCode (TASK-122 split-only extraction and route locality)
+Did: Checked extracted corner reports and compared load counts before routing, after global-route antenna repair, and after detailed routing. Archived the exact routed views. Started a one-net routing probe with the input ODB mounted read-only.
+Results: Worst setup is +0.463929 ns and worst hold is +0.100448 ns at 60 MHz. Routing DRC and antenna pass. The eight targeted fanout violations cleared. None of their new branches exceeds the limit.
+AI vs human: OpenCode chose to test a local routing method under Lingga's existing repair request. G6 archive hashes still match. No gate or submission decision changed.
+Problems: The full reroute moved fanout violations to eight other nets and introduced three capacitance offenders. The probe is not a repaired candidate and has not reported results yet.
+Next: Check whether the router preserved all non-target wires before trying a local fanout repair. Run exact-netlist four-state and physical checks only after timing and electrical closure.
