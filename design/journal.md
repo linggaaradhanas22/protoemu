@@ -1311,3 +1311,10 @@ Results: The new tree has 651 leaf nets and 166 branch nets. None exceeds eight 
 AI vs human: Lingga asked OpenCode to continue the repair. OpenCode launched the clock trial. No gate or submission decision changed.
 Problems: Routed timing, fanout, slew, capacitance, antenna, and DRC are pending. The earlier gate tests do not apply to the new netlist.
 Next: Check extracted results. Plan the data-path and antenna-related fanout fixes from those reports. Keep the G6 layout unchanged and CHG-030 stopped.
+
+## 2026-12-05: OpenCode (TASK-122 routed size-eight control and data repair)
+Did: Archived the routed size-eight control. Screened fresh setup and hold paths, then applied 92 buffer swaps, the slew relay, and 20 parallel buffer splits. Audited the placed splits against the pre-route pin sets.
+Results: The routed control has zero clock fanout violations and passes routing DRC and antenna checks. Slow setup misses by 1.195824 ns, and all 20 remaining fanout violations follow diode insertion. The fixed-wire swap screen estimates +0.429226 ns worst setup and +0.098529 ns worst hold. The combined repair passed placement and started rerouting.
+AI vs human: OpenCode chose the data-path and fanout edits within Lingga's repair request. No RTL, gate, or submission decision changed.
+Problems: The combined trial still needs fresh extraction and electrical reports. None of the prior gate-level results covers its netlist.
+Next: Check setup, hold, and electrical limits on the new route. Run fresh functional and physical sign-off checks on the exact selected candidate.

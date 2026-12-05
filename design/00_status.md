@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-122 size-eight clock trial in route)
+**Last updated:** 2026-12-05 (TASK-122 routed clock fanout cleared, data repair in route)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Collect extracted timing and electrical results from the size-eight clock trial. Use its reports to select data-path fixes rather than copying the old ECO by instance name.
-2. For non-clock fanout, account for loads added by antenna repair on the new route. Check fanout and antenna on the same layout.
+1. Collect extracted timing and electrical results from the size-eight data repair. Check that antenna repair leaves all clock and non-clock nets within the fanout limit.
+2. Use the new reports to fix any remaining setup, hold, or electrical violations.
 3. Run the exact-netlist tests and fresh physical sign-off checks on the selected candidate. Preserve G6 and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Do not submit or waive a sign-off check.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
@@ -49,8 +49,8 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 ## Open questions for Lingga
 - **CHG-031 89-buffer tests:** The [89-buffer route](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) passed 60 MHz timing, the unchanged four-state pad test, and all four-state acceptance cases. Both simulations used the exact archived netlist. These results do not transfer to another route.
 - **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.
-- **CHG-031 fanout:** All 334 violating clock leaves are over the limit before routing. All 13 non-clock violations arise after antenna repair adds diode loads. See the [fanout inventory](evals/EVAL-053-capture-deadline-reset.md#fanout-inventory).
-- **CHG-031 clock trial:** The [isolated size-eight run](evals/EVAL-053-capture-deadline-reset.md#size-eight-clock-route-trial) completed CTS with 651 leaf and 166 branch nets. None exceeds eight loads at that checkpoint. Post-CTS repair, routing, and fresh extraction must confirm timing and electrical results.
+- **CHG-031 clock trial:** The [routed size-eight run](evals/EVAL-053-capture-deadline-reset.md#size-eight-clock-route-trial) has zero clock fanout violations. It fails slow setup by 1.196 ns and has 20 non-clock fanout violations after antenna repair, plus slew and capacitance violations.
+- **CHG-031 data repair:** The [follow-up](evals/EVAL-053-capture-deadline-reset.md#size-eight-data-repair) uses 92 screened swaps, a slew relay, and 20 non-clock buffer splits. The split placement and connectivity checks passed. Fresh extraction is pending.
 - **CHG-031 acceptance:** The earlier `chg031c` route also passed the full four-state acceptance replay, but misses setup timing. Neither candidate pass applies to the relay netlist. `TEST-ACC-014` remains open on the submission netlist.
 - **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.
 - **CHG-019 candidate:** The [standalone trial](evals/EVAL-031-local-flush.md) failed setup at −3.072 ns with 1,116 violating endpoints. Its RTL changes are inherited by the adopted CHG-029 RTL, but its route was not adopted.

@@ -262,6 +262,45 @@ source scripts/env.sh
 bash design/evals/EVAL-053/route_clock_fanout.sh "$BUILD_DIR/chg031/chg031c.bZgjv4" 8
 ```
 
-The completed LibreLane CTS step reported 5,000 clock sinks and inserted 124 dummy loads. A read-only count in its output ODB (`1a87c96ec4e61dc6e9a85610b47d19f0b6c172d27ff3a115260369496e38689f`) found 651 leaf nets and 166 branch nets. None exceeded eight loads. This result applies before post-CTS timing repair and routing. Fresh extracted timing, fanout, slew, capacitance, antenna, and routing DRC are pending.
+The completed LibreLane CTS step reported 5,000 clock sinks and inserted 124 dummy loads. A read-only count in its output ODB (`1a87c96ec4e61dc6e9a85610b47d19f0b6c172d27ff3a115260369496e38689f`) found 651 leaf nets and 166 branch nets. None exceeded eight loads at that checkpoint.
 
-Inspect the new reports before transferring any data repair. The old 89-buffer list is not valid on the pre-CTS database as written: `fanout469` is `buf_1` there and the list expects `buf_2`. Compare the masters and pin connectivity on the actual new checkpoint. Use the new routed violations to target non-clock fanout repair. Antenna repair may change which nets need spare load capacity.
+Fresh post-route STA reports 16.666599 ns at every corner. Routing DRC, antenna, critical disconnected-pin counts, and `check_setup` diagnostics are all zero. The new tree removed all clock fanout violations, but slow setup fails at 85 endpoints. All hold checks pass. The 20 remaining fanout violations at each corner are non-clock buffers. Each met the limit before routing and exceeded it only after antenna diode insertion.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.234406 | +0.098529 | 0 | 56 | 20 |
+| Typical | +5.411309 | +0.273180 | 0 | 53 | 20 |
+| Slow | −1.195824 | +0.586833 | 2 | 51 | 20 |
+
+The local archive at `runs/adopted/chg031-cts8/` contains the views and corner reports. Use [the SHA-256 manifest](EVAL-053/chg031-cts8-layout.sha256) to check the final views. There is no gate-level or final physical sign-off result for this netlist.
+
+### Size-eight data repair
+
+Rank the new routed data paths rather than copying the 89-buffer list. For example, `fanout469` is `buf_1` here and the old list expects `buf_2`. The first fixed-wire screen included the capacitance offenders and left slow setup at −0.085118 ns with `top30-buf4-cap`. Its slow-corner run is `rc-screen.3zrh6qhv`. A second screen of the residual paths selected [92 buffer swaps](EVAL-053/cts8-refine12.swaps). It estimated worst setup at +0.429226 ns and worst hold unchanged at +0.098529 ns, with zero setup TNS in all corners. These estimates use the existing routing and do not include the fanout splits or slew relay.
+
+```sh
+source scripts/env.sh
+sta="$BUILD_DIR/chg031/cts8.BNAZHz/run/21-openroad-stapostpnr"
+seed="$BUILD_DIR/chg029/rc-screen.3zrh6qhv"
+for corner in nom_fast_1p32V_m40C nom_typ_1p20V_25C nom_slow_1p08V_125C; do
+  python3 design/evals/EVAL-053/screen.py "$sta" --corner "$corner" \
+    --margin 0.35 --cap-repair --variant top30-buf4-cap
+  python3 design/evals/EVAL-053/screen.py "$sta" --corner "$corner" \
+    --margin 0.45 --cap-repair --seed-swaps "$seed/top30-buf4-cap.swaps" \
+    --refine-report "$seed/top30-buf4-cap.rpt" --variant refine12-buf4
+done
+```
+
+The repair applies those swaps, inserts a slew relay at `_44631_/Y`, and splits the 20 non-clock nets in [the fanout manifest](EVAL-053/cts8-fanout.splits). Each buffer and its clone share an input and drive at most four original loads each. This leaves room for antenna diodes without adding a serial buffer to the split path. The first attempt `electrical.GepHpG` stopped before routing because two bus names needed OpenDB's escaped brackets. The corrected run `electrical.GrvQI0` completed placement and started routing. A read-only audit verified that the splits preserve the original load pin sets, all clones are placed and powered, and no shared input exceeds seven loads before routing. The legalized ODB SHA-256 is `1f43b7b698ab7f598ba576c9e43b6a952ada92bf41a62b28373c1a6101ad8134`.
+
+```sh
+source scripts/env.sh
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+SLEW_RELAY='_44631_ _44632_ _13408_' \
+FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-fanout.splits" \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/cts8-input.TTy8KD" design/evals/EVAL-053/cts8-refine12.swaps \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
+`cts8-input.TTy8KD` contains `state.json` copied from `cts8.BNAZHz/run/05-openroad-globalrouting/state_in.json` and `upsized.odb` copied from that state's `odb` field. Fresh routing and extraction must establish timing and electrical results for the combined repair. The earlier pad and acceptance passes do not transfer.

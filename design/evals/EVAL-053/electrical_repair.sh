@@ -35,10 +35,16 @@ cfg = json.load(open(sys.argv[1]))
 print(lib)
 ' "$reference/resolved.json")
 script=$(realpath "${RESIZE_SCRIPT:-$(dirname "$0")/../../evals/EVAL-050/resize_fetch.tcl}")
+fanout_args=()
+if [[ -n ${FANOUT_SPLITS:-} ]]; then
+    cp -- "$FANOUT_SPLITS" "$trial/fanout.splits"
+    fanout_args=(--env "FANOUT_SPLITS=$trial/fanout.splits"
+        --volume "$(realpath "$(dirname "$0")/split_fanout.tcl"):/split_fanout.tcl:ro")
+fi
 timeout --kill-after=15s 3m "${docker_args[@]}" --env "SAVED_ODB=$planted/upsized.odb" \
     --env "CELL_LIB=$cell_lib" --env "BUFFER_SWAPS=$trial/buffers.swaps" \
     --env "SLEW_RELAY=${SLEW_RELAY:-}" \
-    --volume "$script:/resize_fetch.tcl:ro" "$image" \
+    --volume "$script:/resize_fetch.tcl:ro" "${fanout_args[@]}" "$image" \
     openroad -no_splash -exit -threads 4 /resize_fetch.tcl 2>&1 | tee -a "$trial/console.log"
 test -s "$trial/upsized.odb"
 

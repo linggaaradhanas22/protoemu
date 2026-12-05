@@ -85,6 +85,12 @@ if {[info exists ::env(SLEW_RELAY)] && $::env(SLEW_RELAY) ne ""} {
     global_connect
 }
 
+if {[info exists ::env(FANOUT_SPLITS)]} {
+    source /split_fanout.tcl
+    split_buffer_fanout $block $::env(FANOUT_SPLITS)
+    global_connect
+}
+
 detailed_placement -max_displacement {500 100}
 check_placement -verbose
 write_db $::env(TRIAL_DIR)/upsized.odb

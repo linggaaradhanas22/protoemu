@@ -993,4 +993,4 @@ Lingga approved an isolated repair of the CHG-031 route. Score setup and hold wi
 
 Both routes passed fresh extracted timing. The 89-buffer netlist also passed the four-state pad test and all acceptance cases. The relay route cleared slew and capacitance but still has 347 fanout violations per corner. A separate [clock fanout screen](evals/EVAL-053-capture-deadline-reset.md#clock-fanout-screen-before-routing) found zero clock violations before routing with explicit CTS cluster size eight. Extracted timing and electrical checks on a new clock tree remain open.
 
-The isolated size-eight trial `cts8.BNAZHz` completed CTS with no clock nets above eight loads. Route and extraction results are pending. Use the new checkpoint and reports to recheck the data-path ECO and antenna-related fanout fixes.
+The isolated size-eight trial `cts8.BNAZHz` eliminated routed clock fanout violations but misses slow setup and has 20 non-clock fanout violations after diode insertion. The follow-up `electrical.GrvQI0` placed 92 buffer swaps, one slew relay, and 20 parallel buffer splits. Fresh routing and extraction are pending.
