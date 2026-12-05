@@ -252,3 +252,16 @@ The screen `clock-screen.akWdr3` used pre-CTS ODB SHA-256 `2448ec40d2403504fc8dc
 | Explicit 4 | 1,256 | 0 | 4 | 294 |
 
 The automatic arm reproduces the overloaded-leaf pattern, not the exact routed tree. Explicit size eight met the clock load limit with the fewest leaves of the tested settings. Try it first in an isolated flow run. Size seven is a fallback if the leaves need spare capacity. Recheck the data-path ECO on the new tree, then run fresh routing and extraction. This screen does not establish setup, hold, antenna, or any other sign-off result.
+
+### Size-eight clock route trial
+
+`cts8.BNAZHz` restarts from the saved pre-CTS state in `chg031c.bZgjv4`. LibreLane confirmed the original ODB, SDC, and hierarchy view at the CTS input. The clock period is 16.6666 ns. The relevant CTS, routing, and resizer settings match `chg031c` except for explicit `CTS_SINK_CLUSTERING_SIZE=8`. This control runs the standard post-CTS resizer without transplanting data-path ECOs from the old tree.
+
+```sh
+source scripts/env.sh
+bash design/evals/EVAL-053/route_clock_fanout.sh "$BUILD_DIR/chg031/chg031c.bZgjv4" 8
+```
+
+The completed LibreLane CTS step reported 5,000 clock sinks and inserted 124 dummy loads. A read-only count in its output ODB (`1a87c96ec4e61dc6e9a85610b47d19f0b6c172d27ff3a115260369496e38689f`) found 651 leaf nets and 166 branch nets. None exceeded eight loads. This result applies before post-CTS timing repair and routing. Fresh extracted timing, fanout, slew, capacitance, antenna, and routing DRC are pending.
+
+Inspect the new reports before transferring any data repair. The old 89-buffer list is not valid on the pre-CTS database as written: `fanout469` is `buf_1` there and the list expects `buf_2`. Compare the masters and pin connectivity on the actual new checkpoint. Use the new routed violations to target non-clock fanout repair. Antenna repair may change which nets need spare load capacity.

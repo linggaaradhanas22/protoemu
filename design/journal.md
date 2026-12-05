@@ -1304,3 +1304,10 @@ Results: The unchanged pad test passed at 8.722300 ms simulated time. The 89-buf
 AI vs human: OpenCode recorded the results and recommends an isolated flow trial with size eight. Lingga's G6 approval remains unchanged. No new gate or submission decision was made.
 Problems: The 89-buffer route still fails electrical checks. The clock screen did not route or establish timing. The relay route still has 13 non-clock fanout violations after antenna repair.
 Next: Try the explicit clock setting in isolation. Check the data-path ECO and non-clock antenna loads. Rerun exact-netlist and physical sign-off on the selected candidate.
+
+## 2026-12-05: Lingga + OpenCode (TASK-122 size-eight clock route trial)
+Did: Started an isolated LibreLane trial from the CHG-031 pre-CTS checkpoint with explicit cluster size eight. Counted connected loads in the completed CTS database. Checked the G6 archive hashes and tag.
+Results: The new tree has 651 leaf nets and 166 branch nets. None exceeds eight loads at the CTS checkpoint. The new trial uses the standard post-CTS timing resizer without applying the previous data-path ECO.
+AI vs human: Lingga asked OpenCode to continue the repair. OpenCode launched the clock trial. No gate or submission decision changed.
+Problems: Routed timing, fanout, slew, capacitance, antenna, and DRC are pending. The earlier gate tests do not apply to the new netlist.
+Next: Check extracted results. Plan the data-path and antenna-related fanout fixes from those reports. Keep the G6 layout unchanged and CHG-030 stopped.
