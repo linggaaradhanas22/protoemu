@@ -148,7 +148,7 @@ Compare the AI use section in `WRITEUP.md` with the project journal. Ask Lingga 
 Pass if the section identifies the AI tools used, describes what they produced or checked, and distinguishes AI work from human decisions and review.
 
 ### TEST-ACC-014 — Final gate-level regression
-- Status: written
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-DEL-005
 - Run: test_final_gate_level_regression

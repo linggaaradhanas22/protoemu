@@ -674,6 +674,8 @@ The four-state pad test passes on the accepted netlist. Run `gates-pins.4srbcP` 
 
 This differs from the CHG-029 netlists, where the same test failed on X pessimism in two deadline cones ([EVAL-052](EVAL-052-chg029-candidate-verification.md#four-state-pad-failure)). A pass is netlist-specific: the buffer chains added by the CHG-031 repairs can resolve an unknown value to a defined one. It is evidence for this netlist, not proof that the earlier diagnosis was wrong.
 
+The gate-level acceptance replay also passes on the same netlist. Run `acceptance.5vsOZR` exited 0 with `test_final_gate_level_regression` PASS over 10.64 ms of simulated time, seed 1796388754. All four required cases passed: UART TX, SPI, I2C and UART RX. The tested netlist hash matches `chg031-final` as well. The result is stored in [test/gate-acceptance/results.xml](../../test/gate-acceptance/results.xml) with its input hashes, so `TEST-ACC-014` is now `passing` against real evidence.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
