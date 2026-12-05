@@ -608,6 +608,28 @@ Every cell is judged against the same 0.300 pF and 8 connections, including `buf
 
 Because the capacitance limit is a single default, strengthening a driver does not raise the limit it must meet. `d2Tzy3` upsized three `buf_1` cells and the capacitance violations still moved to other pins, which is consistent with routing changes rather than the upsizes. The only lever that reduces the measured value is moving part of the load to another driver, so the next trial splits all five on the `d2Tzy3` base and changes no cell strength: `fanout1455`, `fanout327`, `fanout271`, `fanout498` from 8 loads to 4 + 4, and `eco_fanout_fanout409` from 4 loads to 2 + 2. All five drive `buf_1` cells and their input nets carry three or four loads, so there is headroom for one clone. The manifest is [cts8-final-fix2.splits](EVAL-053/cts8-final-fix2.splits).
 
+#### Second targeted fix
+
+`electrical.cNW8TR` applies those five splits to the `d2Tzy3` base. Placement moved by 3.8 µm in total.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew | Cap | Fanout |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.860729 | +0.100439 | 0 | 0 | 3 |
+| Typical | +6.202381 | +0.274916 | 0 | 0 | 3 |
+| Slow | +0.164674 | +0.588325 | 0 | 0 | 3 |
+
+Capacitance and slew violations are now **zero at every corner**, the first time that has happened on any CHG-031 route. Routing DRC, antenna and critical disconnected pins are also zero. Slow setup remains positive at +0.165 ns and fast hold at +0.100 ns.
+
+Three fanout violations remain:
+
+| Pin | Limit | Loads | Pre-route loads | Diodes | Driver | Input headroom |
+|---|---|---:|---:|---:|---|---|
+| `_45629_/X` | 8 | 12 | 7 | 5 | `buf_1` | 6 loads, room for 1 |
+| `_31702_/X` | 8 | 9 | 5 | 4 | `buf_1` | 8 loads, no room |
+| `fanout629/X` | 8 | 9 | 8 | 1 | `buf_1` | 3 loads, room for 1 |
+
+The first and third can be split directly. `_31702_` cannot, because its input net `_21362_` already carries 8 loads, so a clone would push the input to 9. That net needs its own split first, which means a two-row chain in the manifest.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
