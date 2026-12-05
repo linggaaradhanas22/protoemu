@@ -9,6 +9,11 @@ planted=$(realpath "${2:?pass the trial directory containing upsized.odb and sta
 swaps=$(realpath "${3:?pass an instance/old/new buffer swap list}")
 design=$(cd "$reference/../.." && pwd)
 config=$(realpath "${4:-$design/src/config_merged.json}")
+route_settings=(-c CLOCK_PERIOD=16.6666)
+if [[ -n ${DRT_REPAIR_ROUNDS:-} ]]; then
+    [[ $DRT_REPAIR_ROUNDS =~ ^[1-9][0-9]?$ ]] || { echo 'Expected 1 to 99 detailed-route antenna repair rounds' >&2; exit 2; }
+    route_settings+=(-c "DRT_ANTENNA_REPAIR_ITERS=$DRT_REPAIR_ROUNDS")
+fi
 pdk_root=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["PDK_ROOT"])' "$reference/resolved.json")
 test -s "$planted/upsized.odb"
 root="$BUILD_DIR/chg031"
@@ -67,7 +72,7 @@ timeout --kill-after=15s 90m "${docker_args[@]}" "$image" "${flow[@]}" \
     --run-tag chg031-electrical --force-run-dir "$trial/run" \
     --with-initial-state "$trial/state.json" \
     --from OpenROAD.GlobalRouting --to OpenROAD.STAPostPNR \
-    -c CLOCK_PERIOD=16.6666 "$config" \
+    "${route_settings[@]}" "$config" \
     2>&1 | tee -a "$trial/console.log" || status=$?
 printf '%s\n' "$status" > "$trial/exit-status"
 tail -20 "$trial/console.log"

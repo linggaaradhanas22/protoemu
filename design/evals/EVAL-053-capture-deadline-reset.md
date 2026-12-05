@@ -345,7 +345,7 @@ The local archive `runs/adopted/chg031-cts8-residual/` contains the final views 
 
 ### Cumulative residual repair
 
-`electrical.BMLy1G` starts from the `electrical.E89pbD` pre-route ODB (SHA-256 `56e78346cd3878a8bc66a4c77e94f98f3cda3fb32979d23ed7fefc24f7c44e5e`). It keeps the previous edits, upsizes the four remaining capacitance drivers, and splits the ten new fanout offenders. The topology and placement checks passed before routing. Fresh extraction must confirm timing and electrical closure on this exact layout. If diode-driven violations move again, measure where antenna repair adds loads before choosing another repair.
+`electrical.BMLy1G` starts from the `electrical.E89pbD` pre-route ODB (SHA-256 `56e78346cd3878a8bc66a4c77e94f98f3cda3fb32979d23ed7fefc24f7c44e5e`). It keeps the previous edits, upsizes the four remaining capacitance drivers, and splits the ten fanout offenders. The topology and placement checks passed before routing.
 
 ```sh
 source scripts/env.sh
@@ -354,6 +354,35 @@ RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
 FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual2-fanout.splits" \
   bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
   "$BUILD_DIR/chg031/electrical.E89pbD" design/evals/EVAL-053/cts8-residual2-cap.swaps \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
+### Cumulative reroute results
+
+`electrical.BMLy1G` passed extracted timing at 16.666599 ns at every corner, with zero setup and hold violations and no `check_setup` diagnostics. Slew, clock fanout, routing DRC, and critical disconnected-pin checks also passed. The flow exited 0, but the final antenna report found one failing net and pin. It is not a sign-off candidate.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.746703 | +0.100383 | 0 | 2 | 9 |
+| Typical | +6.292636 | +0.274818 | 0 | 2 | 9 |
+| Slow | +0.309017 | +0.588156 | 0 | 1 | 9 |
+
+None of the ten targeted drivers is still over the fanout limit. The nine new non-clock offenders met the limit before routing. Direct OpenDB counts show that four exceeded it during global-route antenna repair and five more during detailed routing. Both capacitance offenders are new `buf_1` drivers. The final antenna failure is on `_45508_/A` on `eco_fanout__45507__out`. Its Metal2 cumulative area ratio is 235.36 versus a limit of 200. The detailed router ran all three allowed antenna-repair rounds. See `run/08-openroad-checkantennas-1/openroad-checkantennas-1.log`.
+
+The local archive is `runs/adopted/chg031-cts8-cumulative/`. Its [SHA-256 manifest](EVAL-053/chg031-cts8-cumulative-layout.sha256) identifies the five routed views. No gate or physical sign-off result applies to this netlist.
+
+### Additional detailed-route antenna passes
+
+`electrical.eGaEG1` keeps the size-eight clock tree and existing repair, splits the nine new fanout offenders, and upsizes the two capacitance offenders. Each additional buffer split passed the topology check and the design passed placement. This trial allows up to six detailed-route antenna repair rounds instead of three. It keeps the antenna ratios, margins, and final checks unchanged. Fresh extraction and antenna results are pending.
+
+```sh
+source scripts/env.sh
+unset SLEW_RELAY
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual3-fanout.splits" \
+DRT_REPAIR_ROUNDS=6 \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.BMLy1G" design/evals/EVAL-053/cts8-residual3-cap.swaps \
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
 

@@ -1346,3 +1346,10 @@ Results: Stream-out passed on the `electrical.E89pbD` layout. The warning names 
 AI vs human: OpenCode checked the diagnostic evidence under Lingga's existing repair request. G6 approval remains unchanged. No new gate or submission decision was made.
 Problems: This route still fails electrical limits. Stream-out did not run Magic DRC, overlap checking, or LVS. The cumulative route has no reported extraction result yet.
 Next: Check the cumulative reroute after extraction. Run exact-netlist gate tests and physical checks on an electrically clean candidate.
+
+## 2026-12-05: OpenCode (TASK-122 cumulative extraction and antenna retry)
+Did: Archived the exact `electrical.BMLy1G` views. Compared pin counts before routing, after global-route antenna repair, and after detailed routing. Matched the remaining antenna failure to its pin and layer. Started one isolated reroute with nine splits, two upsizes, and up to six detailed-route antenna repair rounds.
+Results: Worst setup is +0.309017 ns and worst hold is +0.100383 ns at 60 MHz. Slew, clock fanout, and routing DRC pass. No previously targeted fanout driver still violates the limit. The new repair passed placement and topology checks.
+AI vs human: OpenCode chose the retry within Lingga's repair request. No antenna limit, gate status, or submission decision changed. G6 layout hashes still match.
+Problems: Diode insertion moved the fanout violations again. Nine new drivers exceed fanout, two drivers exceed capacitance, and one pin fails final antenna. Fresh extraction and antenna results for `electrical.eGaEG1` are pending.
+Next: Check the retry after fresh extraction. Run both four-state checks and fresh physical sign-off checks on the exact candidate only after timing and electrical closure.
