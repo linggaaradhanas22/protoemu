@@ -1409,3 +1409,10 @@ Results: `electrical.EdjD8W` cut antenna cells from 108 to 60 and kept slow setu
 AI vs human: OpenCode selected jumper-first and the post-GRT repair under Lingga's standing repair request. No limit, gate or submission decision changed.
 Problems: Neither trial closes the check. The remaining margin is small but not zero.
 Next: Read the post-GRT repair extraction. If it closes, archive the layout and start the exact-netlist and physical checks.
+
+## 2026-12-05: OpenCode (TASK-122 second targeted fix and pause)
+Did: Ran two targeted load-rule passes and the post-global-route repair trial, then paused the electrical closure at Lingga's request.
+Results: `electrical.cNW8TR` is the first CHG-031 route with zero capacitance and zero slew violations at all three corners. Slow setup is +0.165 ns and fast hold +0.100 ns. Routing DRC, antenna and critical disconnected pins are zero. Three fanout violations remain: `_45629_/X` at 12 loads, `_31702_/X` and `fanout629/X` at 9. Two are one split away; `_31702_` needs its input net split first. The post-GRT design repair was also measured: it repaired zero nets and degraded the route to seven fanout and five capacitance violations, so it is recorded as do not enable.
+AI vs human: Lingga chose the target-7 systemic fallback only if needed, approved one more targeted iteration, then paused the work. OpenCode did not waive any check.
+Problems: The fanout count has not reached zero. Five routes show offenders moving as antenna diodes move.
+Next: Resume from `cNW8TR` with the three splits listed in `00_status.md`, then archive and start the exact-netlist and physical checks.
