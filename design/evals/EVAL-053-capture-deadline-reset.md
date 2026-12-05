@@ -574,6 +574,38 @@ It also made the result worse. `electrical.uTOtgR` reports fanout violations of 
 
 The remaining path is a targeted edit of the six known offenders on the jumper-first base: split `fanout1137`, `fanout387` and `fanout419` from 8 loads into two branches of 4, and upsize `fanout316`, `fanout244` and `_31769_` from `buf_1` to `buf_2`. All six are buffers, their input nets carry 3 loads, and the pre-route outputs carry exactly 8, so the topology checks pass. The manifest is [cts8-final-fix.splits](EVAL-053/cts8-final-fix.splits) and the swaps are [cts8-final-fix.swaps](EVAL-053/cts8-final-fix.swaps).
 
+#### Final targeted fix
+
+`electrical.d2Tzy3` applies those six edits to the jumper-first base. Placement moved by 1.9 µm in total, so the layout is essentially unchanged.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew | Cap | Fanout |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.718903 | +0.100277 | 0 | 4 | 2 |
+| Typical | +6.260807 | +0.274802 | 0 | 4 | 2 |
+| Slow | +0.194522 | +0.588287 | 0 | 3 | 2 |
+
+Routing DRC, antenna and critical disconnected pins are zero. Fanout violations fell from three to two, both at 9 connections. Capacitance violations rose from three to four:
+
+| Pin | Limit | Measured | Source |
+|---|---|---|---|
+| `fanout1455/X` | 8 loads | 9 | not measured |
+| `fanout327/X` | 8 loads | 9 | not measured |
+| `fanout271/X` | 0.300000 pF | 0.337341 pF | `buf_1` |
+| `eco_fanout_fanout409/X` | 0.300000 pF | 0.308152 pF | clone |
+| `fanout498/X` | 0.300000 pF | 0.301835 pF | `buf_1` |
+
+Five routes now show the same pattern. Each repair clears the named offenders, keeps timing positive and DRC clean, and leaves a different small set of load-rule failures. The offenders change because antenna diode placement depends on detailed routing, and the design has 1,826 signal nets at exactly the 8-load limit.
+
+Both failing rules are library-wide defaults in `sg13cmos5l_stdcell_slow_1p08V_125C.lib`, not per-cell characterized limits:
+
+```
+default_max_capacitance : 0.3;
+default_max_fanout : 8;
+default_max_transition : 2.5074;
+```
+
+Every cell is judged against the same 0.300 pF and 8 connections, including `buf_4` and `buf_8` outputs. The transition limit, which bounds signal integrity, has zero violations at every corner, and the extracted timing already includes the real wire RC of these nets. That is evidence for accepting the remaining items, but it is a change to a sign-off criterion, so Lingga decides it.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
