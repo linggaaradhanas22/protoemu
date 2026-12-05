@@ -188,6 +188,8 @@ These checks apply only to features selected for submission. The G7 checker requ
 
 ## System tests
 
+Records are listed in test ID order. The IDs do not prescribe a run order.
+
 ### TEST-SYS-001 — Routed timing at the board clock
 - Status: passing
 - Level: system
@@ -342,15 +344,6 @@ Pass if the controller waits for each delayed SCL rising edge, preserves the req
 
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch` passed six combined write/read cases: 1 µs, 5 µs, and 10 µs holds at 100 kHz and 400 kHz. In each, the target held SCL low at the ninth and seventeenth clock, exactly where the controller releases it, and the transfer still returned `0x3A 0xD2` with the expected ACK sequence. The monitor checks the stretch position, its duration, and that the controller's next high phase is not shortened.
 
-### TEST-SYS-015 — I2C stretch timeout
-- Status: passing
-- Level: system
-- Verifies: SPEC-I2C-003, CHG-013
-- Run: test_i2c_stretch_timeout
-Hold SCL low indefinitely at a data clock and at the repeated-START setup with a timeout armed. The controller must report a timeout within the limit, release both lines, and leave a concurrent SPI context unaffected. A 10 µs stretch must still complete normally.
-
-RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch_timeout` passed four cases: Standard and Fast mode, with the target holding SCL after the ninth and after the seventeenth clock. In each, the controller reported status 2 (SCL timeout) 59,982 cycles after the hold against a 60,000-cycle limit, stopped clocking the held bus, released SCL and SDA, and completed all six concurrent SPI exchanges correctly. The 10 µs finite stretch is covered by TEST-SYS-009.
-
 ### TEST-SYS-010 — RP2350 load, start, and reload
 - Status: passing
 - Level: system
@@ -376,19 +369,6 @@ Use the documented tool versions and commands in a clean checkout. Remove any ge
 Pass if the commands produce all expected images and those images pass the applicable UART, SPI, and I2C baseline tests.
 
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_baseline_examples_from_source` passed. The test deletes the generated image directory and `sw/build`, then runs `python3 sw/build.py --out <dir>`. It produced all seven images: UART transmit, UART receive, SPI mode 0, I2C Fast mode combined, WS2812, 1-Wire and RC5. The four baseline images then loaded through the real loader and ran: the UART transmit monitor decoded the pin stream, the UART receiver returned the sent bytes, the SPI target saw the expected exchange, and the I2C target completed the write and repeated-START read. No image was ever written into simulated memory.
-
-### TEST-SYS-016 — Low-speed USB fixed SETUP probe
-- Status: passing
-- Level: system
-- Verifies: BLK-CORE
-- Run: test_usb_ls_fixed_setup
-
-EVAL-054 exploration. On unchanged RTL, load the fixed low-speed USB image
-over the normal host SPI pins. Check one known SETUP and DATA0 pair for a
-correct ACK waveform and reply timing. Require silence for a damaged CRC and
-for an unrelated valid request. This does not verify USB support or change G7.
-See [EVAL-054](evals/EVAL-054-usb-low-speed.md) for the pin timing and the
-inputs that received no reply.
 
 ### TEST-SYS-012 — Post-freeze protocol on unchanged RTL
 - Status: passing
@@ -440,6 +420,28 @@ Repeat with a pad update due on each release edge. Check that reset, synchronize
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_external_pin_interface` passed eight pad rotations, four release-edge cases, and one `DONE` hold case. The rotation used 1 MHz host SPI at a 60 MHz ASIC clock. It checked framing on `MISO` and `READY`, toggled all five unused dedicated inputs, checked the other dedicated outputs stayed low, and checked that the protocol pads did not drive before `START`. Each pad sampled both levels without ownership, faulted on an unowned write, and drove and released in both configured modes in separate images. The checker compared `uio_out` and `uio_oe` against the G4 timing and stop model on every ASIC clock. The directed release cases used faster host SPI stimulus for precise frame placement. Electrical checks still require TEST-ACC-004.
 
 The unchanged four-state gate test passed on the [exact 89-buffer CHG-031 netlist](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route). That candidate has electrical violations. Rerun the test on any different submission netlist.
+
+### TEST-SYS-015 — I2C stretch timeout
+- Status: passing
+- Level: system
+- Verifies: SPEC-I2C-003, CHG-013
+- Run: test_i2c_stretch_timeout
+Hold SCL low indefinitely at a data clock and at the repeated-START setup with a timeout armed. The controller must report a timeout within the limit, release both lines, and leave a concurrent SPI context unaffected. A 10 µs stretch must still complete normally.
+
+RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_i2c_stretch_timeout` passed four cases: Standard and Fast mode, with the target holding SCL after the ninth and after the seventeenth clock. In each, the controller reported status 2 (SCL timeout) 59,982 cycles after the hold against a 60,000-cycle limit, stopped clocking the held bus, released SCL and SDA, and completed all six concurrent SPI exchanges correctly. The 10 µs finite stretch is covered by TEST-SYS-009.
+
+### TEST-SYS-016 — Low-speed USB fixed SETUP probe
+- Status: passing
+- Level: system
+- Verifies: BLK-CORE
+- Run: test_usb_ls_fixed_setup
+
+EVAL-054 exploration. On unchanged RTL, load the fixed low-speed USB image
+over the normal host SPI pins. Check one known SETUP and DATA0 pair for a
+correct ACK waveform and reply timing. Require silence for a damaged CRC and
+for an unrelated valid request. This does not verify USB support or change G7.
+See [EVAL-054](evals/EVAL-054-usb-low-speed.md) for the pin timing and the
+inputs that received no reply.
 
 ## Integration tests
 

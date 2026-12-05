@@ -2,7 +2,9 @@
 
 Units of work. Agents pick the first `todo` task of the current stage that is not blocked, set it
 to `doing`, and to `done` when finished (or `blocked` with the reason).
-Add new tasks at the bottom with the next free number. Keep tasks small (one session each).
+Tasks are listed by ID, not by completion date. Keep existing IDs and dependencies unchanged.
+Append new tasks with the next number. Keep tasks small (one session each).
+See the [journal](journal.md) for the order in which work happened.
 
 Format:
 
@@ -393,6 +395,12 @@ Done when: synthesize and place a probe of the core with the saved-request path,
 
 [EVAL-018](evals/EVAL-018-full-core-timing.md) records the completed probe. The measured baseline misses 60 MHz; no design change was applied.
 
+### TASK-052 — Document ISA traceability and system sequences
+- Status: done
+- Owner: agent
+- Works on: BLK-CORE, BLK-PROGRAM, BLK-DRIVE, BLK-CAPTURE, BLK-TIMER, BLK-PADS, BLK-HOST
+Done when: the ISA draft links its programming model to the relevant G2 specs, and an editable chip-level sequence links to one detailed sequence per block. Cross-link the existing block records and structural diagrams. Do not change any behavior or approval status.
+
 ### TASK-053 — Compare a split issue path at 60 MHz
 - Status: done
 - Owner: agent
@@ -429,12 +437,6 @@ Done when: compare the current fault schedules and an immediate-expiry variant a
 
 [EVAL-022](evals/EVAL-022-expired-retry.md) records the timing, protocol replays and directed cases. [CHG-014](changes/CHG-014-expired-retry-selection.md) is proposed only. Both registered variants lose the final legal admission edge in one directed case.
 
-### TASK-052 — Document ISA traceability and system sequences
-- Status: done
-- Owner: agent
-- Works on: BLK-CORE, BLK-PROGRAM, BLK-DRIVE, BLK-CAPTURE, BLK-TIMER, BLK-PADS, BLK-HOST
-Done when: the ISA draft links its programming model to the relevant G2 specs, and an editable chip-level sequence links to one detailed sequence per block. Cross-link the existing block records and structural diagrams. Do not change any behavior or approval status.
-
 ### TASK-057 — Gather evidence for the reopened G4 decisions
 - Status: done
 - Owner: agent
@@ -461,6 +463,8 @@ Lingga approved all four [G4 decision recommendations](05_microarch/g4-decision-
 Done when: place the same-cycle retry with the separate writeback, run clock-tree synthesis and repair, and repeat with registered host configuration. Report setup, hold and area, and keep production RTL unchanged.
 
 [EVAL-025](evals/EVAL-025-agreed-schedule-timing.md) records the runs. After repair the agreed schedule is within 23 to 37 ps of 60 MHz setup and passes hold. That is not closure margin.
+
+## Stage G5: RTL and unit tests
 
 ### TASK-060 — Implement the timebase and program store
 - Status: done
@@ -572,6 +576,8 @@ The standalone loader passed Verilator lint, Verilog-2005 elaboration, generic Y
 - Works on: TASK-071, TEST-UNIT-007
 - Blocked by: none
 Lingga approved G5 and asked to publish the gate tag. The trace check reports G5 met with no errors and the two known warnings. G6 is now the current stage. The chip wrapper and encodings are unchanged.
+
+## Stage G6: System verification
 
 ### TASK-073 — Integrate the chip wrapper and check load, run and stop
 - Status: done
@@ -977,6 +983,8 @@ Check the canonical regression and run the G6 checker. The fresh Icarus run pass
 - Blocked by: none
 Lingga approved G6 on the exact 100-buffer EVAL-051 candidate. Record the approval and tag the approved snapshot. G7 remains open.
 
+## Stage G7: Sign-off and submission
+
 ### TASK-121 — Run the outstanding checks on the G6 netlist
 - Status: doing
 - Owner: agent
@@ -1012,6 +1020,20 @@ The source is [`writeup/protoemu-writeup.tex`](../writeup/protoemu-writeup.tex),
 
 The document covers the problem, the architecture with a block diagram, the timed-I/O model with a time line, the instruction set, the design process, the silicon figures, the two hard parts of the physical work, AI use, limits, reproducibility and pin use. It names the accepted fanout deviation in DEC-006. It does not close G7 on its own: the acceptance tests and the remaining Must requirements are still open.
 
+### TASK-124 — Revise the submission write-up and add a layout snapshot
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-002, REQ-DEL-003, REQ-DEL-004, REQ-RULE-008
+- Blocked by: none
+Rewrite the report in first person, covering the requirements, models, architecture decision, RTL verification and physical checks in order. Replace the draft UART example with the schedule used by the checked-in program. Include a KLayout render of the accepted CHG-031 GDS, verified against the stream-out hash. No RTL or sign-off status changes.
+
+### TASK-125 — Show the V-model and document RP2350 loading
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-002, REQ-DEL-003, SPEC-HOST-001
+- Blocked by: none
+Add the author's full name, show how the project pairs design stages with test levels, and walk through assembling and loading the UART example from the RP2350. Check the instructions against the assembler output, the implemented loader and the gate-level test sequence.
+
 ### TASK-126 — Probe low-speed USB on frozen RTL
 - Status: done
 - Owner: agent
@@ -1021,16 +1043,9 @@ Measure whether a loaded program can respond to one digital low-speed USB SETUP 
 
 The 58-word image returned a correct ACK after 162 cycles at nominal speed. A fixed sampling schedule failed at both ±1% period offsets. No RTL changes.
 
-### TASK-125 — Show the V-model and document RP2350 loading
+### TASK-127 — Put the numbered project records in order
 - Status: done
 - Owner: agent
-- Works on: REQ-DEL-002, REQ-DEL-003, SPEC-HOST-001
+- Works on: REQ-GOAL-002
 - Blocked by: none
-Add the author's full name, show how the project pairs design stages with test levels, and walk through assembling and loading the UART example from the RP2350. Check the instructions against the assembler output, the implemented loader and the gate-level test sequence.
-
-### TASK-124 — Revise the submission write-up and add a layout snapshot
-- Status: done
-- Owner: agent
-- Works on: REQ-DEL-002, REQ-DEL-003, REQ-DEL-004, REQ-RULE-008
-- Blocked by: none
-Rewrite the report in first person, covering the requirements, models, architecture decision, RTL verification and physical checks in order. Replace the draft UART example with the schedule used by the checked-in program. Include a KLayout render of the accepted CHG-031 GDS, verified against the stream-out hash. No RTL or sign-off status changes.
+Done when: journal entries are numbered in chronological order, tasks and tests are listed in ID order within their series, and all existing IDs, statuses and evidence remain unchanged.
