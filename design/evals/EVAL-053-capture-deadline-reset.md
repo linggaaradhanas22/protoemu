@@ -373,7 +373,7 @@ The local archive is `runs/adopted/chg031-cts8-cumulative/`. Its [SHA-256 manife
 
 ### Additional detailed-route antenna passes
 
-`electrical.eGaEG1` keeps the size-eight clock tree and existing repair, splits the nine new fanout offenders, and upsizes the two capacitance offenders. Each additional buffer split passed the topology check and the design passed placement. This trial allows up to six detailed-route antenna repair rounds instead of three. It keeps the antenna ratios, margins, and final checks unchanged. Fresh extraction and antenna results are pending.
+`electrical.eGaEG1` keeps the size-eight clock tree and existing repair, splits the nine new fanout offenders, and upsizes the two capacitance offenders. Each additional buffer split passed the topology check and the design passed placement. This trial allows up to six detailed-route antenna repair rounds instead of three. It keeps the antenna ratios, margins, and final checks unchanged.
 
 ```sh
 source scripts/env.sh
@@ -384,6 +384,32 @@ DRT_REPAIR_ROUNDS=6 \
   bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
   "$BUILD_DIR/chg031/electrical.BMLy1G" design/evals/EVAL-053/cts8-residual3-cap.swaps \
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
+#### Extracted results and split-only follow-up
+
+`electrical.eGaEG1` passed extracted timing at 16.666599 ns at all corners. There were zero setup and hold violations and no `check_setup` diagnostics. Detailed routing needed only one antenna repair round. Final antenna, routing DRC, and critical disconnected-pin counts are zero.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.907083 | +0.100695 | 0 | 0 | 8 |
+| Typical | +6.293142 | +0.275299 | 0 | 0 | 8 |
+| Slow | +0.315012 | +0.588960 | 0 | 0 | 8 |
+
+None of the nine targeted drivers still violates fanout. OpenDB counts show that two other drivers exceed eight loads after global-route antenna repair and six more after detailed routing. All eight exceed the limit only after diode insertion. `_50317_/X` drives eight original loads and seven diodes. The other seven violating drivers each have nine total loads. Clock fanout remains clean.
+
+The local archive `runs/adopted/chg031-cts8-antenna-retry/` holds the routed views and reports. The [SHA-256 manifest](EVAL-053/chg031-cts8-antenna-retry-layout.sha256) identifies the exact layout and netlist. No gate-level or final physical result applies to it.
+
+The next trial, `electrical.LloCtT`, keeps the previous repairs and [splits only the eight remaining offenders](EVAL-053/cts8-residual4-fanout.splits). There are no new upsizes. Each output branch starts with at most four loads, and each shared input has at most eight before routing. The swaps argument `-` requests a split-only repair. The topology and placement checks passed. The placed ODB SHA-256 is `c6ffe99f6fd1856a908c1a606d1c670f851ea2783c2e31d48c649c4b7a9b9204`. Fresh route and extraction results are pending.
+
+```sh
+source scripts/env.sh
+unset SLEW_RELAY
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual4-fanout.splits" \
+DRT_REPAIR_ROUNDS=6 \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.eGaEG1" - "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
 
 ### Antenna repair screen

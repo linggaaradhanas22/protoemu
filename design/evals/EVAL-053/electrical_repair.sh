@@ -6,7 +6,12 @@ cd "$PROTOEMU_ROOT"
 
 reference=$(realpath "${1:?pass the standard CHG-029 reference run}")
 planted=$(realpath "${2:?pass the trial directory containing upsized.odb and state.json}")
-swaps=$(realpath "${3:?pass an instance/old/new buffer swap list}")
+swaps=${3:?pass a buffer swap list or - for a split-only repair}
+if [[ $swaps == - ]]; then
+    : "${FANOUT_SPLITS:?pass FANOUT_SPLITS for a split-only repair}"
+else
+    swaps=$(realpath "$swaps")
+fi
 design=$(cd "$reference/../.." && pwd)
 config=$(realpath "${4:-$design/src/config_merged.json}")
 route_settings=(-c CLOCK_PERIOD=16.6666)
@@ -20,7 +25,11 @@ root="$BUILD_DIR/chg031"
 mkdir -p "$root"
 trial=$(mktemp -d "$root/electrical.XXXXXX")
 echo "Electrical repair: $trial"
-cp -- "$swaps" "$trial/buffers.swaps"
+if [[ $swaps == - ]]; then
+    : > "$trial/buffers.swaps"
+else
+    cp -- "$swaps" "$trial/buffers.swaps"
+fi
 
 container="protoemu-${trial##*.}-electrical"
 trap 'docker stop --timeout 5 "$container" >/dev/null 2>&1 || true' EXIT

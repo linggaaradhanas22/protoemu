@@ -1353,3 +1353,10 @@ Results: Worst setup is +0.309017 ns and worst hold is +0.100383 ns at 60 MHz. S
 AI vs human: OpenCode chose the retry within Lingga's repair request. No antenna limit, gate status, or submission decision changed. G6 layout hashes still match.
 Problems: Diode insertion moved the fanout violations again. Nine new drivers exceed fanout, two drivers exceed capacitance, and one pin fails final antenna. Fresh extraction and antenna results for `electrical.eGaEG1` are pending.
 Next: Check the retry after fresh extraction. Run both four-state checks and fresh physical sign-off checks on the exact candidate only after timing and electrical closure.
+
+## 2026-12-05: OpenCode (TASK-122 antenna cleared and split-only follow-up)
+Did: Archived `electrical.eGaEG1` and compared load counts in its pre-route, global-route, and final ODBs. Started a split-only reroute on a separate checkpoint.
+Results: Worst setup is +0.315012 ns and worst hold is +0.100695 ns at 60 MHz. Slew, capacitance, clock fanout, routing DRC, and antenna checks pass. The split-only follow-up passed placement and topology checks.
+AI vs human: OpenCode selected the eight fanout splits under Lingga's existing repair request. G6 hashes still match. No gate or submission decision changed.
+Problems: Eight new non-clock drivers exceed the fanout limit after diode insertion. This netlist has no gate-level or final physical sign-off evidence. Results from the split-only reroute are pending.
+Next: Check all corners and final antenna on `electrical.LloCtT`. If violations move again, compare detailed-route diode loads before selecting the next repair.
