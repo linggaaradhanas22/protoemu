@@ -1,472 +1,299 @@
 \documentclass[11pt,a4paper]{article}
-
 \usepackage[margin=24mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{graphicx}
-\usepackage{textcomp}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{lmodern,microtype,graphicx,booktabs,tikz}
+\usetikzlibrary{arrows.meta,backgrounds,fit}
 \usepackage[hidelinks]{hyperref}
 
-\definecolor{chipfill}{HTML}{E8EEF7}
-\definecolor{hostfill}{HTML}{F2F2F2}
-\definecolor{warnfill}{HTML}{FBEFE3}
+\definecolor{blockfill}{HTML}{E8EEF7}
+\definecolor{outsidefill}{HTML}{F2F2F2}
+\definecolor{traceblue}{HTML}{1F5B89}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\raggedbottom
 
-\newcommand{\chip}{protoemu}
-\newcommand{\mum}{\,\textmu m}
-
-\title{\chip{}: a programmable protocol engine for eight pads}
+\title{\texttt{protoemu}: a programmable protocol engine}
 \author{Lingga\\[2pt]
-\small \texttt{tt\_um\_linggaaradhanas22\_protoemu}\\
-\small Jane Street $\times$ Tiny Tapeout, IHP SG13G2, 8$\times$4 tiles}
+  \small Jane Street $\times$ Tiny Tapeout, IHP SG13G2, 8$\times$4 tiles}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
-\begin{abstract}
-\noindent
-A protocol chip usually stops being useful the day it is taped out, because the
-protocol it speaks is fixed in silicon. \chip{} takes the other road. It is a
-small computer with a real-time I/O engine, and it learns its protocols from a
-program that the host loads over SPI. Two programs run at once, and every pin
-edge is scheduled against a 24-bit cycle counter, so a loaded program can hold
-UART bit times, SPI clock phases, I$^2$C setup times and infrared frame gaps
-without a baud-rate generator in sight. The design is seven blocks, 5{,}000
-flip-flops and 0.690\,mm$^2$ of standard cells inside 1.225\,mm$^2$ of die area.
-It closes 60\,MHz timing at every corner, and the final layout is clean for
-Magic DRC, LVS, routing DRC and antenna rules. This report explains how it
-works, how it was designed, what broke on the way, and what it has not proven
-yet.
-\end{abstract}
+\section{What I set out to build}
 
-\section{The problem with fixed protocols}
+I wanted to be able to add a protocol after tapeout by changing the program I
+loaded onto the chip. UART, SPI and I$^2$C made a useful starting set: UART
+has to find the start of a frame without a shared clock, SPI has to line up
+clock and data transitions, and I$^2$C has to release the line and let another
+device hold it low. The goal was to handle all three with the same hardware,
+within eight protocol pads and an 8$\times$4 Tiny Tapeout footprint.
 
-The competition asks for a chip that makes protocols on eight general-purpose
-pads. The obvious answer is a bank of protocol engines: one UART, one SPI, one
-I$^2$C. That answer fails the interesting part of the brief. Every engine you
-etch is a bet that the protocol will not change. When it does change, the bet is
-lost until the next shuttle.
+I used a V-model to plan the work. I started with requirements, turned them
+into measurable specifications, and wrote down how each one would be checked.
+For example, the SPI spec calls for checking every active clock half-period
+against its nominal length to within one 60\,MHz cycle. That became a system
+test at the pins. The internal rules for admitting and retiring pad events
+became block and integration tests. The trace checker links those records to
+the tests so I can see what needs to be rerun after a change.
 
-We wanted a chip that could take a new protocol after it came back from the
-foundry. That ruled out a fixed engine bank. An FPGA soft core was not an option
-either, because the competition asks for silicon. We needed a processor small
-enough to fit beside the pads, fast enough to time a 1\,MHz SPI clock to one
-60\,MHz cycle, and predictable enough that a loaded program can trust its own
-deadlines.
+\section{Choosing the architecture}
 
-\section{The chip we built}
+I compared three designs before settling on the RTL: two independent PIO-style
+engines, one shared core with separate timed I/O, and a sequencer with two
+configurable bit lanes. The models passed the same eleven encoded UART, SPI
+and I$^2$C cases. I used small placed probes to compare area and setup slack,
+but they were too early to tell me whether the complete chip would meet timing.
 
-\chip{} is one shared instruction store, one issue path, two execution
-contexts, and a timing engine that turns scheduled events into pin activity. The
-seven blocks are listed in Table~\ref{tab:blocks}. Figure~\ref{fig:arch} shows
-how they connect.
+I gave the most weight to the space left for a program. The shared store had
+66 of its 128 words free after the Fast-mode I$^2$C test; the active code bank
+in each of the other designs had two. The bit-lane probe was smaller, but I
+chose the shared core because that extra program space gave me room to extend
+the I$^2$C program. The cost was a shared issue path, so I needed to test what
+happens when the two contexts need it at the same time.
 
-\begin{figure}[t]
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & Two engines & Shared core & Bit lanes \\
+\midrule
+Free words in active I$^2$C code bank & 2 & 66 & 2 \\
+Placed probe area (mm$^2$) & 0.406 & 0.316 & 0.266 \\
+Placed slow-corner setup slack (ns) & $+3.339$ & $+2.934$ & $+2.289$ \\
+Weighted score (out of 5) & 1.800 & 4.264 & 2.200 \\
+\bottomrule
+\end{tabular}
+\caption{Architecture comparison from DEC-001. The weights were 50\% for
+program space, 30\% for area and 20\% for setup slack.}
+\end{table}
+
+\clearpage
+\section{How the chip runs a program}
+
+The RP2350 loads an image over the dedicated SPI link. It sends \texttt{BEGIN},
+one or more \texttt{DATA} frames, then \texttt{COMMIT}. A separate
+\texttt{START} command runs the committed image. This leaves all eight
+bidirectional pads for the program. Each of the two contexts has a program
+counter and eight 16-bit registers. They share one issue path and a store of
+128 instructions, each 24 bits wide.
+
+\begin{figure}[!h]
 \centering
 \begin{tikzpicture}[
   font=\small,
-  block/.style={draw, rounded corners=2pt, fill=chipfill, minimum height=1.05cm, align=center, inner sep=3pt},
-  ext/.style={draw, rounded corners=2pt, fill=hostfill, minimum height=1.05cm, align=center, inner sep=3pt},
-  arr/.style={-{Latex[length=1.8mm]}, thick},
-  ctl/.style={-{Latex[length=1.8mm]}, thick, dashed},
-  lbl/.style={font=\scriptsize, inner sep=1pt, fill=white}
-]
-
-\node[ext] (rp) at (0,5.9) {RP2350\\host};
-\node[ext] (peer) at (0,1.5) {Protocol\\peers};
-
-\begin{scope}[on background layer]
-\draw[dashed, rounded corners=5pt, fill=white] (2.0,0.15) rectangle (15.4,7.35);
-\end{scope}
-\node[anchor=south east, font=\scriptsize, gray] at (15.4,-0.28)
-  {\chip{}, 8$\times$4 tiles, 1.225\,mm$^2$};
-
-\node[block, minimum width=1.8cm, minimum height=5.9cm] (pads) at (3.5,3.6)
-  {\rotatebox{90}{Pad adapter}};
-\node[font=\scriptsize, anchor=south] at (3.5,6.65) {BLK-PADS};
-
-\node[block, minimum width=2.3cm] (host) at (6.7,6.3) {Loader};
-\node[font=\scriptsize, anchor=north] at (6.7,5.72) {BLK-HOST};
-
-\node[block, minimum width=2.6cm] (prog) at (11.3,6.3) {Program store\\\scriptsize 128 $\times$ 24};
-\node[font=\scriptsize, anchor=south] at (11.3,6.88) {BLK-PROGRAM};
-
-\node[block, minimum width=2.6cm, minimum height=1.6cm] (core) at (11.3,3.5)
-  {Issue core\\\scriptsize 2 contexts};
-\node[font=\scriptsize, anchor=north east] at (12.0,2.62) {BLK-CORE};
-
-\node[block, minimum width=2.3cm] (cap) at (6.7,3.5) {Capture};
-\node[font=\scriptsize, anchor=north] at (6.7,2.92) {BLK-CAPTURE};
-
-\node[block, minimum width=2.3cm] (drv) at (6.7,1.4) {Drive queue\\\scriptsize 4 slots};
-\node[font=\scriptsize, anchor=north] at (6.7,0.82) {BLK-DRIVE};
-
-\node[block, minimum width=2.3cm] (tim) at (11.3,1.4) {Cycle counter\\\scriptsize 24 bit};
-\node[font=\scriptsize, anchor=north] at (11.3,0.82) {BLK-TIMER};
-
-\draw[arr] (rp.east) -- node[lbl, above]{SPI} (2.55,5.9);
-\draw[arr] (2.55,1.5) -- node[lbl, above]{pads} (peer.east);
-
-\draw[arr] (4.45,5.9) -- node[lbl, above]{load} (5.5,6.25);
-\draw[arr] (7.9,6.3) -- node[lbl, above]{words} (9.98,6.3);
-\draw[arr] (11.3,5.775) -- node[lbl, right]{fetch} (11.3,4.35);
-\draw[arr] (7.9,6.05) to[bend right=12] node[lbl, above right]{payload} (10.0,4.15);
-
-\draw[arr] (10.0,2.9) -- node[lbl, above]{events} (7.9,1.9);
-\draw[arr] (5.55,1.45) -- node[lbl, above]{drive} (4.45,2.2);
-\draw[arr] (4.45,3.4) -- node[lbl, above]{sample} (5.55,3.5);
-\draw[arr] (7.9,3.45) -- node[lbl, above]{results} (10.0,3.35);
-
-\draw[ctl] (12.2,1.925) -- (12.2,2.7);
-\draw[ctl] (10.15,1.4) -- (7.9,1.4);
-
+  block/.style={draw, fill=blockfill, minimum width=2.5cm, minimum height=9mm, align=center},
+  outside/.style={block, fill=outsidefill, minimum width=1.75cm},
+  data/.style={-{Latex[length=1.8mm]}, semithick},
+  both/.style={{Latex[length=1.8mm]}-{Latex[length=1.8mm]},semithick},
+  timewire/.style={densely dashed,traceblue,semithick}]
+  \node[outside] (rp) at (0,4.15) {RP2350};
+  \node[outside] (peer) at (0,1.20) {Protocol\\devices};
+  \node[block,minimum width=1.75cm,minimum height=3.85cm] (pads) at (2.8,2.65) {Pad\\adapter};
+  \node[block] (host) at (5.9,4.15) {SPI loader};
+  \node[block] (drive) at (5.9,2.3) {Drive queue};
+  \node[block] (cap) at (5.9,1.2) {Input capture};
+  \node[block] (prog) at (10.25,4.15) {Program store};
+  \node[block,minimum height=2.15cm] (core) at (10.25,2.25) {Shared core\\Two contexts};
+  \node[block] (timer) at (8.10,-0.55) {Cycle counter};
+  \begin{scope}[on background layer]
+    \node[draw,rounded corners=3pt,fit=(pads)(host)(prog)(cap)(core)(timer),inner sep=8pt] {};
+  \end{scope}
+  \draw[both] (rp.east) -- node[above,font=\scriptsize]{SPI} (1.925,4.15);
+  \draw[both] (peer.east) -- node[above,font=\scriptsize]{8 pads} (1.925,1.20);
+  \draw[both] (3.675,4.15) -- (host.west);
+  \draw[data] (host.east) -- node[above,font=\scriptsize]{image} (prog.west);
+  \draw[both] (prog.south) -- (core.north);
+  \draw[both] (host.south) |- node[pos=0.74,above,font=\scriptsize]{control and payload} (9,2.9);
+  \draw[data] (9,2.3) -- (drive.east);
+  \draw[data] (drive.west) -- (3.675,2.3);
+  \draw[data] (3.675,1.20) -- (cap.west);
+  \draw[both] (cap.east) -- (9,1.20);
+  \draw[timewire] (timer.north) -- (8.10,0.35) -| (10.25,1.175);
+  \draw[timewire] (8.10,0.35) -| (5.9,0.75);
+  \draw[timewire] (8.10,0.35) -- (8.10,1.75) -| (drive.south);
 \end{tikzpicture}
-\caption{The seven blocks and the paths between them. Solid arrows carry data
-and events. Dashed arrows carry the cycle counter. The counter also feeds the
-drive and capture blocks; that path is left out to keep the data flow readable.
-The host link uses five dedicated pins, and the eight protocol pads belong to
-loaded programs.}
+\caption{Signal paths between the seven blocks. The dashed lines carry cycle
+numbers from the counter, not a separate clock.}
 \label{fig:arch}
 \end{figure}
 
-\begin{table}[t]
+The main distinction is between issuing an instruction and changing a pin. A
+program saves a timestamp, then schedules pin updates at offsets from that
+timestamp. The drive block has four slots shared between the two contexts. Once
+it accepts an update, it applies it at the deadline without taking another
+issue slot. A request that is still waiting for space when its deadline arrives
+faults instead of changing the pad late. Input capture has one slot per context
+and samples the synchronized input at its target cycle. For I$^2$C clock
+stretching, \texttt{wait\_to} lets the program detect a held line and take an
+error path rather than wait indefinitely.
+
+The UART transmit example in \texttt{sw/examples/uart\_tx\_115200.asm} shows
+why the timestamp matters. It queues the low start bit, then uses
+\texttt{shift\_pin} to send eight data bits least-significant bit first, and
+finishes by queuing a high stop bit. Each \texttt{addoff 521} advances the
+scheduled time by one bit period at a 60\,MHz clock. It does not stall the core
+for 521 cycles. Figure~\ref{fig:uart} shows the first two scheduled updates.
+
+\begin{figure}[!h]
 \centering
-\caption{The seven blocks and what each one owns.}
-\label{tab:blocks}
-\begin{tabular}{@{}llr@{}}
-\toprule
-Block & Responsibility & Size \\
-\midrule
-BLK-PADS & Input synchronizers, pad registers, open-drain control & 8 pads \\
-BLK-HOST & SPI loader, image commit, run control, payload FIFOs & 5 pins \\
-BLK-PROGRAM & Program storage and registered fetch & 128 $\times$ 24 bit \\
-BLK-CORE & Two contexts, one fetch and execute path & 8 regs each \\
-BLK-DRIVE & Four deadline slots per context, masked pad updates & 8 slots \\
-BLK-CAPTURE & One arm and result slot per context & 2 slots \\
-BLK-TIMER & Free-running cycle counter and deadline compare & 24 bit \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The host link is deliberately boring. The RP2350 drives SPI mode 0 at 1\,MHz on
-five dedicated pins: \texttt{ui\_in[2:0]} for chip select, clock and data in,
-\texttt{uo\_out[3]} for data out, and \texttt{uo\_out[4]} for a reply-ready
-signal. All eight \texttt{uio} pads stay free for the protocols. Three commands
-carry an image: \texttt{BEGIN} with the load configuration, \texttt{DATA} with
-four words per frame, and \texttt{COMMIT}. A \texttt{START} command begins
-execution, and the chip answers with a status byte that says the image was
-accepted whole. A partial image never runs.
-
-\section{How a program makes an edge}
-
-Most microcontrollers make a pin edge by writing a register and hoping the
-interrupt arrives in time. That model breaks down when a program must hold a
-4.7\,\textmu s I$^2$C setup time while the other context is busy. \chip{}
-separates the decision from the event.
-
-A pin instruction carries a delay field. When the core executes it, the
-instruction becomes a deadline: the current cycle count plus the delay. The
-drive block stores that deadline in one of four slots for the context, together
-with the value, the enable bits and the open-drain mask. On the cycle where the
-counter equals the deadline, the drive block applies the update. No interrupt,
-no jitter, and no dependence on what the other context is doing.
-
-Capture works the same way in reverse. An arm instruction writes a target cycle
-and a sample mode. The capture block samples the synchronized pin on that exact
-cycle and writes the result to a register in the owning context. If the program
-wants to know \emph{when} something happened rather than \emph{what} it was, an
-edge instruction saves the observation time instead.
-
-Waits use the same counter. A guarded wait compares the target against the
-current cycle modulo $2^{24}$, so a 279\,ms counter wrap cannot turn a past
-target into a future one. A bounded wait adds an expiry of $R_t \times 64$
-cycles. When the line never moves, the program wakes with $R_t = 0$ and can take
-the error path. That keeps a stuck I$^2$C clock from hanging the chip.
-Figure~\ref{fig:timing} shows the three paths on one time line.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
-  % axis
-  \draw[-{Latex[length=2mm]}] (0,0) -- (12.6,0) node[right,font=\scriptsize]{cycle};
-  \foreach \x in {2,6,10} \draw (\x,0.08) -- (\x,-0.08);
-
-  % issue
-  \draw[thick] (0.2,3.3) -- (2,3.3);
-  \node[anchor=west,font=\scriptsize] at (2.05,3.3) {\texttt{pad p,1,1,d} issues};
-  \draw[->,thick] (2,3.3) -- (2,2.55);
-
-  % deadline lane
-  \draw[thick] (2,2.3) -- (6,2.3);
-  \fill (2,2.3) circle (1.6pt);
-  \fill (6,2.3) circle (1.6pt);
-  \node[font=\scriptsize,above] at (4,2.35) {deadline slot};
-  \node[font=\scriptsize,below] at (2,2.25) {$c$};
-  \node[font=\scriptsize,below] at (6,2.25) {$c+d$};
-
-  % pin waveform
-  \draw[thick] (2,1.0) -- (6,1.0) -- (6,1.6) -- (11,1.6);
-  \node[font=\scriptsize,anchor=east] at (1.9,1.0) {pad};
-  \node[font=\scriptsize,above] at (8,1.65) {driven high};
-
-  % capture
-  \draw[->,thick,blue!60!black] (6,1.85) -- (6,2.55);
-  \node[anchor=west,font=\scriptsize,blue!60!black] at (6.1,2.75) {sample at $c+d$};
-
-  % guard window
-  \fill[warnfill] (6,0.35) rectangle (9.6,0.65);
-  \draw (6,0.35) rectangle (9.6,0.65);
-  \node[font=\scriptsize] at (7.8,0.5) {expiry $R_t \times 64$};
+\begin{tikzpicture}[font=\small]
+  \draw[-{Latex[length=2mm]}] (0,0) -- (12,0) node[right]{cycle};
+  \draw[thick,traceblue] (0.2,1.05) -- (3.1,1.05) -- (3.1,0.52)
+    -- (7.7,0.52) -- (7.7,1.05) -- (11.6,1.05);
+  \node[left] at (0.2,1.05) {TX};
+  \draw[densely dashed] (3.1,0) -- (3.1,0.52);
+  \draw[densely dashed] (7.7,0) -- (7.7,0.52);
+  \node[below] at (3.1,0) {$t$};
+  \node[below] at (7.7,0) {$t+521$};
+  \node at (5.4,0.88) {start bit};
+  \node[above] at (9.7,1.05) {first data bit (1 shown)};
 \end{tikzpicture}
-\caption{One pin event on the shared time base. The program decides at cycle
-$c$. The drive block applies the value at $c+d$ with no software in the loop. A
-capture armed on the same cycle samples the pin at that exact edge. A bounded
-wait runs its expiry window from the target and ignores the counter wrap.}
-\label{fig:timing}
+\caption{The UART program uses absolute deadlines to hold the start bit for one bit period.}
+\label{fig:uart}
 \end{figure}
 
-\section{The instruction set}
+\clearpage
+\section{From the model to the RTL}
 
-Every instruction is one 24-bit word. Bits 4:0 hold the opcode, and the operands
-follow from bit 5 upward. The final encoding has 31 opcodes and is frozen in
-CHG-016, so the assembler and the RTL cannot drift apart.
+Before writing the RTL, I used the Python model to work through the cases the
+block interfaces had to handle. Could the drive queue apply two updates on the
+same cycle? What should a wait do when the counter wraps? What happens if one
+context is waiting on the host while the other needs to schedule a pin? The
+model gave me a way to try those cases before committing to a circuit, then
+served as a reference for comparing pin activity cycle by cycle.
 
-The set is small on purpose. There are eight 16-bit registers per context, a
-two-entry return stack, branches by word index, and no multiply. What it does
-have is the vocabulary of a bit-banger with a clock: \texttt{pad} and
-\texttt{pad2} for single pins, \texttt{drivev} for a full byte with a mask,
-\texttt{shift\_pin} and \texttt{shift\_pair} for serialising a register onto a
-pin with a scheduled edge, \texttt{cap} for a timed sample, \texttt{wait\_to}
-for a bounded wait, \texttt{edge\_save} and \texttt{edge\_delta} for interval
-measurement, and \texttt{host\_get} and \texttt{host\_put} for runtime payload.
-Table~\ref{tab:example} shows what a UART bit looks like.
+I brought up the seven Verilog blocks with cocotb unit tests, then ran
+integration tests through the loader and the timed I/O paths. Before freezing
+the instruction encoding in CHG-016, I checked that the assembler produced
+the same words as the model. At system level,
+the tests checked UART transmit and receive, all four SPI modes at 100\,kHz
+and 1\,MHz, and I$^2$C transfers including clock stretching and a stuck
+clock. I wanted a separate test of programmability, so I picked PS/2 receive
+after the RTL freeze. The program decoded three test bytes with odd parity on
+the frozen revision without requiring a new instruction or a change to the
+hardware. I also used WS2812, 1-Wire and RC5 as non-target benchmarks in
+simulation.
 
-\begin{table}[t]
+\section{What changed after place and route}
+
+I used LibreLane to synthesize, place and route the design. One early route
+missed 60\,MHz setup by 4.205\,ns. Several later trials spent most of their
+timing margin getting a word out of the program store. A bank split shortened
+some of the selector buffer chains but made the routed result worse, so I did
+not keep it. A targeted buffer-sizing pass on the CHG-029 design finally
+reached $+0.138$\,ns of worst setup slack (EVAL-051). That was a timing
+result; it still had electrical violations and did not pass the four-state
+pad simulation.
+
+The pad test was useful because it showed something the binary simulation
+could not: an unknown value reached a pad control in the mapped design. I
+tried resetting the two capture deadline registers in CHG-031. The same pad
+test passed with the reset change, but the changed netlist needed its own
+route, timing extraction and physical checks. I did not carry over results
+from the earlier layout.
+
+The last issue was fanout, the number of loads a signal drives. Several nets
+were already close to the library's eight-load default before the router added
+antenna protection diodes. Splitting a reported net often fixed that net on
+the next route but moved the problem elsewhere. The final targeted trial took
+the count from three to seven. I kept the three-violation route because it
+passed extracted setup, hold, transition and capacitance checks at each of the
+three tested corners. I recorded that exception in DEC-006. One output still
+drives 12 loads, so the delay model for that net may be optimistic. The other
+two exceptions drive nine loads each.
+
+\section{Where I used AI}
+
+I set the requirements, chose the architecture and approved the design
+changes. I used AI agents to draft RTL and tests, run the tools, and compare
+results across iterations. I made the call to stop fanout repair based on the
+reroute results. I kept the test inputs, tool reports and decisions in the
+project records so I could check what a run actually showed, including when
+an experiment made things worse.
+
+\clearpage
+\section{The routed layout and what I verified}
+
+\begin{figure}[!h]
 \centering
-\caption{A UART transmit loop on one context. The delay field is expressed in
-60\,MHz cycles. The example is shortened. The released program also handles the
-stop bit and the frame gap.}
-\label{tab:example}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Instruction & Operands & Effect \\
-\midrule
-\texttt{set} & \texttt{R1}, 0x41 & load the byte \\
-\texttt{loop} & \texttt{R2} = 10 & eight data bits, start and stop \\
-\texttt{shift\_pin} & \texttt{R1}, pin 2, order 0 & schedule the next bit \\
-\texttt{pad} & pin 2, 0, 1, 521 & start bit low for one bit time \\
-\texttt{fence} & 521 & wait until the bit time ends \\
-\texttt{jnz} & \texttt{R2}, loop & repeat for each bit \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\linewidth]{protoemu-layout.png}
+\caption{KLayout rendering of the routed \texttt{chg031-final} GDS. Only
+routing metal is shown. This is the 8$\times$4 project macro, not a die
+photograph or a view of the whole shuttle.}
+\label{fig:layout}
+\end{figure}
 
-The same vocabulary covers the protocols in the brief. UART transmit uses
-\texttt{shift\_pin} with a 521-cycle delay at 115200 baud. UART receive finds the
-start edge with \texttt{wait\_save}, then samples with \texttt{cap} at the bit
-centres, so a peer error of $\pm 2\%$ does not matter. SPI coordinates its clock
-and data edges with \texttt{shift\_pair}. I$^2$C uses open-drain pads, a
-guarded wait on the SCL rise for clock stretching, and \texttt{ult} to sort ACK
-from NACK. None of these are hardware engines. They are programs.
-
-\section{How we designed it}
-
-We worked through a V-model, and we kept the records in the repository rather
-than in our heads. A requirement states what the chip must do. A specification
-turns it into one measurable statement. An architecture option is scored against
-evidence. A block record fixes the interface. RTL implements the block, and a
-test names the item it verifies.
-
-The numbers are small enough to audit: 32 requirements, 16 specifications, three
-architecture options, six decisions, seven blocks, 41 tests and 31 change
-requests. A checker walks the whole set on every commit. It refuses a test that
-claims a pass without a simulator result, and it refuses a decision that scores
-an option without an evaluation. When a requirement changes, every item below it
-turns suspect until it is rechecked.
-
-The architecture choice itself was a scored decision, not a taste. We built three
-candidate models and ran the same eleven protocol cases through each. Two
-engines scored 1.800 out of 5, the shared core scored 4.264, and a bit-lane
-sequencer scored 2.200. The shared core won because the I$^2$C exchange left 66
-of 128 instruction words free, and because its probe used 26.1\% of a tile row
-against 33.6\% for two engines. Table~\ref{tab:arch} repeats the numbers.
-
-\begin{table}[t]
-\centering
-\caption{The three architecture candidates, scored on the weights Lingga
-approved before the comparison. A fixed weight table and one evaluation per
-metric kept the choice honest. Smaller area scores higher because the metric is
-inverted.}
-\label{tab:arch}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Metric & A: two engines & B: shared core & C: bit lanes \\
-\midrule
-Free words after Fast-mode I$^2$C & 2 & 66 & 2 \\
-Probe area (\mum$^2$) & 405{,}518 & 315{,}550 & 265{,}768 \\
-Slow setup after repair (ns) & +3.339 & +2.934 & +2.289 \\
-\midrule
-Weighted score (out of 5) & 1.800 & \textbf{4.264} & 2.200 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{The silicon we got}
-
-The design was synthesised and placed with LibreLane on the open IHP SG13G2
-PDK, inside the 8$\times$4 tile box that Tiny Tapeout allows. Table~\ref{tab:phys}
-collects the final numbers from the routed layout.
-
-\begin{table}[t]
-\centering
-\caption{Final layout figures. Timing is extracted from the routed parasitics,
-not estimated from placement. The load-rule row refers to the accepted items in
-DEC-006.}
-\label{tab:phys}
-\begin{tabular}{@{}lr@{}}
-\toprule
-Quantity & Value \\
-\midrule
-Die and core area & 1.225\,mm$^2$ \\
-Standard-cell area & 0.690\,mm$^2$ \\
-Cell utilisation & 57.1\% \\
-Instances & 102{,}725 \\
-Flip-flops & 5{,}000 \\
-Routed wire length & 2.02\,m \\
-Total power at 60\,MHz & 26\,mW \\
-Slow-corner setup slack & $+0.165$\,ns \\
-Fast-corner hold slack & $+0.100$\,ns \\
-Slew, capacitance, clock fanout & 0 violations \\
-Routing DRC, antenna, disconnected pins & 0 violations \\
-Signal fanout & 3 nets accepted (DEC-006) \\
-Magic DRC, illegal overlap, LVS & clean \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Every one of those numbers comes from the archived views of the accepted
-layout. The GDS is hash-verified, and the gate-level netlist used in simulation
-is the archived netlist view of the same layout.
-
-\section{The two hard parts}
-
-\subsection{Closing 60\,MHz}
-
-The first routed attempts missed 60\,MHz by more than four nanoseconds. The
-critical path ran from the fetch context register through the program-read
-multiplexer to an instruction bit. More than ten routes failed before this one.
-Some failed on setup, some on hold, and one was stopped on a local routing
-cluster. Each change request in the sequence CHG-018 to CHG-029 records one idea,
-one route and one number.
-
-The changes that mattered were structural. We separated the execute operands,
-split the fetch read banks, moved the drive lookahead earlier, and replaced a
-carry chain with a carry-save deadline comparison. The route that finally closed
-came from a 100-buffer resizing pass. It reached $+0.138$\,ns at the slow
-corner, and the accepted layout does better at $+0.165$\,ns.
-
-\subsection{The load rules that would not sit still}
-
-The electrical work was the strangest part of the project. The layout passed
-setup, hold, slew and routing DRC, yet it kept failing a load-count rule: no net
-may drive more than eight connections. The reason was not a bad net. The
-standard-cell library declares a single default of eight connections and
-0.300\,pF for every cell, and antenna repair adds protection diodes to long
-nets. A diode counts as one more connection. Our design had 1{,}826 signal nets
-sitting at exactly eight loads, so every diode that landed on one of them
-created a new failure.
-
-We chased that for six repair passes. Each pass split the reported nets, kept
-timing and DRC intact, and pushed the diodes onto another set of nets. One pass
-raised the count from three to seven. Another made one branch take sixteen
-diodes. Splitting a long net into two short branches with the same span makes
-the antenna ratio worse, not better.
-
-We stopped, wrote down what the evidence said, and asked the owner of the project
-to decide. DEC-006 accepts three fanout items on the final layout. The argument
-is in the record: both limits are library-wide defaults rather than per-cell
-characterised values, the transition limit passes everywhere, and the extracted
-timing already includes the real wire capacitance of those three nets. No other
-check is waived.
-
-\section{How AI was used}
-
-Lingga set the direction, chose the architecture, approved every gate, and made
-the calls this report describes as decisions. An AI agent did much of the
-execution: it wrote drafts of RTL and tests, ran synthesis and place-and-route,
-measured the results, and kept the records. Every claim in this report comes from
-a file in the repository, not from a model's memory.
-
-The agent was also useful as a critic. It found the load-limit root cause by
-counting loads across the pre-route database, and it showed that two of our own
-ideas, the global fanout target and the post-global-route repair, did nothing or
-made the layout worse. That mattered more than any single repair: the record now
-shows why those doors are closed. The decision record names the one accepted
-deviation.
-
-\section{What is not proven}
-
-The board is not tested. Board rise and fall times for I$^2$C, the 1\,MHz SPI
-margin on real wires, and the external pull-ups are open under TEST-ACC-004.
-The three accepted fanout nets carry a small timing risk if silicon behaves
-outside the characterised load range. The design was checked at three
-corners, not across a full voltage and temperature sweep, and IR drop was not
-analysed.
-
-The protocol chosen after RTL freeze ran in simulation on a frozen revision. The
-non-target benchmarks, WS2812, 1-Wire and RC5, ran through the loader on model
-sources. They show flexibility, not production readiness.
-
-\section{Reproducing the result and wiring the chip}
-
-The repository holds the records, the RTL, the toolchain and the scripts. The
-design records live in \texttt{design/}, one file per item. The RTL is in
-\texttt{src/}, and every file names the block it implements. The tests are
-cocotb modules in \texttt{test/}. The assembler and the example programs are in
-\texttt{sw/}.
-
-\begin{verbatim}
-bash scripts/check_trace.py          # traceability and gate status
-bash scripts/sim.sh                  # RTL tests
-bash scripts/lint.sh                 # RTL lint
-bash scripts/harden.sh               # full place and route
-bash design/evals/EVAL-053/gate_pins.sh ...   # gate-level pad test
-\end{verbatim}
-
-On the board, the host link and the protocol pads use separate pins. The fixed
-host link follows the specification. The eight protocol pads belong to the
-loaded program, and the configuration that comes with the image selects
-push-pull or open-drain drive per pad.
-
-\begin{table}[h]
-\centering
-\caption{Pin use. The host link never touches a bidirectional pad.}
+\begin{table}[!h]
+\centering\small
 \begin{tabular}{@{}ll@{}}
 \toprule
-Pin & Use \\
+Quantity or check & Result \\
 \midrule
-\texttt{ui\_in[0]}, \texttt{[1]}, \texttt{[2]} & loader chip select, clock, data in \\
-\texttt{uo\_out[3]}, \texttt{[4]} & loader data out, reply ready \\
-\texttt{uio[0]} to \texttt{uio[7]} & protocol pads for the loaded program \\
-\texttt{clk}, \texttt{rst\_n}, \texttt{ena} & standard Tiny Tapeout control \\
+Macro footprint & 8$\times$4 tiles, 1.225\,mm$^2$ \\
+Core area / standard-cell area & 1.208\,mm$^2$ / 0.690\,mm$^2$ \\
+Extracted setup / hold at 60\,MHz & $+0.165$\,ns slow / $+0.100$\,ns fast \\
+Slew, capacitance and clock fanout & 0 violations at all three corners \\
+Signal fanout & 3 exceptions recorded in DEC-006 \\
+Routing DRC, antenna and critical disconnects & 0 violations \\
+Magic DRC and illegal overlap & 0 errors \\
+Netgen LVS & Layout and schematic match \\
+\bottomrule
+\end{tabular}
+\caption{Physical checks and worst timing margins on the accepted layout.}
+\end{table}
+
+I checked Magic DRC, illegal overlap and layout-versus-schematic (LVS) against
+the streamed layout in Figure~\ref{fig:layout}. Both the four-state pad test
+and the four-case acceptance replay used the archived gate-level netlist from
+that route. The replay loaded each released image over the 1\,MHz host link
+in simulation and checked UART transmit, SPI mode 0, Fast-mode I$^2$C and
+UART receive at the external pins.
+
+I have not tested a fabricated chip. The board still needs checks for SPI
+margin, I$^2$C rise and fall times, and the external pull-ups. The gate-level
+replay is one part of acceptance; the remaining checks and Tiny Tapeout
+precheck are still open.
+
+\clearpage
+\section{Reproducing the checks}
+
+The requirements, specifications and verification plan are in \texttt{design/}.
+DEC-001 records the architecture comparison. EVAL-051 records the first
+timing-clean route, and EVAL-053 records the capture reset change, the
+accepted route, its SHA-256 manifest, and the physical and gate-level replay
+commands. The final replay result is in \texttt{test/gate-acceptance/}.
+The assembler and the example programs are in \texttt{sw/}.
+
+These are the starting commands from the repository root:
+\begin{verbatim}
+python3 scripts/check_trace.py --gate G7  # show open acceptance items
+bash scripts/lint.sh                    # RTL lint
+bash scripts/sim.sh                     # RTL simulation
+bash scripts/harden.sh                  # base place-and-route flow
+\end{verbatim}
+The base flow does not recreate the accepted route on its own. The route
+trials and exact-layout checks are recorded in EVAL-053.
+
+\subsection*{Pin map for bring-up}
+
+The loader uses SPI mode 0, with an active-low chip select and a separate
+reply-ready line. The image assigns pad ownership and selects push-pull or
+open-drain drive per output. An open-drain pad can pull low or release the
+line; it needs an external pull-up on the board.
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Tiny Tapeout signal & Use \\
+\midrule
+\texttt{ui\_in[0]}, \texttt{[1]}, \texttt{[2]} & loader chip select, clock, MOSI \\
+\texttt{uo\_out[3]}, \texttt{[4]} & loader MISO, reply ready \\
+\texttt{uio[0]} to \texttt{uio[7]} & program-controlled protocol pads \\
+\texttt{clk}, \texttt{rst\_n}, \texttt{ena} & Tiny Tapeout clock, reset and enable \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\section{Conclusion}
-
-\chip{} answers the flexibility question with a small computer and a timing
-engine rather than a pile of protocol blocks. It fits in 8$\times$4 tiles,
-closes 60\,MHz at every corner, and passes its gate-level acceptance cases on
-the exact netlist that was streamed out. The most useful thing we learned is
-that the last ten percent of a physical design is not a matter of trying harder.
-It is a matter of measuring which rule is binding, and of writing down why the
-remaining gap is acceptable when no further repair improves it.
 
 \end{document}

@@ -1011,3 +1011,10 @@ Write the submission write-up from the design records. Lingga asked for LaTeX, n
 The source is [`writeup/protoemu-writeup.tex`](../writeup/protoemu-writeup.tex), built by [`writeup/build.sh`](../writeup/build.sh) inside a Debian container. The built PDF is committed. [`WRITEUP.md`](../WRITEUP.md) at the repository root points to it, because the trace checker requires that file for G7.
 
 The document covers the problem, the architecture with a block diagram, the timed-I/O model with a time line, the instruction set, the design process, the silicon figures, the two hard parts of the physical work, AI use, limits, reproducibility and pin use. It names the accepted fanout deviation in DEC-006. It does not close G7 on its own: the acceptance tests and the remaining Must requirements are still open.
+
+### TASK-124 — Revise the submission write-up and add a layout snapshot
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-002, REQ-DEL-003, REQ-DEL-004, REQ-RULE-008
+- Blocked by: none
+Rewrite the report in first person, covering the requirements, models, architecture decision, RTL verification and physical checks in order. Replace the draft UART example with the schedule used by the checked-in program. Include a KLayout render of the accepted CHG-031 GDS, verified against the stream-out hash. No RTL or sign-off status changes.

@@ -1451,3 +1451,9 @@ Results: `writeup/protoemu-writeup.tex` builds to a 6-page PDF with `writeup/bui
 AI vs human: Lingga chose LaTeX, plain technical English, no AI-slop prose, and asked for a diagram. OpenCode wrote the text, the diagrams, the build scripts and the records.
 Problems: The full TeX Live image pull stalled for 40 minutes and was abandoned. A Debian container with the needed packages builds the document in minutes. Checks: two label collisions in Figure 1 and one in Figure 2 were fixed after rendering the pages to images.
 Next: Record the 15 remaining acceptance tests against their evidence.
+
+## 2026-12-05: OpenCode (TASK-124 write-up revision and GDS snapshot)
+Did: Audited the first draft for awkward prose and claims that did not match the design. Rewrote it in first person around the project chronology and replaced the UART example with the schedule used by the program in `sw/examples/`.
+Results: KLayout rendered the routing metal from the `chg031-final` stream-out GDS. Its SHA-256 matches the EVAL-053 record. The PDF built to five pages without layout warnings, and all five pages were rendered and inspected. The trace check has zero errors and two existing warnings. G7 still has 26 open points.
+AI vs human: Lingga asked for a plain account of the development process and a tool-rendered layout snapshot. OpenCode edited the prose and diagrams, verified the GDS hash and rendered the image. No hardware or sign-off decisions changed.
+Next: Lingga reviews the PDF; record the outstanding acceptance tests against their evidence.
