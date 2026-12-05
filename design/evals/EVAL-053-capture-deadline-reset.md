@@ -630,6 +630,27 @@ Three fanout violations remain:
 
 The first and third can be split directly. `_31702_` cannot, because its input net `_21362_` already carries 8 loads, so a clone would push the input to 9. That net needs its own split first, which means a two-row chain in the manifest.
 
+#### Third targeted fix and the stopping point
+
+`electrical.EmHxGT` applies exactly that chain on the `cNW8TR` base: `_31701_` 8 to 4 + 4, then `_31702_` 5 to 2 + 3, then `_45629_` 7 to 3 + 4 and `fanout629` 8 to 4 + 4. The chain worked: `_21362_` dropped to four loads before `_31702_` split.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew | Cap | Fanout |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.815781 | +0.100311 | 0 | 1 | 7 |
+| Typical | +6.237590 | +0.274690 | 0 | 1 | 7 |
+| Slow | +0.181984 | +0.587959 | 0 | 1 | 7 |
+
+Routing DRC, antenna and critical disconnected pins stayed at zero, and timing stayed positive. The load counts got worse: fanout violations rose from three to seven, and one capacitance violation returned.
+
+| Pin | Limit | Measured |
+|---|---|---|
+| `eco_fanout__37526__out` | 8 loads | 12 |
+| `_32413_/X` | 8 loads | 10 |
+| `fanout1050/X`, `fanout296/X`, `fanout307/X`, `fanout325/X` and three more | 8 loads | 9 |
+| `fanout325/X` | 0.300000 pF | 0.314703 pF |
+
+That is the stopping point for iterative repair. Six targeted passes now show the same behaviour: each pass clears its named nets, keeps timing and DRC intact, and moves the protection cells onto other loaded nets. `electrical.cNW8TR` remains the best route and the only one with zero capacitance and zero slew violations at all three corners. Any further reduction of the three remaining fanout items needs a different class of change, either a full re-place with a stricter fanout target or an accepted deviation recorded in a decision.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh

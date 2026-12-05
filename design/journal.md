@@ -1416,3 +1416,10 @@ Results: `electrical.cNW8TR` is the first CHG-031 route with zero capacitance an
 AI vs human: Lingga chose the target-7 systemic fallback only if needed, approved one more targeted iteration, then paused the work. OpenCode did not waive any check.
 Problems: The fanout count has not reached zero. Five routes show offenders moving as antenna diodes move.
 Next: Resume from `cNW8TR` with the three splits listed in `00_status.md`, then archive and start the exact-netlist and physical checks.
+
+## 2026-12-05: OpenCode (TASK-122 final load-count pass and stopping point)
+Did: Ran the chained load-count pass on `cNW8TR` after Lingga said to continue, and recorded the stopping point.
+Results: `electrical.EmHxGT` applied `_31701_` 8 to 4 + 4, `_31702_` 5 to 2 + 3, `_45629_` 7 to 3 + 4 and `fanout629` 8 to 4 + 4. The chain worked, but fanout violations rose from three to seven and one capacitance violation returned. Timing stayed positive at +0.182 ns slow setup and +0.100 ns fast hold, with zero routing DRC, antenna and critical disconnected pins. Docker Desktop was stopped at the start of the run; OpenCode restarted the engine and reran from a clean directory.
+AI vs human: Lingga authorized the pass by saying to continue. OpenCode ran it and stopped at the evidence, without waiving a check.
+Problems: Six targeted passes all clear their named nets and move the protection cells elsewhere. `cNW8TR` remains the best route.
+Next: Lingga decides between an accepted-deviation decision for the three fanout items on `cNW8TR` and a full re-place with a stricter fanout target.
