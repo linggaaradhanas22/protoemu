@@ -670,6 +670,10 @@ Stream-out `stream.npTHkD` completed with exit status 0. All five routed views m
 | LVS unmatched devices, nets, pins | 0 |
 | Netgen summary | "Circuits match uniquely." |
 
+The four-state pad test passes on the accepted netlist. Run `gates-pins.4srbcP` exited 0 with `TEST-SYS-014` PASS over 8.72 ms of simulated time, seed 1796368754. The tested netlist hash `755126837c2c7dc78f8acbaf7f40e756d328be150c6bb31d831b3bcd369411be` matches the archived `final/nl` view, so the run applies to `chg031-final`.
+
+This differs from the CHG-029 netlists, where the same test failed on X pessimism in two deadline cones ([EVAL-052](EVAL-052-chg029-candidate-verification.md#four-state-pad-failure)). A pass is netlist-specific: the buffer chains added by the CHG-031 repairs can resolve an unknown value to a defined one. It is evidence for this netlist, not proof that the earlier diagnosis was wrong.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh

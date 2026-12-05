@@ -1428,5 +1428,12 @@ Next: Lingga decides between an accepted-deviation decision for the three fanout
 Did: Recorded [DEC-006](../04_decisions/DEC-006-accepted-fanout.md) after Lingga accepted the three fanout items, archived the exact `cNW8TR` views, and started the verification set.
 Results: `runs/adopted/chg031-final/` holds the DEF, ODB, netlists and SPEF, identified by [chg031-final-layout.sha256](../evals/EVAL-053/chg031-final-layout.sha256). The four-state pad test, acceptance replay and stream-out are running. Nothing is waived: Magic DRC, overlap, LVS, gate-level tests and precheck still apply.
 AI vs human: Lingga chose to accept and verify. OpenCode wrote the decision record and started the checks. DEC-006 is `agreed` because Lingga approved it in this session.
-Problems: The four-state pad test is expected to fail on the inherited X-pessimism issue; that failure must be reported separately from the new layout.
+Problems: The four-state pad test failed on the CHG-029 netlists and could not be cleared there.
 Next: Read the three running checks, then start Magic DRC, overlap and LVS on the same stream-out checkpoint.
+
+## 2026-12-05: OpenCode (TASK-122 physical checks and pad pass on chg031-final)
+Did: Ran stream-out, Magic extraction with the illegal-overlap check, Netgen LVS and the four-state pad test on the accepted layout.
+Results: Stream-out exited 0 with GDS SHA-256 `6ba49bc6084eb53cb0117c9b2bebaeac49378de5aa9bddae532ed3b73419b8b1`. Illegal overlap is 0, LVS reports zero device, net, property and unmatched differences, and Netgen says "Circuits match uniquely". The four-state pad test passes on the exact archived netlist (exit 0, seed 1796368754, netlist hash `755126837c…`), which the CHG-029 netlists failed. Magic DRC and the gate-level acceptance replay were restarted after a host reboot and are running.
+AI vs human: OpenCode ran the checks under Lingga's standing verification request. No result was claimed before it finished.
+Problems: The host reboot killed the first attempts of three checks. Magic DRC has not reported yet.
+Next: Read Magic DRC and the acceptance replay, then update `TEST-ACC-014` and the G7 evidence.
