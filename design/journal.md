@@ -1423,3 +1423,10 @@ Results: `electrical.EmHxGT` applied `_31701_` 8 to 4 + 4, `_31702_` 5 to 2 + 3,
 AI vs human: Lingga authorized the pass by saying to continue. OpenCode ran it and stopped at the evidence, without waiving a check.
 Problems: Six targeted passes all clear their named nets and move the protection cells elsewhere. `cNW8TR` remains the best route.
 Next: Lingga decides between an accepted-deviation decision for the three fanout items on `cNW8TR` and a full re-place with a stricter fanout target.
+
+## 2026-12-05: OpenCode (TASK-122 accepted layout and verification start)
+Did: Recorded [DEC-006](../04_decisions/DEC-006-accepted-fanout.md) after Lingga accepted the three fanout items, archived the exact `cNW8TR` views, and started the verification set.
+Results: `runs/adopted/chg031-final/` holds the DEF, ODB, netlists and SPEF, identified by [chg031-final-layout.sha256](../evals/EVAL-053/chg031-final-layout.sha256). The four-state pad test, acceptance replay and stream-out are running. Nothing is waived: Magic DRC, overlap, LVS, gate-level tests and precheck still apply.
+AI vs human: Lingga chose to accept and verify. OpenCode wrote the decision record and started the checks. DEC-006 is `agreed` because Lingga approved it in this session.
+Problems: The four-state pad test is expected to fail on the inherited X-pessimism issue; that failure must be reported separately from the new layout.
+Next: Read the three running checks, then start Magic DRC, overlap and LVS on the same stream-out checkpoint.

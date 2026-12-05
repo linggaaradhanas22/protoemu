@@ -651,6 +651,12 @@ Routing DRC, antenna and critical disconnected pins stayed at zero, and timing s
 
 That is the stopping point for iterative repair. Six targeted passes now show the same behaviour: each pass clears its named nets, keeps timing and DRC intact, and moves the protection cells onto other loaded nets. `electrical.cNW8TR` remains the best route and the only one with zero capacitance and zero slew violations at all three corners. Any further reduction of the three remaining fanout items needs a different class of change, either a full re-place with a stricter fanout target or an accepted deviation recorded in a decision.
 
+#### Accepted layout and verification
+
+Lingga accepted the three fanout items on `electrical.cNW8TR` in [DEC-006](../04_decisions/DEC-006-accepted-fanout.md) on 2026-12-05 and chose to start verification on that exact layout. The routed views are archived in `runs/adopted/chg031-final/`, and [chg031-final-layout.sha256](EVAL-053/chg031-final-layout.sha256) identifies the DEF, ODB, gate-level netlist, powered netlist and SPEF. The archive tool reproduced the manifest on copy.
+
+The verification set is the four-state pad test, the gate-level acceptance replay, stream-out, Magic DRC, the illegal-overlap check and Netgen LVS. None of these is waived by DEC-006, which covers only the fanout count on three non-clock nets.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
