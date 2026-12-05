@@ -303,4 +303,28 @@ FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-fanout.splits" \
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
 
-`cts8-input.TTy8KD` contains `state.json` copied from `cts8.BNAZHz/run/05-openroad-globalrouting/state_in.json` and `upsized.odb` copied from that state's `odb` field. Fresh routing and extraction must establish timing and electrical results for the combined repair. The earlier pad and acceptance passes do not transfer.
+`cts8-input.TTy8KD` contains `state.json` copied from `cts8.BNAZHz/run/05-openroad-globalrouting/state_in.json` and `upsized.odb` copied from that state's `odb` field.
+
+### Extracted size-eight data repair
+
+`electrical.GrvQI0` passed extracted setup and hold at the reported 16.666599 ns period. Every corner has zero slew violations and no `check_setup` diagnostics. Routing DRC, antenna, and critical disconnected-pin counts are zero. The remaining fanout violations are on seven other non-clock buffers. None of the 20 split nets is in the new fanout report. All remaining capacitance offenders are `buf_1` drivers.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.865597 | +0.084823 | 0 | 8 | 7 |
+| Typical | +6.251230 | +0.275132 | 0 | 6 | 7 |
+| Slow | +0.244761 | +0.588671 | 0 | 5 | 7 |
+
+The local archive `runs/adopted/chg031-cts8-split/` holds the views and corner reports. The [SHA-256 manifest](EVAL-053/chg031-cts8-split-layout.sha256) identifies the final views. The earlier pad and acceptance passes do not apply to this netlist. Magic DRC, the illegal-overlap check, and Netgen LVS are also still open on a final candidate.
+
+Trial `electrical.E89pbD` starts from the `electrical.GrvQI0` pre-route ODB. The new manifest splits the seven remaining fanout drivers and upsizes the eight capacitance offenders to `buf_2`. All swaps and splits passed placement and topology checks. The existing clock tree, slew relay, hold cells, and earlier splits remain in the checkpoint. Fresh routing and extraction are pending.
+
+```sh
+source scripts/env.sh
+unset SLEW_RELAY
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual-fanout.splits" \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.GrvQI0" design/evals/EVAL-053/cts8-residual-cap.swaps \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```

@@ -1318,3 +1318,10 @@ Results: The routed control has zero clock fanout violations and passes routing 
 AI vs human: OpenCode chose the data-path and fanout edits within Lingga's repair request. No RTL, gate, or submission decision changed.
 Problems: The combined trial still needs fresh extraction and electrical reports. None of the prior gate-level results covers its netlist.
 Next: Check setup, hold, and electrical limits on the new route. Run fresh functional and physical sign-off checks on the exact selected candidate.
+
+## 2026-12-05: OpenCode (TASK-122 size-eight extraction and residual repair)
+Did: Checked the extracted three-corner reports and archived the routed views. Matched the remaining fanout and capacitance drivers to the pre-route ODB. Started a new trial with seven splits and eight swaps.
+Results: Worst setup is +0.244761 ns and worst hold is +0.084823 ns. Slew, clock fanout, routing DRC, and antenna checks passed. The residual repair passed placement.
+AI vs human: OpenCode selected the residual edits within Lingga's repair request. No gate or submission decision changed.
+Problems: `electrical.GrvQI0` still has seven non-clock fanout violations per corner and up to eight capacitance violations. The follow-up has not completed extraction. Earlier simulations do not apply to either netlist.
+Next: Check the residual route after extraction. Run fresh four-state pad, acceptance, and physical sign-off checks on the exact selected candidate.
