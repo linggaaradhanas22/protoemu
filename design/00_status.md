@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Build the G7 package. `--gate G7` lists 27 open points: 15 acceptance tests still `planned` (TEST-ACC-001 to ACC-013, ACC-015, ACC-016), 12 Must requirements not yet verified (REQ-RULE-001, 002, 003, 007, 008, 009, 010 and REQ-DEL-001 to 004), and `WRITEUP.md` is missing.
-2. Write `WRITEUP.md` from the design records, including the AI-use section (REQ-DEL-004) and the accepted fanout deviation in DEC-006.
+1. Record the 15 remaining acceptance tests (TEST-ACC-001 to ACC-013, ACC-015, ACC-016) against their evidence. G7 lists 26 open points after the write-up: those 15 tests and 11 Must requirements.
+2. Check each acceptance test's pass criteria in `06_verif_plan.md` before marking it. Do not mark a test passing without the evidence it demands.
 3. Keep the G6 layout untouched, and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.

@@ -1000,3 +1000,14 @@ The targeted reroute `electrical.m4WYEG` cleared all ten earlier fanout offender
 Jumper-only repair leaves 29 antenna violations on the probe. Nominal margin gives the same ODB as default. Eight of the ten residual fanout violations appeared after global-route repair, during detailed routing. The physical-check wrapper verified the input layout and STA hashes and completed diagnostic stream-out. Final physical verification is still open.
 
 Closed on `electrical.cNW8TR`, archived as `runs/adopted/chg031-final`. Extracted timing passes at all three corners with zero capacitance and zero slew violations. Three fanout items are accepted in [DEC-006](04_decisions/DEC-006-accepted-fanout.md). Stream-out, Magic DRC, illegal overlap, Netgen LVS, the four-state pad test and the acceptance replay all pass on the hash-verified views. Six targeted repair passes showed that further splitting only moves the protection cells.
+
+### TASK-123 — Write the submission write-up
+- Status: done
+- Owner: agent
+- Works on: REQ-DEL-002, REQ-DEL-003, REQ-DEL-004, REQ-RULE-008
+- Blocked by: none
+Write the submission write-up from the design records. Lingga asked for LaTeX, not Markdown, plain technical English, no AI-slop prose, and diagrams that explain the design.
+
+The source is [`writeup/protoemu-writeup.tex`](../writeup/protoemu-writeup.tex), built by [`writeup/build.sh`](../writeup/build.sh) inside a Debian container. The built PDF is committed. [`WRITEUP.md`](../WRITEUP.md) at the repository root points to it, because the trace checker requires that file for G7.
+
+The document covers the problem, the architecture with a block diagram, the timed-I/O model with a time line, the instruction set, the design process, the silicon figures, the two hard parts of the physical work, AI use, limits, reproducibility and pin use. It names the accepted fanout deviation in DEC-006. It does not close G7 on its own: the acceptance tests and the remaining Must requirements are still open.

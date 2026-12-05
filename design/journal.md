@@ -1444,3 +1444,10 @@ Results: Magic DRC reports 0 errors (70 minutes). The gate-level acceptance repl
 AI vs human: OpenCode ran the checks under Lingga's verification request and did not waive anything beyond the DEC-006 items Lingga approved.
 Problems: G7 is not met. It lists 27 open points: 15 planned acceptance tests, 12 unverified Must requirements, and the missing write-up.
 Next: Build the G7 package, starting with `WRITEUP.md` and the acceptance tests.
+
+## 2026-12-05: OpenCode (TASK-123 LaTeX write-up with diagrams)
+Did: Wrote the submission write-up in LaTeX at Lingga's request, with two TikZ diagrams, and added the build and preview scripts.
+Results: `writeup/protoemu-writeup.tex` builds to a 6-page PDF with `writeup/build.sh` inside a Debian container. It covers the problem, the architecture, the timed-I/O model, the ISA, the process, the silicon figures, the two hard parts, AI use, limits, reproducibility and pinout. `WRITEUP.md` points to it, so the G7 write-up requirement is met. G7 now lists 26 open points instead of 27.
+AI vs human: Lingga chose LaTeX, plain technical English, no AI-slop prose, and asked for a diagram. OpenCode wrote the text, the diagrams, the build scripts and the records.
+Problems: The full TeX Live image pull stalled for 40 minutes and was abandoned. A Debian container with the needed packages builds the document in minutes. Checks: two label collisions in Figure 1 and one in Figure 2 were fixed after rendering the pages to images.
+Next: Record the 15 remaining acceptance tests against their evidence.

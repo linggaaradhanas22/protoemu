@@ -15,6 +15,14 @@ test/gate_level_netlist.v
 # Python bytecode
 __pycache__/
 
+# LaTeX build artifacts for the write-up
+writeup/*.aux
+writeup/*.log
+writeup/*.fls
+writeup/*.fdb_latexmk
+writeup/*.out
+writeup/page-*.png
+
 # Local project files kept out of git (Lingga, 2026-11-20).
 # The scripts/ tools stay tracked: everyone needs them to check and build the project.
 .gitattributes
