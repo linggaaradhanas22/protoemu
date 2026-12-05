@@ -434,7 +434,9 @@ The follow-up `fixed-wire-probe.TJMENs` marked 41,138 signal wire paths `FIXED` 
 
 #### Fresh DEF import and diode headroom trials
 
-Lingga authorized continued repair on isolated copies. The fresh import uses the LEFs from the pinned flow and the archived final DEF. On `fresh-def-probe.oz9gMY`, all 41,137 non-target routed paths decoded as `FIXED`. All component, pin, special-net, and signal-net records matched before routing. All 41,138 guide records also matched after sorting rectangles within each net. `read_guides` reversed rectangle order, so a raw text comparison was not a valid guard. The probe does not count as a repair.
+Lingga authorized continued repair on isolated copies. The fresh import uses the LEFs from the pinned flow and the archived final DEF. On `fresh-def-probe.oz9gMY`, all 41,137 non-target routed paths decoded as `FIXED`. All component, pin, special-net, and signal-net records matched before routing. All 41,138 guide records also matched after sorting rectangles within each net. `read_guides` reversed rectangle order, so a raw text comparison was not a valid guard.
+
+The one-net reroute did not finish. With every other path fixed, `net253` recorded 46 detailed-route violations at the end of iteration 0 and still 31 at 50 % of iteration 1 when the 12 min wall limit stopped it. Iteration 0 lists 21 Metal2 shorts, 14 Metal3 shorts, and one recheck violation. `routed.def` was never written, so the isolation comparison did not run. The probe therefore does not show whether other nets keep their wires, and it shows that a frozen layout leaves too little room to reroute the freed net. A one-net detailed route needs more than 12 min on this design.
 
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
@@ -452,6 +454,8 @@ DRT_REPAIR_ROUNDS=6 \
   "$BUILD_DIR/chg031/electrical.LloCtT" design/evals/EVAL-053/cts8-diode-headroom.swaps \
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
+
+The [archive tool](EVAL-053/archive_candidate.sh) copies a completed flow run and writes its manifest. Its self-test on the split-only route reproduced the committed manifest hashes exactly.
 
 ### Antenna repair screen
 

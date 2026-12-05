@@ -1384,7 +1384,7 @@ Next: If isolation works, test local load splits and buffer sizing. Otherwise, b
 
 ## 2026-12-05: OpenCode (TASK-122 fixed-path and diode headroom trials)
 Did: Imported the archived DEF into a fresh database. Started a one-net route test and a separate full reroute with buffer splits and three upsizes.
-Results: All 41,137 non-target routes decoded as `FIXED`. The DEF records and all 41,138 guide records matched before routing. The full repair passed its topology and placement checks on the first invocation. A trailing carriage return in the config path stopped that invocation before routing, so OpenCode restarted it with a clean path. G6 tag and layout hashes still match.
+Results: All 41,137 non-target routes decoded as `FIXED`. The DEF records and all 41,138 guide records matched before routing. The one-net reroute then produced 46 detailed-route violations and 31 remained when the 12 min limit stopped it, so the isolation comparison never ran. The full repair passed its topology and placement checks. A trailing carriage return in the config path stopped its first invocation before routing, so OpenCode restarted it with a clean path. The new archive tool reproduced the committed split-only manifest exactly. G6 tag and layout hashes still match.
 AI vs human: Lingga authorized the repair. OpenCode chose and started the isolated trials. No limit, gate, or submission decision changed.
-Problems: Import success does not prove routing isolation. No new candidate has passed extracted checks.
-Next: Read the one-net comparison and the full-reroute extraction. Run exact-netlist and physical checks only on a clean candidate.
+Problems: A frozen layout leaves too little room to reroute the freed net, and one detailed-route pass needs more than 12 min. No new candidate has passed extracted checks.
+Next: Read the diode headroom extraction. Run exact-netlist and physical checks only on a clean candidate. Treat local repair as unproven unless a longer isolation probe is needed as a fallback.
