@@ -438,6 +438,62 @@ Lingga authorized continued repair on isolated copies. The fresh import uses the
 
 The one-net reroute did not finish. With every other path fixed, `net253` recorded 46 detailed-route violations at the end of iteration 0 and still 31 at 50 % of iteration 1 when the 12 min wall limit stopped it. Iteration 0 lists 21 Metal2 shorts, 14 Metal3 shorts, and one recheck violation. `routed.def` was never written, so the isolation comparison did not run. The probe therefore does not show whether other nets keep their wires, and it shows that a frozen layout leaves too little room to reroute the freed net. A one-net detailed route needs more than 12 min on this design.
 
+#### Why the fanout offenders keep moving
+
+The check limit is 8 loads. The IHP Liberty declares `default_max_fanout : 8`, and the split-only run's check reports flag every net at 9 loads. The flow SDC sets `set_max_fanout $MAX_FANOUT_CONSTRAINT`, and the resolved value is 10. The resizer therefore drives nets down to the effective limit and stops there.
+
+A load count over the `electrical.LloCtT` pre-route DEF shows 1,826 signal nets at exactly 8 loads, 323 at 7, 392 at 6, and 344 at 5. Clock nets are counted separately. Every one of those 1,826 nets is one antenna diode away from a violation. Any route change moves diodes, so a repair aimed only at the reported nets leaves the rest one diode from the limit. That explains why each repair produced a different offender list.
+
+The resizer target is therefore the systemic knob. It is also expensive, because lowering it splits nets across the whole design:
+
+| `MAX_FANOUT_CONSTRAINT` | Signal nets split | Diode headroom per net |
+|---|---:|---:|
+| 8 | 0 | 0 |
+| 7 | 1,826 | 1 |
+| 6 | 2,149 | 2 |
+| 5 | 2,541 | 3 |
+
+The observed diode additions on the final routes were mostly one per net, with 2, 3, 5 and 10 on the long nets. So the cheap combination is a global target of 7 for the 1,826 nets at the limit, plus the targeted deep splits on the long nets. A global target of 6 or lower is the fallback if diodes still land in twos.
+
+#### The post-CTS resizer cannot apply that target
+
+`headroom.RyZE6E` ran `OpenROAD.ResizerTimingPostCTS` on the split-only checkpoint with `MAX_FANOUT_CONSTRAINT=7`. The flow exited 0, inserted six hold buffers, and left the signal load histogram unchanged: 1,826 nets still at 8 loads, 323 at 7, 392 at 6. The SDC value changes timing checks, not structure. Fanout repair happens in the placement-stage `OpenROAD.RepairDesignPostGPL` step, which a post-CTS checkpoint can no longer run. Applying the target therefore needs a fresh flow from global placement. That re-places the design and invalidates the accumulated CHG-031 repairs, so it costs a full place-and-route and a new netlist.
+
+```sh
+bash design/evals/EVAL-053/headroom_resize.sh \
+  "$BUILD_DIR/chg031/electrical.LloCtT/run" "$BUILD_DIR/chg031/chg031c.bZgjv4" \
+  7 OpenROAD.ResizerTimingPostCTS
+```
+
+Keep the systemic target as a fallback. The immediate path is the targeted repair, then jumper-first antenna repair if diodes still push nets over. Neither changes the netlist structure beyond buffer insertion.
+
+#### Long-net headroom repair
+
+`electrical.m4WYEG` starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout nets, splits `_10820_` before it becomes an offender, and gives `_06377_` a second split level (7 loads to 3, 2 and 2) because that net carried ten diodes in the previous route. It also upsizes `fanout246`, `fanout307` and `fanout400` from `buf_1` to `buf_2`. Each branch starts with at most four loads. No limit or antenna setting changes.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew | Cap | Fanout |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.810170 | +0.089966 | 0 | 2 | 4 |
+| Typical | +6.305621 | +0.275290 | 0 | 2 | 4 |
+| Slow | +0.306844 | +0.588918 | 0 | 2 | 4 |
+
+Routing DRC, antenna nets, antenna pins and critical disconnected pins are all zero. Detailed routing reached zero violations at iteration 4. All ten earlier fanout offenders now carry three or four loads, and `fanout246`, `fanout307` and `fanout400` sit at eight loads with no diodes.
+
+Four different nets now exceed the limit, and two exceed capacitance by about 4 %:
+
+| Net | Loads | Diodes | Driver |
+|---|---:|---:|---|
+| `_14010_` | 13 | 6 | `_45596_/X`, `buf_1` |
+| `_06371_` | 12 | 5 | `_37494_/X`, `buf_1` |
+| `net293` | 12 | 4 | `fanout293/X`, `buf_1` |
+| `net419` | 9 | 1 | `fanout419/X`, `buf_4` |
+
+`fanout316/X` carries 0.3124 pF against a 0.3000 pF limit and `fanout244/X` carries 0.3088 pF. Both are `buf_1` outputs.
+
+A census of the final layout shows 76 signal nets carry 102 of the 108 antenna diodes. Most recipients have only two to five loads and a long span, for example `_21315_` with three loads, 864 µm and four diodes. That is why a prediction built from previous routes missed the four new offenders: diode placement depends on detailed routing, not only on the net's pre-route length and load count.
+
+The next trial therefore splits every signal net that is both loaded and long, instead of predicting individual offenders. The rule is at least five loads, at least 300 µm of bounding-box half-perimeter, and a single buffer driver, which is the cell type the split procedure can clone. That selects 401 nets, and each split gives two branches of at most four loads. `make_headroom_splits.py` derives the manifest from the pre-route DEF and rejects any split whose input net has no headroom.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh

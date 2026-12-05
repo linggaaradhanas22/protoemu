@@ -995,4 +995,6 @@ Both routes passed fresh extracted timing. The 89-buffer netlist also passed the
 
 The isolated size-eight trial `cts8.BNAZHz` eliminated routed clock fanout violations but misses slow setup. `electrical.LloCtT` passed extracted timing, slew, clock fanout, routing DRC, and antenna. Eight different nets violate fanout and up to three violate capacitance. Lingga authorized continued repair. The fresh import preserved the fixed paths and guides before routing. The one-net routing test and a full reroute with diode headroom are separate trials.
 
+The targeted reroute `electrical.m4WYEG` cleared all ten earlier fanout offenders and passed 60 MHz extraction at +0.307 ns slow setup and +0.090 ns fast hold. Routing DRC, antenna and critical disconnected pins are zero. Four new long nets exceed fanout and two buffers exceed capacitance by about 4 %. The current trial `cts8-longnet-headroom` splits 401 long loaded nets to give every branch structural headroom for antenna diodes.
+
 Jumper-only repair leaves 29 antenna violations on the probe. Nominal margin gives the same ODB as default. Eight of the ten residual fanout violations appeared after global-route repair, during detailed routing. The physical-check wrapper verified the input layout and STA hashes and completed diagnostic stream-out. Final physical verification is still open.

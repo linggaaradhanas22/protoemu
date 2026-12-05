@@ -1388,3 +1388,10 @@ Results: All 41,137 non-target routes decoded as `FIXED`. The DEF records and al
 AI vs human: Lingga authorized the repair. OpenCode chose and started the isolated trials. No limit, gate, or submission decision changed.
 Problems: A frozen layout leaves too little room to reroute the freed net, and one detailed-route pass needs more than 12 min. No new candidate has passed extracted checks.
 Next: Read the diode headroom extraction. Run exact-netlist and physical checks only on a clean candidate. Treat local repair as unproven unless a longer isolation probe is needed as a fallback.
+
+## 2026-12-05: OpenCode (TASK-122 long-net diode headroom)
+Did: Routed the targeted repair on `electrical.m4WYEG`, then generated a structural split set for long loaded nets.
+Results: All ten earlier offenders cleared. Extraction passes at +0.307 ns slow setup and +0.090 ns fast hold, with zero routing DRC, antenna and critical disconnected pins. Four new long nets exceed fanout and two `buf_1` outputs exceed capacitance by about 4 %. A census shows 76 signal nets carry 102 of the 108 antenna diodes, most of them long nets with two to five loads, so prediction from earlier routes is unreliable.
+AI vs human: Lingga authorized the repair and told OpenCode to proceed. OpenCode chose the targeted split set and the long-net rule. No gate, limit or submission decision changed.
+Problems: The design has 1,826 signal nets at exactly eight loads, so any diode creates an offender. The 401-net split changes a passing route and may disturb timing.
+Next: Check extracted timing and electrical counts on `cts8-longnet-headroom`. If timing falls, restrict the split set to nets off the critical path.

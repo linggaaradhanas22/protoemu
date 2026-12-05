@@ -38,9 +38,9 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Check whether the fresh DEF probe restored `net253` without changing any other net's wires or vias.
-2. Check the diode headroom reroute with fresh extraction. Require 60 MHz timing, all electrical limits, routing DRC, and final antenna to pass.
-3. Run the exact-netlist tests and fresh physical sign-off checks on the selected candidate. Preserve G6 and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Do not submit or waive a sign-off check.
+1. Check extracted timing and the electrical counts on `cts8-longnet-headroom`, which splits 401 long loaded nets. Require 60 MHz timing, zero slew, capacitance and fanout violations, routing DRC, and final antenna.
+2. If it passes, archive the exact layout and run the exact-netlist pad and acceptance tests plus stream-out, Magic DRC, overlap and LVS on it.
+3. Keep the G6 layout untouched. Do not submit or waive a sign-off check, and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
 
@@ -51,6 +51,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.
 - **CHG-031 clock trial:** The [routed size-eight run](evals/EVAL-053-capture-deadline-reset.md#size-eight-clock-route-trial) has zero clock fanout violations. It fails slow setup by 1.196 ns and has 20 non-clock fanout violations after antenna repair, plus slew and capacitance violations.
 - **CHG-031 data repair:** The [split-only reroute](evals/EVAL-053-capture-deadline-reset.md#split-only-extraction-and-local-routing-probe) passes 60 MHz timing, with worst setup +0.464 ns and worst hold +0.100 ns. Slew, clock fanout, routing DRC, and antenna pass. Eight different non-clock fanout violations and up to three capacitance violations remain.
+- **CHG-031 diode headroom:** The [long-net repair](evals/EVAL-053-capture-deadline-reset.md#long-net-headroom-repair) clears all ten earlier fanout offenders and keeps 60 MHz timing at +0.307 ns slow setup and +0.090 ns fast hold. Routing DRC, antenna and critical disconnected pins are zero. Four new long nets exceed fanout and two buffers exceed capacitance by about 4 %. The next trial splits 401 long loaded nets.
 - **CHG-031 local routing:** The [fresh DEF import](evals/EVAL-053-capture-deadline-reset.md#fresh-def-import-and-diode-headroom-trials) preserved all 41,137 non-target routed paths and all 41,138 guide records before routing. The one-net reroute inside that frozen layout started at 46 detailed-route violations and the wall limit stopped it before the isolation check. A separate full reroute tests fanout headroom and three buffer upsizes.
 - **CHG-031 antenna and physical checks:** The [antenna probes](evals/EVAL-053-capture-deadline-reset.md#antenna-repair-screen) found no usable replacement for default repair. Eight of ten residual fanout violations arose during detailed routing. [Diagnostic stream-out](evals/EVAL-053-capture-deadline-reset.md#physical-checks-on-the-exact-route) produced a hash-verified GDS on `electrical.E89pbD`. It is not a sign-off result.
 - **CHG-031 acceptance:** The earlier `chg031c` route also passed the full four-state acceptance replay, but misses setup timing. Neither candidate pass applies to the relay netlist. `TEST-ACC-014` remains open on the submission netlist.
