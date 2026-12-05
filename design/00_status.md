@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-125 write-up adds the V-model and host loading; G7 still open)
+**Last updated:** 2026-12-05 (TASK-126 USB feasibility probe complete; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -41,6 +41,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 1. Record the 15 remaining acceptance tests (TEST-ACC-001 to ACC-013, ACC-015, ACC-016) against their evidence. G7 lists 26 open points after the write-up: those 15 tests and 11 Must requirements.
 2. Check each acceptance test's pass criteria in `06_verif_plan.md` before marking it. Do not mark a test passing without the evidence it demands.
 3. Keep the G6 layout untouched, and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped.
+4. If continuing USB, try edge resynchronization and a second valid payload as an exploration. Do not change the tapeout RTL.
 
 The [write-up](../WRITEUP.md) includes the project V-model, an RP2350 loading example and a KLayout view of the accepted CHG-031 GDS.
 
@@ -49,6 +50,7 @@ Keep local experiment worktrees under `runs/worktrees/` inside this repo, not be
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
+- **Low-speed USB:** [EVAL-054](evals/EVAL-054-usb-low-speed.md) passed one fixed SETUP/DATA0 handshake at nominal speed on unchanged RTL. It missed both tested ±1% host bit-period offsets. This is not USB acceptance or board evidence.
 - **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; board bring-up and precheck remain open.
 - **CHG-031 89-buffer tests:** The [89-buffer route](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) passed 60 MHz timing, the unchanged four-state pad test, and all four-state acceptance cases. Both simulations used the exact archived netlist. These results do not transfer to another route.
 - **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.

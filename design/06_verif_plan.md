@@ -377,6 +377,19 @@ Pass if the commands produce all expected images and those images pass the appli
 
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_baseline_examples_from_source` passed. The test deletes the generated image directory and `sw/build`, then runs `python3 sw/build.py --out <dir>`. It produced all seven images: UART transmit, UART receive, SPI mode 0, I2C Fast mode combined, WS2812, 1-Wire and RC5. The four baseline images then loaded through the real loader and ran: the UART transmit monitor decoded the pin stream, the UART receiver returned the sent bytes, the SPI target saw the expected exchange, and the I2C target completed the write and repeated-START read. No image was ever written into simulated memory.
 
+### TEST-SYS-016 — Low-speed USB fixed SETUP probe
+- Status: passing
+- Level: system
+- Verifies: BLK-CORE
+- Run: test_usb_ls_fixed_setup
+
+EVAL-054 exploration. On unchanged RTL, load the fixed low-speed USB image
+over the normal host SPI pins. Check one known SETUP and DATA0 pair for a
+correct ACK waveform and reply timing. Require silence for a damaged CRC and
+for an unrelated valid request. This does not verify USB support or change G7.
+See [EVAL-054](evals/EVAL-054-usb-low-speed.md) for the pin timing and the
+inputs that received no reply.
+
 ### TEST-SYS-012 — Post-freeze protocol on unchanged RTL
 - Status: passing
 - Level: system

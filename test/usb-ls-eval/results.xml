@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1796481710" />
+    <testcase name="test_usb_ls_fixed_setup" classname="test_usb_ls_probe" file="/mnt/c/Users/lingg/Projects/protoemu/test/test_usb_ls_probe.py" lineno="54" time="122.11537170410156" sim_time_ns="45214033.333" ratio_time="370256.6900632164" />
+  </testsuite>
+</testsuites>

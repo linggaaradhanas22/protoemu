@@ -1463,3 +1463,9 @@ Did: Added the author's full name, drew the project's design-to-test pairs, and 
 Results: The assembler emitted 15 instructions and the expected UART configuration. The loader RTL and pin-level regression both use a single `DATA` frame for the program. Rebuilt and inspected all six PDF pages and replaced the original file. No hardware, firmware or sign-off status changed.
 AI vs human: Lingga supplied his full name and requested the diagram and programming walkthrough. OpenCode edited and checked the report against the project evidence.
 Next: Review the revised report and continue with the remaining acceptance tests.
+
+## 2026-12-05: OpenCode (TASK-126 low-speed USB exploration)
+Did: Built a 58-word fixed USB SETUP/DATA0 image and a host fixture that produces the stimulus independently. Loaded the image over SPI and checked the pins in Icarus on RTL matching `g6-verified`.
+Results: TEST-SYS-016 passed. The fixed request got an ACK 162 cycles after the host end-of-packet transition at nominal speed. Both tested ±1% period offsets failed to get a reply. Four negative controls stayed silent. Raw measurements and cocotb evidence are linked from EVAL-054. No RTL, layout, acceptance or gate status changed.
+AI vs human: Lingga approved the USB feasibility trial. OpenCode built the probe, ran it and recorded the bounds. No decision was made to add USB hardware.
+Next: If Lingga wants to continue USB, try timing recovery on signal transitions and a second valid payload without changing the tapeout RTL.

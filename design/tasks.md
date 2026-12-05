@@ -1012,6 +1012,15 @@ The source is [`writeup/protoemu-writeup.tex`](../writeup/protoemu-writeup.tex),
 
 The document covers the problem, the architecture with a block diagram, the timed-I/O model with a time line, the instruction set, the design process, the silicon figures, the two hard parts of the physical work, AI use, limits, reproducibility and pin use. It names the accepted fanout deviation in DEC-006. It does not close G7 on its own: the acceptance tests and the remaining Must requirements are still open.
 
+### TASK-126 — Probe low-speed USB on frozen RTL
+- Status: done
+- Owner: agent
+- Works on: EVAL-054, TEST-SYS-016, REQ-PROTO-006
+- Blocked by: none
+Measure whether a loaded program can respond to one digital low-speed USB SETUP transaction without an RTL change. Do not change the tapeout layout or acceptance status.
+
+The 58-word image returned a correct ACK after 162 cycles at nominal speed. A fixed sampling schedule failed at both ±1% period offsets. No RTL changes.
+
 ### TASK-125 — Show the V-model and document RP2350 loading
 - Status: done
 - Owner: agent

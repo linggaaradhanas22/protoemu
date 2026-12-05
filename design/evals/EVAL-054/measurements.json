@@ -1,0 +1,151 @@
+{
+  "instruction_words": 58,
+  "cases": [
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 0,
+      "phase": "0",
+      "ack": true,
+      "delay_cycles": 162
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 0,
+      "phase": "1/2",
+      "ack": true,
+      "delay_cycles": 162
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -2,
+      "phase": "0",
+      "ack": true,
+      "delay_cycles": 170
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -2,
+      "phase": "1/2",
+      "ack": true,
+      "delay_cycles": 169
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 2,
+      "phase": "0",
+      "ack": true,
+      "delay_cycles": 154
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 2,
+      "phase": "1/2",
+      "ack": true,
+      "delay_cycles": 155
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -5,
+      "phase": "0",
+      "ack": true,
+      "delay_cycles": 181
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -5,
+      "phase": "1/2",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 5,
+      "phase": "0",
+      "ack": true,
+      "delay_cycles": 143
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 5,
+      "phase": "1/2",
+      "ack": true,
+      "delay_cycles": 142
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -10,
+      "phase": "0",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -10,
+      "phase": "1/2",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 10,
+      "phase": "0",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 10,
+      "phase": "1/2",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -15,
+      "phase": "0",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": -15,
+      "phase": "1/2",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 15,
+      "phase": "0",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "fixed",
+      "offset_tenths_percent": 15,
+      "phase": "1/2",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "bad_crc",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "wrong_address",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "other_valid_data",
+      "ack": false,
+      "delay_cycles": null
+    },
+    {
+      "case": "bad_eop",
+      "ack": false,
+      "delay_cycles": null
+    }
+  ]
+}
