@@ -568,6 +568,10 @@ bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/ru
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
 
+The enabled step `OpenROAD.RepairDesignPostGRT` ran and repaired **0 nets**: its log shows zero resizes, zero buffers and zero nets repaired across 41,277 candidates. At the global-route stage the estimated capacitance stays under 0.300 pF, and the limit is only crossed once detailed routing adds the real wire capacitance. The step cannot see the violations it was enabled to fix, so it is not a route to closure here. Enabling it is harmless but useless for this design.
+
+The remaining path is a targeted edit of the six known offenders on the jumper-first base: split `fanout1137`, `fanout387` and `fanout419` from 8 loads into two branches of 4, and upsize `fanout316`, `fanout244` and `_31769_` from `buf_1` to `buf_2`. All six are buffers, their input nets carry 3 loads, and the pre-route outputs carry exactly 8, so the topology checks pass. The manifest is [cts8-final-fix.splits](EVAL-053/cts8-final-fix.splits) and the swaps are [cts8-final-fix.swaps](EVAL-053/cts8-final-fix.swaps).
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
