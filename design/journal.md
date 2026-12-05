@@ -1339,3 +1339,10 @@ Results: Jumper-only left 29 antenna violations. Nominal margin produced a byte-
 AI vs human: Lingga asked to continue until the repair is complete. OpenCode started the probes and prepared physical checks. G7 approval and submission did not change.
 Problems: The cumulative reroute has not produced final results. No candidate has all required checks. The diagnostic stream-out uses a layout with known electrical violations.
 Next: Check the fresh cumulative extraction. Keep the default antenna settings. Use the exact electrically clean candidate for new gate-level and physical verification.
+
+## 2026-12-05: OpenCode (TASK-122 diagnostic stream-out completed)
+Did: Checked the completed GDS, checkpoint view paths, and routed view hashes. Traced the antenna-property warning to the five unused dedicated inputs.
+Results: Stream-out passed on the `electrical.E89pbD` layout. The warning names only `ui_in[7:3]`, which have no instance connections. The three used dedicated inputs each have one instance connection.
+AI vs human: OpenCode checked the diagnostic evidence under Lingga's existing repair request. G6 approval remains unchanged. No new gate or submission decision was made.
+Problems: This route still fails electrical limits. Stream-out did not run Magic DRC, overlap checking, or LVS. The cumulative route has no reported extraction result yet.
+Next: Check the cumulative reroute after extraction. Run exact-netlist gate tests and physical checks on an electrically clean candidate.

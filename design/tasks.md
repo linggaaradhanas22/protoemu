@@ -995,4 +995,4 @@ Both routes passed fresh extracted timing. The 89-buffer netlist also passed the
 
 The isolated size-eight trial `cts8.BNAZHz` eliminated routed clock fanout violations but misses slow setup. Follow-ups pass extracted timing and slew. `electrical.E89pbD` cleared the seven targeted fanout violations but has ten new diode-driven violations and up to four capacitance violations. The cumulative repair `electrical.BMLy1G` passed placement and is rerouting.
 
-Jumper-only repair leaves 29 antenna violations on the probe. Nominal margin gives the same ODB as default. Eight of the ten residual fanout violations appeared after global-route repair, during detailed routing. The physical-check wrapper verifies the input layout and STA hashes. The diagnostic stream-out is separate from final verification.
+Jumper-only repair leaves 29 antenna violations on the probe. Nominal margin gives the same ODB as default. Eight of the ten residual fanout violations appeared after global-route repair, during detailed routing. The physical-check wrapper verified the input layout and STA hashes and completed diagnostic stream-out. Final physical verification is still open.

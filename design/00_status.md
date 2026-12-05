@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-122 cumulative reroute and antenna probes)
+**Last updated:** 2026-12-05 (TASK-122 cumulative reroute and diagnostic GDS)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -51,7 +51,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.
 - **CHG-031 clock trial:** The [routed size-eight run](evals/EVAL-053-capture-deadline-reset.md#size-eight-clock-route-trial) has zero clock fanout violations. It fails slow setup by 1.196 ns and has 20 non-clock fanout violations after antenna repair, plus slew and capacitance violations.
 - **CHG-031 data repair:** The [latest extracted route](evals/EVAL-053-capture-deadline-reset.md#residual-reroute-results) passes 60 MHz timing with worst setup +0.319 ns and worst hold +0.090 ns. Slew, clock fanout, routing DRC, and antenna pass. Ten non-clock fanout violations and up to four capacitance violations remain. The [cumulative repair](evals/EVAL-053-capture-deadline-reset.md#cumulative-residual-repair) is rerouting.
-- **CHG-031 antenna and physical checks:** The [antenna probes](evals/EVAL-053-capture-deadline-reset.md#antenna-repair-screen) found no usable replacement for default repair. Eight of ten residual fanout violations arose during detailed routing. The [physical runner](evals/EVAL-053-capture-deadline-reset.md#physical-checks-on-the-exact-route) checks candidate hashes. Diagnostic runs do not count as sign-off.
+- **CHG-031 antenna and physical checks:** The [antenna probes](evals/EVAL-053-capture-deadline-reset.md#antenna-repair-screen) found no usable replacement for default repair. Eight of ten residual fanout violations arose during detailed routing. [Diagnostic stream-out](evals/EVAL-053-capture-deadline-reset.md#physical-checks-on-the-exact-route) produced a hash-verified GDS on `electrical.E89pbD`. It is not a sign-off result.
 - **CHG-031 acceptance:** The earlier `chg031c` route also passed the full four-state acceptance replay, but misses setup timing. Neither candidate pass applies to the relay netlist. `TEST-ACC-014` remains open on the submission netlist.
 - **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.
 - **CHG-019 candidate:** The [standalone trial](evals/EVAL-031-local-flush.md) failed setup at −3.072 ns with 1,116 violating endpoints. Its RTL changes are inherited by the adopted CHG-029 RTL, but its route was not adopted.
