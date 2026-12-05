@@ -606,6 +606,8 @@ default_max_transition : 2.5074;
 
 Every cell is judged against the same 0.300 pF and 8 connections, including `buf_4` and `buf_8` outputs. The transition limit, which bounds signal integrity, has zero violations at every corner, and the extracted timing already includes the real wire RC of these nets. That is evidence for accepting the remaining items, but it is a change to a sign-off criterion, so Lingga decides it.
 
+Because the capacitance limit is a single default, strengthening a driver does not raise the limit it must meet. `d2Tzy3` upsized three `buf_1` cells and the capacitance violations still moved to other pins, which is consistent with routing changes rather than the upsizes. The only lever that reduces the measured value is moving part of the load to another driver, so the next trial splits all five on the `d2Tzy3` base and changes no cell strength: `fanout1455`, `fanout327`, `fanout271`, `fanout498` from 8 loads to 4 + 4, and `eco_fanout_fanout409` from 4 loads to 2 + 2. All five drive `buf_1` cells and their input nets carry three or four loads, so there is headroom for one clone. The manifest is [cts8-final-fix2.splits](EVAL-053/cts8-final-fix2.splits).
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
