@@ -676,6 +676,21 @@ This differs from the CHG-029 netlists, where the same test failed on X pessimis
 
 The gate-level acceptance replay also passes on the same netlist. Run `acceptance.5vsOZR` exited 0 with `test_final_gate_level_regression` PASS over 10.64 ms of simulated time, seed 1796388754. All four required cases passed: UART TX, SPI, I2C and UART RX. The tested netlist hash matches `chg031-final` as well. The result is stored in [test/gate-acceptance/results.xml](../../test/gate-acceptance/results.xml) with its input hashes, so `TEST-ACC-014` is now `passing` against real evidence.
 
+Magic DRC passed on the same GDS. Run `magic-drc.25sdGV` exited 0 and reports `magic__drc_error__count` of 0 after 70 minutes. The report file holds no violation entries. This closes the physical set for `chg031-final`:
+
+| Area | Result |
+|---|---|
+| Extracted timing, setup and hold | pass at all three corners |
+| Capacitance, slew, clock fanout | 0 violations |
+| Signal fanout | 3 items accepted in DEC-006 |
+| Routing DRC, antenna, critical disconnected pins | 0 |
+| Stream-out | clean, hash-verified GDS |
+| Magic DRC | 0 |
+| Magic illegal overlap | 0 |
+| Netgen LVS | circuits match uniquely |
+| Four-state pad test | pass on the exact netlist |
+| Gate-level acceptance | pass, four cases on the exact netlist |
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh

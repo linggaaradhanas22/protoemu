@@ -1437,3 +1437,10 @@ Results: Stream-out exited 0 with GDS SHA-256 `6ba49bc6084eb53cb0117c9b2bebaeac4
 AI vs human: OpenCode ran the checks under Lingga's standing verification request. No result was claimed before it finished.
 Problems: The host reboot killed the first attempts of three checks. Magic DRC has not reported yet.
 Next: Read Magic DRC and the acceptance replay, then update `TEST-ACC-014` and the G7 evidence.
+
+## 2026-12-05: OpenCode (TASK-122 verification complete, task closed)
+Did: Finished Magic DRC, recorded the full verification set on the accepted layout, set `TEST-ACC-014` to passing against stored evidence, and closed TASK-122.
+Results: Magic DRC reports 0 errors (70 minutes). The gate-level acceptance replay passed all four cases, and its results are stored in `test/gate-acceptance/`. On `chg031-final`: timing passes, capacitance and slew are zero, routing DRC, antenna, disconnected pins, Magic DRC, illegal overlap and LVS are all clean, and both gate-level tests pass. The only deviation is the three fanout items in DEC-006.
+AI vs human: OpenCode ran the checks under Lingga's verification request and did not waive anything beyond the DEC-006 items Lingga approved.
+Problems: G7 is not met. It lists 27 open points: 15 planned acceptance tests, 12 unverified Must requirements, and the missing write-up.
+Next: Build the G7 package, starting with `WRITEUP.md` and the acceptance tests.
