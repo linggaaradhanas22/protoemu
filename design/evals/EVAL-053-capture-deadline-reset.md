@@ -317,7 +317,7 @@ FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-fanout.splits" \
 
 The local archive `runs/adopted/chg031-cts8-split/` holds the views and corner reports. The [SHA-256 manifest](EVAL-053/chg031-cts8-split-layout.sha256) identifies the final views. The earlier pad and acceptance passes do not apply to this netlist. Magic DRC, the illegal-overlap check, and Netgen LVS are also still open on a final candidate.
 
-Trial `electrical.E89pbD` starts from the `electrical.GrvQI0` pre-route ODB. The new manifest splits the seven remaining fanout drivers and upsizes the eight capacitance offenders to `buf_2`. All swaps and splits passed placement and topology checks. The existing clock tree, slew relay, hold cells, and earlier splits remain in the checkpoint. Fresh routing and extraction are pending.
+Trial `electrical.E89pbD` starts from the `electrical.GrvQI0` pre-route ODB. The new manifest splits the seven remaining fanout drivers and upsizes the eight capacitance offenders to `buf_2`. All swaps and splits passed placement and topology checks. The existing clock tree, slew relay, hold cells, and earlier splits remain in the checkpoint.
 
 ```sh
 source scripts/env.sh
@@ -326,5 +326,33 @@ RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
 FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual-fanout.splits" \
   bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
   "$BUILD_DIR/chg031/electrical.GrvQI0" design/evals/EVAL-053/cts8-residual-cap.swaps \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
+### Residual reroute results
+
+`electrical.E89pbD` completed fresh extraction at 16.666599 ns at all three corners. Setup, hold, slew, clock fanout, routing DRC, antenna, and critical disconnected-pin checks passed. There were no `check_setup` diagnostics. Worst setup improved from +0.244761 ns to +0.318716 ns, and worst hold improved from +0.084823 ns to +0.090090 ns.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew violations | Capacitance violations | Fanout violations |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.914443 | +0.090090 | 0 | 4 | 10 |
+| Typical | +6.293905 | +0.274885 | 0 | 2 | 10 |
+| Slow | +0.318716 | +0.588263 | 0 | 1 | 10 |
+
+None of the seven targeted drivers still violates fanout. The ten violations are on different non-clock nets. The pre-route ODB has four to eight original loads per offending net. The final netlist has one to nine additional antenna diode loads per offending net, 28 in total. For example, `fanout1151/X` has eight original loads and six diodes. `_37509_/X` has four original loads and nine diodes. The capacitance report now names four other `buf_1` drivers, with no diodes on their outputs. The reroute changed which nets violate, so the previous fixes did not close the electrical checks.
+
+The local archive `runs/adopted/chg031-cts8-residual/` contains the final views and corner reports. The [SHA-256 manifest](EVAL-053/chg031-cts8-residual-layout.sha256) identifies the exact layout and netlist. This route is not a sign-off candidate while electrical violations remain.
+
+### Cumulative residual repair
+
+`electrical.BMLy1G` starts from the `electrical.E89pbD` pre-route ODB (SHA-256 `56e78346cd3878a8bc66a4c77e94f98f3cda3fb32979d23ed7fefc24f7c44e5e`). It keeps the previous edits, upsizes the four remaining capacitance drivers, and splits the ten new fanout offenders. The topology and placement checks passed before routing. Fresh extraction must confirm timing and electrical closure on this exact layout. If diode-driven violations move again, measure where antenna repair adds loads before choosing another repair.
+
+```sh
+source scripts/env.sh
+unset SLEW_RELAY
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual2-fanout.splits" \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.E89pbD" design/evals/EVAL-053/cts8-residual2-cap.swaps \
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```

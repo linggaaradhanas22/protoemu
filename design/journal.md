@@ -1325,3 +1325,10 @@ Results: Worst setup is +0.244761 ns and worst hold is +0.084823 ns. Slew, clock
 AI vs human: OpenCode selected the residual edits within Lingga's repair request. No gate or submission decision changed.
 Problems: `electrical.GrvQI0` still has seven non-clock fanout violations per corner and up to eight capacitance violations. The follow-up has not completed extraction. Earlier simulations do not apply to either netlist.
 Next: Check the residual route after extraction. Run fresh four-state pad, acceptance, and physical sign-off checks on the exact selected candidate.
+
+## 2026-12-05: OpenCode (TASK-122 residual extraction and cumulative repair)
+Did: Checked the extracted reports and archived the exact `electrical.E89pbD` views. Matched the ten fanout drivers to pre-route load counts and routed antenna diodes. Started a cumulative reroute with ten new splits and four upsizes.
+Results: Worst setup is +0.318716 ns and worst hold is +0.090090 ns. Slew, clock fanout, routing DRC and antenna pass. None of the seven previously failing fanout drivers still violates the limit. The cumulative repair passed topology and placement checks.
+AI vs human: OpenCode chose the cumulative repair within Lingga's existing request. The approved G6 layout and gate status did not change.
+Problems: Ten different non-clock drivers exceed the fanout limit after antenna diode insertion. Capacitance violations remain at all three corners. Earlier four-state tests do not apply to this layout.
+Next: Check the cumulative reroute after fresh extraction. If the violations move again, compare antenna loads before choosing another repair. Run exact-netlist and physical sign-off checks after electrical closure.
