@@ -1402,3 +1402,10 @@ Results: `electrical.TYSt4G` reached +0.700 ns slow setup, the best yet, and cut
 AI vs human: Lingga asked whether the effort works. OpenCode reported that the method clears targets but does not yet close, and chose the jumper-first trial. No gate or limit changed.
 Problems: Splitting long nets into few-sink branches can worsen the antenna ratio, so it is not the lever. The 20-load outlier shows one routing accident can dominate a branch.
 Next: Read the jumper-first extraction. If diodes fall but offenders remain, fix the remaining named nets on that base instead of splitting more.
+
+## 2026-12-05: OpenCode (TASK-122 jumper-first result and post-GRT repair)
+Did: Evaluated the jumper-first trial and started the flow's post-global-route design repair on the same base.
+Results: `electrical.EdjD8W` cut antenna cells from 108 to 60 and kept slow setup positive at +0.204 ns. The six remaining violations are the narrowest so far: three nets at 9 loads and capacitances 0.2 to 3.2 % over the 0.300 pF limit. DRC, antenna and critical disconnected pins are zero.
+AI vs human: OpenCode selected jumper-first and the post-GRT repair under Lingga's standing repair request. No limit, gate or submission decision changed.
+Problems: Neither trial closes the check. The remaining margin is small but not zero.
+Next: Read the post-GRT repair extraction. If it closes, archive the layout and start the exact-netlist and physical checks.

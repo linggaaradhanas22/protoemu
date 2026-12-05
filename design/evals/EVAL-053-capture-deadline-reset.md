@@ -532,6 +532,42 @@ bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/ru
 
 `resize_any.tcl` now accepts an empty swap list with no split manifest, so this trial reuses the placed database unchanged and only legalizes it.
 
+#### Jumper-first antenna repair
+
+`electrical.EdjD8W` keeps the `electrical.m4WYEG` netlist and placement unchanged and runs global-route antenna repair with `-jumper_only`. The insertion step found 80 antenna violations, inserted 46 jumpers on 40 nets, and left 41 for detailed routing to repair with diodes. The layout now carries 60 antenna cells instead of 108.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew | Cap | Fanout |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.783106 | +0.086565 | 0 | 3 | 3 |
+| Typical | +6.283629 | +0.275291 | 0 | 3 | 3 |
+| Slow | +0.204340 | +0.588926 | 0 | 3 | 3 |
+
+Routing DRC, antenna and critical disconnected pins remain zero. The six remaining violations are the narrowest yet:
+
+| Pin | Limit | Measured | Excess |
+|---|---|---|---|
+| `fanout1137/X` | 8 loads | 9 | 1 load |
+| `fanout387/X` | 8 loads | 9 | 1 load |
+| `fanout419/X` | 8 loads | 9 | 1 load |
+| `fanout316/X` | 0.300000 pF | 0.309685 pF | 3.2 % |
+| `fanout244/X` | 0.300000 pF | 0.300951 pF | 0.3 % |
+| `_31769_/X` | 0.300000 pF | 0.300615 pF | 0.2 % |
+
+Jumper-first is the best direction so far: diodes fell by 44 %, slow setup stayed positive, and the violations are now marginal instead of 4 to 13 loads over. It is not a clean pass on its own.
+
+The next trial enables the flow's own post-global-route design repair, `RUN_POST_GRT_DESIGN_REPAIR`, on the same base with jumpers still first. That step re-runs global routing, estimates parasitics from the routed topology, runs `repair_design` with 10 % capacitance and slew margins, then re-legalizes and re-routes. It is the flow's intended place to repair load, slew and fanout violations, and it is disabled by default in this configuration.
+
+```sh
+source scripts/env.sh
+unset SLEW_RELAY FANOUT_SPLITS
+export RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl"
+export EXTRA_CONFIG="GRT_ANTENNA_REPAIR_JUMPER_ONLY=True RUN_POST_GRT_DESIGN_REPAIR=True"
+export DRT_REPAIR_ROUNDS=6
+bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.m4WYEG" - \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh
