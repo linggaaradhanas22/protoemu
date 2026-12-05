@@ -356,3 +356,35 @@ FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-residual2-fanout.splits" \
   "$BUILD_DIR/chg031/electrical.E89pbD" design/evals/EVAL-053/cts8-residual2-cap.swaps \
   "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
 ```
+
+### Antenna repair screen
+
+Two isolated probes replay only antenna repair on the same global-route input from `electrical.E89pbD`. Each starts with 66 reported antenna violations. The nominal-margin arm uses the unmodified antenna ratios for repair instead of the 10% repair margin. Neither arm changes the required final antenna check.
+
+| Global-route repair | Trial | Diodes | Remaining antenna violations |
+|---|---|---:|---:|
+| Default | `electrical.E89pbD` | 45 | 0 |
+| Jumper-only | `antenna-jumper-only.dLYrp8` | 0 | 29 |
+| Nominal margin | `antenna-nominal-margin.T1tlDm` | 45 | 0 |
+
+The nominal-margin probe produced a byte-identical ODB to the default. Keep the default settings: jumper-only left violations and the margin change did not reduce diode loads on this checkpoint. Detailed routing on `electrical.E89pbD` then added another 54 diodes (49, 4, and 1 in successive repair rounds). OpenDB pin counts show only two of the ten final fanout violations existed after global-route repair. The other eight appeared during detailed routing. A global-route screen cannot establish final fanout or antenna closure.
+
+```sh
+source scripts/env.sh
+run="$BUILD_DIR/chg031/electrical.E89pbD/run"
+base="$BUILD_DIR/chg031/chg031c.bZgjv4"
+bash design/evals/EVAL-053/antenna_screen.sh "$run" "$base" jumper-only
+bash design/evals/EVAL-053/antenna_screen.sh "$run" "$base" nominal-margin
+```
+
+### Physical checks on the exact route
+
+`physical.sh` resumes at stream-out without placing or routing. Before each run it checks the candidate manifest and compares the checkpoint's ODB, DEF, netlists, and SPEF with the post-route STA views. Magic DRC and the Magic extraction/Netgen LVS continuation use the same stream-out checkpoint. Both record the GDS input hash. Check exit status, reports, all required metric counts, and the GDS hash before recording a pass.
+
+```sh
+bash design/evals/EVAL-053/physical.sh stream "$run" "$base" "$manifest"
+bash design/evals/EVAL-053/physical.sh magic-drc "$run" "$base" "$manifest" "$stream_state"
+bash design/evals/EVAL-053/physical.sh netgen-lvs "$run" "$base" "$manifest" "$stream_state"
+```
+
+Here `run` is the selected route's flow directory, `base` is the CHG-031 configuration trial, and `manifest` lists the selected route's hashes. Set `stream_state` to `state_out.json` from the stream-out run's `Odb.CheckDesignAntennaProperties` step. The wrapper rejected a manifest from a different route. The matching `electrical.E89pbD` inputs passed the provenance checks and started diagnostic stream-out in `stream.dV8Eh4`. That layout still has electrical violations and is not a submission candidate.

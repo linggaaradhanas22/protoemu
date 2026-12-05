@@ -1332,3 +1332,10 @@ Results: Worst setup is +0.318716 ns and worst hold is +0.090090 ns. Slew, clock
 AI vs human: OpenCode chose the cumulative repair within Lingga's existing request. The approved G6 layout and gate status did not change.
 Problems: Ten different non-clock drivers exceed the fanout limit after antenna diode insertion. Capacitance violations remain at all three corners. Earlier four-state tests do not apply to this layout.
 Next: Check the cumulative reroute after fresh extraction. If the violations move again, compare antenna loads before choosing another repair. Run exact-netlist and physical sign-off checks after electrical closure.
+
+## 2026-12-05: Lingga + OpenCode (TASK-122 antenna and physical check preparation)
+Did: Started antenna-only probes on an isolated earlier global-route checkpoint. Added a CHG-031 physical-check runner that verifies the input hashes before continuing from extracted STA.
+Results: Jumper-only left 29 antenna violations. Nominal margin produced a byte-identical ODB to default repair. Detailed routing added 54 more diodes. The physical runner rejected a mismatched manifest and accepted the matching checkpoint for diagnostic stream-out. G6 archive hashes and tag still match.
+AI vs human: Lingga asked to continue until the repair is complete. OpenCode started the probes and prepared physical checks. G7 approval and submission did not change.
+Problems: The cumulative reroute has not produced final results. No candidate has all required checks. The diagnostic stream-out uses a layout with known electrical violations.
+Next: Check the fresh cumulative extraction. Keep the default antenna settings. Use the exact electrically clean candidate for new gate-level and physical verification.
