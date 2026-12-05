@@ -1374,3 +1374,10 @@ Results: The one-net probe changed 14 unrelated nets, six of them clock nets. Th
 AI vs human: OpenCode ran and rejected both probes under Lingga's repair request. No G7 approval or submission decision changed.
 Problems: Eight non-clock fanout violations and up to three capacitance violations remain on `electrical.LloCtT`. It is not clear how to lock non-target wires in the pinned OpenROAD build.
 Next: Ask Lingga whether to test a fresh DEF import on a copy or run another full reroute. Recommend the bounded import test to avoid moving the violations again.
+
+## 2026-12-05: OpenCode (TASK-122 repair recommendation)
+Did: Reviewed the split-only extraction and the two routing probes in EVAL-053.
+Results: Recommended testing fresh DEF import on a scratch copy. The test passes only if the target route returns and all other nets retain their wires and vias.
+AI vs human: Lingga asked for a suggestion. OpenCode recommended the probe; Lingga has not selected it.
+Problems: The current build's ability to preserve fixed wires remains unproven.
+Next: If isolation works, test local load splits and buffer sizing. Otherwise, budget for diode loads before another full reroute.
