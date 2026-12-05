@@ -1395,3 +1395,10 @@ Results: All ten earlier offenders cleared. Extraction passes at +0.307 ns slow 
 AI vs human: Lingga authorized the repair and told OpenCode to proceed. OpenCode chose the targeted split set and the long-net rule. No gate, limit or submission decision changed.
 Problems: The design has 1,826 signal nets at exactly eight loads, so any diode creates an offender. The 401-net split changes a passing route and may disturb timing.
 Next: Check extracted timing and electrical counts on `cts8-longnet-headroom`. If timing falls, restrict the split set to nets off the critical path.
+
+## 2026-12-05: OpenCode (TASK-122 split result and jumper-first trial)
+Did: Evaluated the 401-net structural split, then started a jumper-first antenna trial on the targeted base with no structural change.
+Results: `electrical.TYSt4G` reached +0.700 ns slow setup, the best yet, and cut capacitance violations from two to one. Fanout violations rose from four to six and antenna diodes from 108 to 160. One clone branch, `eco_fanout__37486__out`, took 16 diodes across four loads. The clone-placement hypothesis does not explain it: the other 464 branches took 22 diodes in total.
+AI vs human: Lingga asked whether the effort works. OpenCode reported that the method clears targets but does not yet close, and chose the jumper-first trial. No gate or limit changed.
+Problems: Splitting long nets into few-sink branches can worsen the antenna ratio, so it is not the lever. The 20-load outlier shows one routing accident can dominate a branch.
+Next: Read the jumper-first extraction. If diodes fall but offenders remain, fix the remaining named nets on that base instead of splitting more.

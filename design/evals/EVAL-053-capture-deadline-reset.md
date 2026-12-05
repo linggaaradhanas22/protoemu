@@ -494,6 +494,44 @@ A census of the final layout shows 76 signal nets carry 102 of the 108 antenna d
 
 The next trial therefore splits every signal net that is both loaded and long, instead of predicting individual offenders. The rule is at least five loads, at least 300 µm of bounding-box half-perimeter, and a single buffer driver, which is the cell type the split procedure can clone. That selects 401 nets, and each split gives two branches of at most four loads. `make_headroom_splits.py` derives the manifest from the pre-route DEF and rejects any split whose input net has no headroom.
 
+#### The long-net split raised timing but increased diodes
+
+`electrical.TYSt4G` applies all 401 splits to the `electrical.m4WYEG` placed ODB. The topology and placement checks passed, and the flow exited 0.
+
+| Corner | Setup slack (ns) | Hold slack (ns) | Slew | Cap | Fanout |
+|---|---:|---:|---:|---:|---:|
+| Fast | +9.898768 | +0.074836 | 0 | 1 | 6 |
+| Typical | +6.507114 | +0.273667 | 0 | 1 | 6 |
+| Slow | +0.699552 | +0.588644 | 0 | 1 | 6 |
+
+Slow setup gained 0.39 ns and capacitance violations fell from two to one. Routing DRC, antenna and critical disconnected pins are still zero. Fanout violations rose from four to six:
+
+| Net | Loads | Diodes |
+|---|---:|---:|
+| `eco_fanout__37486__out` | 20 | 16 |
+| `_31674_/X` | 12 | not measured |
+| `_31686_/X` | 12 | |
+| `_44697_/X` | 10 | |
+| `_31927_/X` | 9 | |
+| `fanout831/X` | 9 | |
+
+The antenna diode count rose from 108 to 160, and the routed half-perimeter rose 5.4 % from 1,722,513 µm to 1,815,192 µm. Of the 465 clone branch nets, 38 diodes landed on them, with `eco_fanout__37486__out` alone taking 16. That branch drives four loads over a long span, which is a poor antenna ratio. Splitting longer nets into few-sink branches can therefore make diode pressure worse, not better.
+
+The conclusion is that the diode count, not the split count, sets the number of offenders. `electrical.m4WYEG` stays the best base with four fanout and two capacitance violations. The next trial changes no structure and instead asks the global-route antenna repair to insert jumpers before diodes.
+
+```sh
+source scripts/env.sh
+unset SLEW_RELAY FANOUT_SPLITS
+export RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl"
+export EXTRA_CONFIG="GRT_ANTENNA_REPAIR_JUMPER_ONLY=True"
+export DRT_REPAIR_ROUNDS=6
+bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.m4WYEG" - \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
+`resize_any.tcl` now accepts an empty swap list with no split manifest, so this trial reuses the placed database unchanged and only legalizes it.
+
 The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
 
 ```sh

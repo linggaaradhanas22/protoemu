@@ -7,8 +7,12 @@ cd "$PROTOEMU_ROOT"
 reference=$(realpath "${1:?pass the standard CHG-029 reference run}")
 planted=$(realpath "${2:?pass the trial directory containing upsized.odb and state.json}")
 swaps=${3:?pass a buffer swap list or - for a split-only repair}
+if [[ ${FANOUT_SPLITS:-} == - ]]; then unset FANOUT_SPLITS; fi
+swaps=${3:?pass a buffer swap list or - for a split-only repair}
 if [[ $swaps == - ]]; then
-    : "${FANOUT_SPLITS:?pass FANOUT_SPLITS for a split-only repair}"
+    if [[ -z ${FANOUT_SPLITS:-} ]]; then
+        echo 'No swaps and no fanout splits: checkpoint is reused unchanged'
+    fi
 else
     swaps=$(realpath "$swaps")
 fi
@@ -18,6 +22,12 @@ route_settings=(-c CLOCK_PERIOD=16.6666)
 if [[ -n ${DRT_REPAIR_ROUNDS:-} ]]; then
     [[ $DRT_REPAIR_ROUNDS =~ ^[1-9][0-9]?$ ]] || { echo 'Expected 1 to 99 detailed-route antenna repair rounds' >&2; exit 2; }
     route_settings+=(-c "DRT_ANTENNA_REPAIR_ITERS=$DRT_REPAIR_ROUNDS")
+fi
+if [[ -n ${EXTRA_CONFIG:-} ]]; then
+    for setting in $EXTRA_CONFIG; do
+        [[ $setting =~ ^[A-Z_]+=.*$ ]] || { echo "Expected KEY=VALUE, got: $setting" >&2; exit 2; }
+        route_settings+=(-c "$setting")
+    done
 fi
 pdk_root=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["PDK_ROOT"])' "$reference/resolved.json")
 test -s "$planted/upsized.odb"

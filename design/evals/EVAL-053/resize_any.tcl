@@ -21,8 +21,7 @@ if {[info exists ::env(BUFFER_SWAPS)]} {
         lappend swaps $name sg13cmos5l_buf_1 sg13cmos5l_buf_4
     }
 }
-if {[llength $swaps] % 3 ||
-    ([llength $swaps] == 0 && ![info exists ::env(FANOUT_SPLITS)])} {
+if {[llength $swaps] % 3} {
     error "Expected buffer swap triples unless running a split-only repair"
 }
 foreach {name old new} $swaps {
