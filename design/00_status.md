@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-122 local routing paused after two failed probes)
+**Last updated:** 2026-12-05 (TASK-122 fresh DEF import and diode headroom trials)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Await Lingga's choice on the fresh DEF import probe. Before routing one target, compare imported connectivity, guides and wire geometry with the archive and check that non-target paths decode as `FIXED`.
-2. After the decision, repair the remaining fanout and capacitance. Use fresh extraction to check timing, antenna, and every electrical limit on the resulting layout.
+1. Check whether the fresh DEF probe restored `net253` without changing any other net's wires or vias.
+2. Check the diode headroom reroute with fresh extraction. Require 60 MHz timing, all electrical limits, routing DRC, and final antenna to pass.
 3. Run the exact-netlist tests and fresh physical sign-off checks on the selected candidate. Preserve G6 and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped. Do not submit or waive a sign-off check.
 
 Keep local experiment worktrees under `runs/worktrees/` inside this repo, not beside the project.
@@ -51,7 +51,7 @@ Use the [top-level diagram](05_microarch/README.md) to find block records by ID.
 - **CHG-031 electrical repair:** The [relay route](evals/EVAL-053-capture-deadline-reset.md#extracted-relay-route) has zero slew and capacitance violations at all corners. Extracted 60 MHz setup and hold pass with worst margins of +0.763 ns and +0.044 ns. Fanout remains open at 347 violations per corner, including 334 clock leaves.
 - **CHG-031 clock trial:** The [routed size-eight run](evals/EVAL-053-capture-deadline-reset.md#size-eight-clock-route-trial) has zero clock fanout violations. It fails slow setup by 1.196 ns and has 20 non-clock fanout violations after antenna repair, plus slew and capacitance violations.
 - **CHG-031 data repair:** The [split-only reroute](evals/EVAL-053-capture-deadline-reset.md#split-only-extraction-and-local-routing-probe) passes 60 MHz timing, with worst setup +0.464 ns and worst hold +0.100 ns. Slew, clock fanout, routing DRC, and antenna pass. Eight different non-clock fanout violations and up to three capacitance violations remain.
-- **CHG-031 local routing:** The first one-net probe changed 14 other nets, including six clock nets. The second stopped because incremental DEF import did not set the fixed wire path in the database. Can a fresh import restore the target route while preserving every other net's wires and vias? If it cannot, the fallback is a full reroute with fanout headroom for diode loads.
+- **CHG-031 local routing:** The [fresh DEF import](evals/EVAL-053-capture-deadline-reset.md#fresh-def-import-and-diode-headroom-trials) preserved all 41,137 non-target routed paths and all 41,138 guide records before routing. The one-net route must still pass the isolation check. A separate full reroute tests fanout headroom and three buffer upsizes.
 - **CHG-031 antenna and physical checks:** The [antenna probes](evals/EVAL-053-capture-deadline-reset.md#antenna-repair-screen) found no usable replacement for default repair. Eight of ten residual fanout violations arose during detailed routing. [Diagnostic stream-out](evals/EVAL-053-capture-deadline-reset.md#physical-checks-on-the-exact-route) produced a hash-verified GDS on `electrical.E89pbD`. It is not a sign-off result.
 - **CHG-031 acceptance:** The earlier `chg031c` route also passed the full four-state acceptance replay, but misses setup timing. Neither candidate pass applies to the relay netlist. `TEST-ACC-014` remains open on the submission netlist.
 - **Routed timing:** `TEST-SYS-001` passes on the [adopted EVAL-051 route](../reports/harden/20261204_eval051/README.md), with +0.138058 ns worst setup and +0.102037 ns worst hold. The earlier [CHG-018 trial](evals/EVAL-030-post-route-repair.md) failed setup at −4.205 ns and was not adopted.

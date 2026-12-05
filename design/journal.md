@@ -1381,3 +1381,10 @@ Results: Recommended testing fresh DEF import on a scratch copy. The test passes
 AI vs human: Lingga asked for a suggestion. OpenCode recommended the probe; Lingga has not selected it.
 Problems: The current build's ability to preserve fixed wires remains unproven.
 Next: If isolation works, test local load splits and buffer sizing. Otherwise, budget for diode loads before another full reroute.
+
+## 2026-12-05: OpenCode (TASK-122 fixed-path and diode headroom trials)
+Did: Imported the archived DEF into a fresh database. Started a one-net route test and a separate full reroute with buffer splits and three upsizes.
+Results: All 41,137 non-target routes decoded as `FIXED`. The DEF records and all 41,138 guide records matched before routing. The full repair passed its topology and placement checks on the first invocation. A trailing carriage return in the config path stopped that invocation before routing, so OpenCode restarted it with a clean path. G6 tag and layout hashes still match.
+AI vs human: Lingga authorized the repair. OpenCode chose and started the isolated trials. No limit, gate, or submission decision changed.
+Problems: Import success does not prove routing isolation. No new candidate has passed extracted checks.
+Next: Read the one-net comparison and the full-reroute extraction. Run exact-netlist and physical checks only on a clean candidate.

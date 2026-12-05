@@ -432,6 +432,27 @@ The router restored `net253` with zero reported routing and antenna violations, 
 
 The follow-up `fixed-wire-probe.TJMENs` marked 41,138 signal wire paths `FIXED` in a scratch DEF and loaded it with `read_def -incremental` on a copy of the original ODB. The wire decoder still read `clk` as `ROUTED`. The guard stopped the probe before routing. It is not yet clear whether the pinned build can preserve fixed wire paths in a targeted ECO. Pause the local routing experiments after these two failed isolation attempts. Recommend a bounded fresh DEF import on a copy, with route, connectivity, and guide checks before changing a target net. The fallback is a full reroute with another load split pass. Neither option alters a limit or waives a check.
 
+#### Fresh DEF import and diode headroom trials
+
+Lingga authorized continued repair on isolated copies. The fresh import uses the LEFs from the pinned flow and the archived final DEF. On `fresh-def-probe.oz9gMY`, all 41,137 non-target routed paths decoded as `FIXED`. All component, pin, special-net, and signal-net records matched before routing. All 41,138 guide records also matched after sorting rectangles within each net. `read_guides` reversed rectangle order, so a raw text comparison was not a valid guard. The probe does not count as a repair.
+
+The separate full reroute starts from the `electrical.LloCtT` placed ODB. It splits the eight reported fanout offenders and preemptively splits `_10820_`, which reached eight loads with three diodes on `electrical.eGaEG1`. It splits the seven logic loads on `_06377_` into groups of three, two, and two because that net had ten diodes. It upsizes the three over-capacitance `buf_1` drivers to `buf_2`. No electrical limit or antenna ratio changes.
+
+```sh
+source scripts/env.sh
+bash design/evals/EVAL-053/fresh_def_probe.sh "$BUILD_DIR/chg031/electrical.LloCtT/run" \
+  runs/adopted/chg031-cts8-split-only \
+  design/evals/EVAL-053/chg031-cts8-split-only-layout.sha256
+
+unset SLEW_RELAY
+RESIZE_SCRIPT="$PWD/design/evals/EVAL-053/resize_any.tcl" \
+FANOUT_SPLITS="$PWD/design/evals/EVAL-053/cts8-diode-headroom.splits" \
+DRT_REPAIR_ROUNDS=6 \
+  bash design/evals/EVAL-053/electrical_repair.sh "$HOME/protoemu-chg029.gt9ZO0/runs/chg029" \
+  "$BUILD_DIR/chg031/electrical.LloCtT" design/evals/EVAL-053/cts8-diode-headroom.swaps \
+  "$BUILD_DIR/chg031/chg031c.bZgjv4/src/config_merged.json"
+```
+
 ### Antenna repair screen
 
 Two isolated probes replay only antenna repair on the same global-route input from `electrical.E89pbD`. Each starts with 66 reported antenna violations. The nominal-margin arm uses the unmodified antenna ratios for repair instead of the 10% repair margin. Neither arm changes the required final antenna check.

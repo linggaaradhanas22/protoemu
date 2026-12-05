@@ -985,7 +985,7 @@ Lingga approved G6 on the exact 100-buffer EVAL-051 candidate. Record the approv
 Check the exact archived route and mapped netlist. Rerun the four-state pad test and extracted electrical checks. Exercise the required acceptance scenarios. Record failures and missing coverage separately from passes. Do not alter the layout or waive a check.
 
 ### TASK-122 — Close timing on the CHG-031 route
-- Status: blocked
+- Status: doing
 - Owner: agent
 - Works on: CHG-031, EVAL-053, TEST-SYS-001, TEST-SYS-002, TEST-SYS-014, TEST-ACC-014
 - Blocked by: none
@@ -993,6 +993,6 @@ Lingga approved an isolated repair of the CHG-031 route. Score setup and hold wi
 
 Both routes passed fresh extracted timing. The 89-buffer netlist also passed the four-state pad test and all acceptance cases. The relay route cleared slew and capacitance but still has 347 fanout violations per corner. A separate [clock fanout screen](evals/EVAL-053-capture-deadline-reset.md#clock-fanout-screen-before-routing) found zero clock violations before routing with explicit CTS cluster size eight. Extracted timing and electrical checks on a new clock tree remain open.
 
-The isolated size-eight trial `cts8.BNAZHz` eliminated routed clock fanout violations but misses slow setup. `electrical.LloCtT` passed extracted timing, slew, clock fanout, routing DRC, and antenna. Eight different nets violate fanout and up to three violate capacitance. Two local routing probes failed to establish wire isolation. Ask Lingga whether to try a fresh fixed-path DEF import or return to a full reroute.
+The isolated size-eight trial `cts8.BNAZHz` eliminated routed clock fanout violations but misses slow setup. `electrical.LloCtT` passed extracted timing, slew, clock fanout, routing DRC, and antenna. Eight different nets violate fanout and up to three violate capacitance. Lingga authorized continued repair. The fresh import preserved the fixed paths and guides before routing. The one-net routing test and a full reroute with diode headroom are separate trials.
 
 Jumper-only repair leaves 29 antenna violations on the probe. Nominal margin gives the same ODB as default. Eight of the ten residual fanout violations appeared after global-route repair, during detailed routing. The physical-check wrapper verified the input layout and STA hashes and completed diagnostic stream-out. Final physical verification is still open.
