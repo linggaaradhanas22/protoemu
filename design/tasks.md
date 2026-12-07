@@ -1110,8 +1110,10 @@ Done when: a local build from the checked `main` source and pinned tools reprodu
 The [rebuild report](../reports/harden/20261207_chg031_rebuild/README.md) records the matching checkpoints, timing, and layout records. The prechecked archive remains the submission candidate.
 
 ### TASK-135 — Build the repaired CHG-031 GDS in GitHub Actions
-- Status: doing
+- Status: done
 - Owner: agent
 - Works on: TEST-ACC-005, TEST-ACC-010, TEST-ACC-014, EVAL-053
 - Blocked by: none
 Done when: the GDS workflow builds the repaired layout from source, fails on any checkpoint mismatch, packages a Tiny Tapeout artifact, and lets precheck and the gate-level acceptance suite run on that exact artifact. Do not push, tag or submit.
+
+The [CI report](../reports/harden/20261207_chg031_ci/README.md) records the rehearsal artifact and its passing precheck. `TEST-ACC-005` passed; the workflow itself has not run on GitHub.

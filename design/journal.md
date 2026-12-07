@@ -1522,9 +1522,9 @@ Results: Both placement checkpoints and all eight repair ODBs matched. Final rou
 AI vs human: Lingga asked to continue reproducing the fixes. OpenCode prepared and started the local rebuild. No RTL, workflow or submission artifact changed.
 Next: Choose the delivery path for the verified GDS. The stock GitHub Actions build is unchanged. The existing precheck remains tied to the original GDS hash.
 
-## 221 ? 2026-12-07: Lingga + OpenCode (TASK-135 repaired build in CI)
+## 221 · 2026-12-07: Lingga + OpenCode (TASK-135 repaired build in CI)
 Did: Replaced the stock GDS job with the verified repair pipeline and added packaging, a pinned toolchain and a gate-level job that runs the acceptance suite. Added scripts for the full build, artifact packaging and local gate-level runs.
-Results: A local rehearsal on `main` `9faf831` rebuilt placement and the clock tree, matched all eight repair databases, routed and verified the layout. It packaged GDS `6584079d?` with the accepted netlist `755126837c?`. `actionlint` passed. A precheck on that exact GDS is running.
+Results: A local rehearsal on `main` `9faf831` rebuilt placement and the clock tree, matched all eight repair databases, routed and verified the layout. It packaged GDS `6584079d8b1e6c6412fcd4b2bafe45bd36bc7bd7a5d6b15a8acc9024b27cac65` with the accepted netlist `755126837c2c7dc78f8acbaf7f40e756d328be150c6bb31d831b3bcd369411be`. `actionlint` passed, and precheck passed all 10 checks on that exact GDS with zero DRC markers.
 AI vs human: Lingga asked to wire in the tested flow. OpenCode made the change and ran the rehearsal. Nothing was pushed, tagged or submitted.
 Problems: The stock gate-level smoke test does not complete on the accepted netlist, so the gate-level job runs the suite that was actually verified. The workflow has not run on GitHub.
-Next: Record the precheck result for `6584079d?`, then push only when Lingga agrees.
+Next: Push only when Lingga agrees, then confirm the GitHub Actions run produces the same verified artifact.

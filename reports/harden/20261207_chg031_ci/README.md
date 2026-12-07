@@ -37,9 +37,11 @@ The workflow itself has not run on GitHub. `actionlint` reports no errors, and t
 | GDS | Result |
 |---|---|
 | `2da8c7cd…` (earlier source rebuild) | 10 of 10 checks passed, zero DRC markers, exit 0 |
-| `6584079d…` (rehearsal artifact) | running |
+| `6584079d…` (rehearsal artifact) | 10 of 10 checks passed, zero DRC markers, exit 0 |
 
 The `2da8c7cd…` run used tt-support-tools `53ac72e`, KLayout 0.30.12 and PDK `89d42ee6`. KLayout SG13CMOS5L DRC took 5,781 s with zero markers. Its [JUnit record](rebuild-precheck-results.xml) is stored here.
+
+The `6584079d…` run is the artifact this workflow packaged. Its [JUnit record](ci-precheck-results.xml) is stored here. The staged GDS, LEF, netlist and `info.yaml` matched their recorded hashes before and after the run.
 
 ## Gate-level evidence
 

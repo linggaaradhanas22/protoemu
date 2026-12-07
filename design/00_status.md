@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-07 (TASK-135 repaired-build CI change rehearsed locally; G7 still open)
+**Last updated:** 2026-12-07 (TASK-135 repaired build and precheck recorded; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The G6 EVAL-051 evidence remains on `g6-verified`. `main` now matches the RTL and build metadata used for the prechecked CHG-031 layout. The nine focused RTL tests and the [CHG-031 timing evidence check](../reports/harden/20261205_chg031/README.md) passed.
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Finish the [repaired-build CI change](../reports/harden/20261207_chg031_ci/README.md): record the rehearsal artifact and its precheck, then run the workflow on GitHub (`TEST-ACC-005`, `TEST-ACC-010`). The stock build no longer feeds the submission jobs.
-2. Record the remaining evidence against the [acceptance criteria](06_verif_plan.md#acceptance-tests). After the tile-budget and port-interface checks passed, G7 has 13 planned acceptance tests and 9 unverified Must requirements.
+1. Review and push the [repaired-build CI change](../reports/harden/20261207_chg031_ci/README.md), then confirm the workflow run produces an artifact whose precheck passes (`TEST-ACC-005`, `TEST-ACC-010`). The local rehearsal already passed.
+2. Record the remaining evidence against the [acceptance criteria](06_verif_plan.md#acceptance-tests). After the tile-budget, port-interface and GDS-build checks passed, G7 has 12 planned acceptance tests and 8 unverified Must requirements.
 3. Keep the G6 layout untouched. Leave CHG-030 and USB exploration paused during submission checks.
 
 The [write-up](../WRITEUP.md) includes the project V-model, an RP2350 loading example and a KLayout view of the accepted CHG-031 GDS.

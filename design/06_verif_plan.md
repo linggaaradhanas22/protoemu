@@ -83,16 +83,16 @@ Check the allowed voltages, logic levels, and drive direction for each connectio
 Pass if each connection works with the board's 3.3 V I/O and the docs list all external parts and their Pmod connections.
 
 ### TEST-ACC-005 — GDS build and precheck
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-RULE-008
 Run the Tiny Tapeout hardening flow from the submission commit. Run precheck on the resulting GDS.
 Pass if the build produces the GDS without errors and all required precheck checks pass for that artifact.
 Record the commit, flow version, and precheck report.
 
-[Local precheck](../reports/precheck/20261205_chg031/README.md) passed all 10 checks on the archived `chg031-final` GDS. This record remains `planned` until the hardening and precheck evidence are tied to the chosen submission commit and its delivered artifact.
+[TASK-135 evidence](../reports/harden/20261207_chg031_ci/README.md): the scripted flow built GDS `6584079d8b1e6c6412fcd4b2bafe45bd36bc7bd7a5d6b15a8acc9024b27cac65` from source commit `9faf831`, whose `src/` and `info.yaml` are identical to `136d108`. All 10 prechecks passed on that exact file with zero DRC markers. Recorded: LibreLane `3.1.0.dev4`, tt-support-tools `53ac72e`, IHP PDK `89d42ee6`, and the [precheck report](../reports/harden/20261207_chg031_ci/ci-precheck-results.xml). This was a local run of the workflow's build script, not a GitHub Actions run.
 
-The [TASK-134 source rebuild](../reports/harden/20261207_chg031_rebuild/README.md) reproduced the accepted routed database, LEF and netlists. Its GDS differs from the prechecked archive only in timestamps. The precheck report has not been reassigned to the new file hash.
+[Local precheck](../reports/precheck/20261205_chg031/README.md) also passed on the earlier archived `chg031-final` GDS.
 
 ### TEST-ACC-006 — Public source release
 - Status: planned
