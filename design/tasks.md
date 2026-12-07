@@ -1099,3 +1099,12 @@ The [comparison report](../reports/submission/20261207_chg031/README.md) records
 Done when: a local script checks the saved input checkpoint and tool version, applies the five recorded load splits before routing, streams out the resulting GDS, and records what matches the accepted archive. Do not change GitHub Actions or overwrite the archive.
 
 The [replay report](../reports/harden/20261207_chg031_replay/README.md) records matching timing, layout and netlists. Only date fields differ in the SPEF and GDS. The command still requires the saved pre-route checkpoint.
+
+### TASK-134 — Rebuild the repaired CHG-031 layout from source
+- Status: done
+- Owner: agent
+- Works on: EVAL-053, TEST-ACC-005, TEST-ACC-010
+- Blocked by: none
+Done when: a local build from the checked `main` source and pinned tools reproduces the original placement and clock-tree views, applies the recorded repairs, and verifies the resulting routed outputs. Stop and record the first mismatch. Do not change GitHub Actions or any accepted layout.
+
+The [rebuild report](../reports/harden/20261207_chg031_rebuild/README.md) records the matching checkpoints, timing, and layout records. The prechecked archive remains the submission candidate.

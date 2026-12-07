@@ -1515,3 +1515,9 @@ Did: Added a [local replay command](../reports/harden/20261207_chg031_replay/REA
 Results: Reroute and stream-out exited 0. The DEF, ODB, netlists and LEF matched byte for byte. Only timestamp fields differed in the SPEF and GDS. Extracted worst setup and hold matched at +0.164674 ns and +0.100439 ns. Added an automatic output comparison and ran it successfully on the saved results.
 AI vs human: Lingga asked to reproduce the fixes locally. OpenCode ran and checked the replay. No RTL, workflow, or accepted archive changed.
 Next: Decide whether to deliver the exact prechecked archive or automate a build using a portable checkpoint. A build from source alone still needs the earlier repair stages.
+
+## 220 · 2026-12-07: Lingga + OpenCode (TASK-134 rebuild from source)
+Did: Started a [fresh CHG-031 bootstrap](../reports/harden/20261207_chg031_rebuild/README.md) from Git-tracked `main` with the original clock period, tools and floorplan. Encoded the earlier repair sequence with guards for each intermediate ODB.
+Results: Both placement checkpoints and all eight repair ODBs matched. Final routing and stream-out exited 0. The DEF, ODB, netlists, LEF and all three timing corners matched the archive. Only date fields differ in the SPEF and GDS. The archive remained a comparison input only; no saved ODB was used to build.
+AI vs human: Lingga asked to continue reproducing the fixes. OpenCode prepared and started the local rebuild. No RTL, workflow or submission artifact changed.
+Next: Choose the delivery path for the verified GDS. The stock GitHub Actions build is unchanged. The existing precheck remains tied to the original GDS hash.

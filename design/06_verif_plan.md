@@ -92,6 +92,8 @@ Record the commit, flow version, and precheck report.
 
 [Local precheck](../reports/precheck/20261205_chg031/README.md) passed all 10 checks on the archived `chg031-final` GDS. This record remains `planned` until the hardening and precheck evidence are tied to the chosen submission commit and its delivered artifact.
 
+The [TASK-134 source rebuild](../reports/harden/20261207_chg031_rebuild/README.md) reproduced the accepted routed database, LEF and netlists. Its GDS differs from the prechecked archive only in timestamps. The precheck report has not been reassigned to the new file hash.
+
 ### TEST-ACC-006 — Public source release
 - Status: planned
 - Level: acceptance
