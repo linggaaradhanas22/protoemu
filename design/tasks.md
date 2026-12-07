@@ -1081,3 +1081,12 @@ The [candidate report](../reports/precheck/20261205_chg031/README.md) records th
 Done when: `main` matches the prechecked candidate's RTL and build metadata, the affected checks are reviewed against fresh RTL runs or matching archived artifacts, and the G6 tag and archived layout are unchanged.
 
 `main` matches `7dd55ca` in `src/` and `info.yaml`. Lint, nine focused RTL tests and the routed timing evidence check passed. The archived views and G6 tag are unchanged. `TEST-ACC-005` remains planned for the submission build.
+
+### TASK-132 — Prepare and compare the submission build from main
+- Status: done
+- Owner: agent
+- Works on: TEST-ACC-005, TEST-ACC-010, TEST-ACC-014
+- Blocked by: none
+Done when: the build is pinned to the selected `main` revision, its GDS and netlist are compared with the prechecked archive, and any different GDS is checked separately. Preserve a local bundle of the verified archive without publishing it.
+
+The [comparison report](../reports/submission/20261207_chg031/README.md) records the checked archive bundle and separate clean-build results. The clean GDS passed precheck but failed setup timing and was not adopted.

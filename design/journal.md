@@ -1503,3 +1503,9 @@ Results: Verilator lint passed. Nine focused Icarus tests and the routed timing 
 AI vs human: Lingga chose to bring the fix onto `main`. OpenCode applied it, rechecked the affected records and preserved the layout and tag.
 Problems: One simulation attempt hit the tool's time limit; the full focused rerun passed. The release build and its precheck evidence remain open.
 Next: Prepare the submission build from `main` and tie the delivered artifact to its hardening, precheck and gate-level evidence.
+
+## 218 · 2026-12-07: Lingga + OpenCode (TASK-132 submission build)
+Did: Built a local ZIP with the `f4753fe` source snapshot and the exact prechecked `chg031-final` views. Started a separate clean build of the same commit with the Tiny Tapeout configuration and LibreLane.
+Results: Verified all 668 bundled files against the manifest and checked the source against `git archive`. The clean build produced a different GDS and netlist, then exited 2. Worst setup was −1.654 ns with 35 violations. All 10 separate prechecks passed on the clean GDS, with zero DRC markers. The [comparison record](../reports/submission/20261207_chg031/README.md) has the exact hashes and results.
+AI vs human: Lingga asked to prepare and compare the submission build. OpenCode packaged the verified inputs and started the separate build. Nothing was pushed, uploaded or adopted.
+Next: Confirm whether Tiny Tapeout accepts the verified archive as a submission artifact. Otherwise, reproduce its physical repairs in the submission flow and reverify the resulting artifact. Do not use the timing-failing clean build.
