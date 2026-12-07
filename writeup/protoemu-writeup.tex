@@ -20,7 +20,7 @@
   {\LARGE \texttt{protoemu}: a programmable protocol engine\par}
   \vspace{7pt}
   {\large Lingga Aradhana Sahadewa\par}
-  {\small Jane Street $\times$ Tiny Tapeout, IHP SG13G2, 8$\times$4 tiles
+  {\small Jane Street $\times$ Tiny Tapeout, IHP SG13CMOS5L, 8$\times$4 tiles
   \quad | \quad December 2026\par}
 \end{center}
 
@@ -292,8 +292,9 @@ UART receive at the external pins.
 
 I have not tested a fabricated chip. The board still needs checks for SPI
 margin, I$^2$C rise and fall times, and the external pull-ups. The gate-level
-replay is one part of acceptance; the remaining checks and Tiny Tapeout
-precheck are still open.
+replay is one part of acceptance. Tiny Tapeout precheck passed on this
+layout and on the artifact rebuilt from the repository source; the board
+checks are still open.
 
 \clearpage
 \section{Programming Protoemu from the RP2350}
@@ -399,11 +400,14 @@ commands. The final replay result is in \texttt{test/gate-acceptance/}.
 These are the starting commands from the repository root:
 \begin{verbatim}
 python3 scripts/check_trace.py --gate G7  # show open acceptance items
-bash scripts/lint.sh                    # RTL lint
-bash scripts/sim.sh                     # RTL simulation
-bash scripts/harden.sh                  # base place-and-route flow
+bash scripts/lint.sh                     # RTL lint
+bash scripts/sim.sh                      # RTL simulation
+bash scripts/build_chg031_artifact.sh tt runs/chg031  # repaired GDS
 \end{verbatim}
-The base flow does not recreate the accepted route on its own. The route
-trials and exact-layout checks are recorded in EVAL-053.
+\verb|build_chg031_artifact.sh| reruns placement, the recorded physical
+repairs and routing, then checks the result against the accepted layout
+hash. The GitHub Actions GDS job runs the same script. The route trials and
+exact-layout checks are recorded in EVAL-053, and the script itself is
+described in \texttt{reports/harden/20261207\_chg031\_ci/}.
 
 \end{document}

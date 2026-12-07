@@ -1528,3 +1528,10 @@ Results: A local rehearsal on `main` `9faf831` rebuilt placement and the clock t
 AI vs human: Lingga asked to wire in the tested flow. OpenCode made the change and ran the rehearsal. Nothing was pushed, tagged or submitted.
 Problems: The stock gate-level smoke test does not complete on the accepted netlist, so the gate-level job runs the suite that was actually verified. The workflow has not run on GitHub.
 Next: Push only when Lingga agrees, then confirm the GitHub Actions run produces the same verified artifact.
+
+## 222 · 2026-12-07: Lingga + OpenCode (TASK-136 acceptance evidence)
+Did: Audited the documentation acceptance checks against the repository and records. Compared the initial commit with the upstream IHP template, checked anonymous repository access, checked the opcode table against the decoder, and reviewed the built write-up.
+Results: Closed `TEST-ACC-001`, `TEST-ACC-011`, `TEST-ACC-012` and `TEST-ACC-015`. Corrected the write-up's process name (it said SG13G2) and its precheck statement, then rebuilt the 6-page PDF with no errors or overfull boxes. G7 fell from 20 to 13 open points. `TEST-ACC-006` and `TEST-ACC-010` stay planned because the public branch is still behind and the workflow has not run.
+AI vs human: Lingga asked to continue with the remaining work. OpenCode ran the audits and edited the write-up. No RTL or layout changed.
+Problems: `TEST-ACC-008` and `TEST-ACC-009` have no example programs or tests yet. The board, deadline, AI-review and freeze checks need Lingga or hardware.
+Next: Write the concurrent UART/SPI example and test, then decide with Lingga whether the SPI and I2C target roles are in scope for the submission.

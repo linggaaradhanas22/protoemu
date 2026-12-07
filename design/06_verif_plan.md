@@ -46,12 +46,16 @@ Pass: all bit periods within ±1.0 %.
 ## Acceptance tests
 
 ### TEST-ACC-001 — IHP process and template
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-RULE-001
 Check the template origin in the submission's history or provenance record.
 Check the hardening report for the process used to produce the submitted GDS.
 Pass if the submission starts from the Tiny Tapeout IHP Verilog template's `main` branch and uses `sg13cmos5l`.
+
+[Evidence](../reports/submission/20261207_chg031/README.md): the initial commit `e740481` contains `src/project.v`, `test/Makefile` and `info.yaml` byte-identical to `TinyTapeout/ttihp-verilog-template` `main` at `3b87b05`. Every recorded build uses LibreLane with PDK `ihp-sg13cmos5l` at revision `89d42ee6`, and `info.yaml` declares `ihp-sg13cmos5l` through the workflows and clock target.
+
+The workflow pin in [TASK-135](../reports/harden/20261207_chg031_ci/README.md) keeps the IHP PDK and the pinned LibreLane image for the delivered GDS.
 
 ### TEST-ACC-002 — Tiny Tapeout tile budget
 - Status: passing
@@ -101,6 +105,8 @@ Record the commit, flow version, and precheck report.
 Clone the submission commit without repository credentials. Check the files against the design file list and license notices.
 Pass if anyone can retrieve all design files from the public repository under the documented open-source terms at submission.
 
+TASK-136 checked anonymous access: `git ls-remote https://github.com/linggaaradhanas22/protoemu.git` succeeded without credentials. The public `main` is still at `57c8b37`, while the local branch is ahead. The check stays planned until the submission commit is pushed and an anonymous clone of it contains the design records and license.
+
 ### TEST-ACC-007 — Submission deadline
 - Status: planned
 - Level: acceptance
@@ -134,19 +140,38 @@ Pass if the baseline controller tests pass and the target cases match the expect
 Check out the candidate submission commit. Resolve any versioned artifacts using the repository's documented retrieval steps.
 Pass if the checkout contains the RTL and test sources, and the repository supplies the final Tiny Tapeout GDS and passing precheck report. Verify that the report refers to the delivered GDS using the artifact hash or recorded build ID. Reuse the build and precheck evidence from `TEST-ACC-005` when it matches the candidate.
 
+The checkout contains the RTL and test sources. The GDS is 32 MB, so it is delivered as the workflow's `tt_submission` artifact rather than committed. The workflow has not run yet, so this check stays planned.
+
 ### TEST-ACC-011 — Architecture and programming documentation
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-DEL-002
 Compare the documentation with the release RTL and toolchain. Check the architecture overview, visible resources, instruction set or equivalent programming model, pin behavior, and loader interface.
 Pass if a reviewer can follow the documented steps to build, load, and run a baseline example with the expected result without undocumented commands or settings.
 
+TASK-136 audit:
+
+- `sw/build.py` produced all eight example images with no undocumented step, and `sw/asm.py` produced the documented UART image with 15 words.
+- The `sw/README.md` opcode table matches the `issue_core.v` localparams for all 28 opcodes.
+- The pin table in the datasheet matches `info.yaml` (checked in `TEST-ACC-003`).
+- The [BLK-HOST](../design/05_microarch/BLK-HOST.md) record documents the command, reply and recovery contract used by the loader.
+- The quick start in the [README](../README.md) and the [datasheet](../docs/info.md) runs the pin-only smoke test, which passed on RTL.
+
+The documented board path is not verified; `TEST-ACC-004` covers the wiring and electrical checks.
+
 ### TEST-ACC-012 — Design and verification write-up
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-DEL-003
 Review `WRITEUP.md` against the architecture decisions, verification plan, and reports. Check that it explains the design choices, how the checks were run, their results and limitations, and any new techniques or flows used.
 Pass if the write-up covers those topics and each claimed verification result points to evidence for the stated revision.
+
+TASK-136 reviewed the built PDF against the records and corrected two stale claims:
+
+- The title block named the wrong process. It said `IHP SG13G2`; the project is built on `ihp-sg13cmos5l`.
+- The limits paragraph said Tiny Tapeout precheck was still open, and the reproduction section described only the base flow. Both now state the passing precheck and the script that rebuilds the repaired GDS.
+
+Checked against the records: the DEC-001 scores, the EVAL-051 and EVAL-053 statements, Table 2's 1.225 mm² footprint, 1.208 mm² core, 0.690 mm² standard-cell area, +0.165 ns setup, +0.100 ns hold, the three DEC-006 fanout items, and the four-case gate-level replay. All match. The rebuilt PDF has 6 pages, no LaTeX errors and no overfull boxes. The AI-use section is `TEST-ACC-013`.
 
 ### TEST-ACC-013 — AI use disclosure
 - Status: planned
@@ -170,11 +195,20 @@ The G6 replay failed during SPI on an unknown pad value. The earlier `chg031c` a
 The [accepted CHG-031 route](evals/EVAL-053-capture-deadline-reset.md#accepted-layout-and-verification) passed UART TX, SPI, I2C and UART RX. The [stored result](../test/gate-acceptance/results.xml) and [input hashes](../test/gate-acceptance/inputs.sha256) apply to `chg031-final`: the logical netlist SHA-256 matches the [layout manifest](evals/EVAL-053/chg031-final-layout.sha256). This pass applies only to the exact archived netlist. If the submission uses a different netlist, rerun the test before carrying this pass forward.
 
 ### TEST-ACC-015 — Traceability audit
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-GOAL-002
 Regenerate `design/trace.md` for the candidate submission. Compare the RTL files and runnable tests with the `BLK` and `TEST` records. Review the traceability explanation in `WRITEUP.md`.
 Pass if every RTL block and each project test has a valid path to an agreed requirement, the checker finds no errors or suspect items, and the write-up shows a real trace from requirement to result.
+
+TASK-136 audit on `main` at `470d049`:
+
+- Every file in `src/` names its `BLK` ID in its header, and every block has at least one unit test.
+- All 32 cocotb test functions carry a `TEST-*` ID in the docstring, and each ID matches the `Run:` field of its record. Three `Run:` names are unimplemented: the `TEST-SYS-000` format example, plus `TEST-ACC-008` and `TEST-ACC-009`, which are still planned.
+- `check_trace.py` reports zero errors and no `suspect` items. Its two warnings are the recorded history of TASK-021 and TASK-023 pointing at the replaced DEC-002.
+- The [write-up](../writeup/protoemu-writeup.tex) describes the V-model, links the records and shows how checks map to results.
+
+The audit is only as strong as the open tests. `TEST-ACC-008`, `TEST-ACC-009` and the board checks are still planned.
 
 ### TEST-ACC-016 — RTL freeze date
 - Status: planned
