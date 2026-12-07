@@ -1496,3 +1496,10 @@ Results: All 10 prechecks passed, with zero KLayout DRC markers. Recorded the re
 AI vs human: Lingga asked to proceed with candidate verification. OpenCode ran the checks and recorded the evidence, without modifying RTL or layout or choosing the submission branch.
 Problems: `main` lacks the capture deadline reset used by the archived GDS. The local pass does not establish `TEST-ACC-005` for a submission build.
 Next: Lingga chooses the submission branch and the way to carry the exact RTL and layout forward. Then complete the release build and remaining acceptance checks.
+
+## 217 · 2026-12-07: Lingga + OpenCode (TASK-131 capture reset on main)
+Did: Applied only the CHG-031 deadline reset to `main`. Verified that `src/` and `info.yaml` match the archived layout's source `7dd55ca` byte for byte. Updated the timing test to check the CHG-031 reports instead of the historical G6 reports.
+Results: Verilator lint passed. Nine focused Icarus tests and the routed timing evidence check passed. OpenROAD reproduced all three timing corners on the saved ODB and SPEF with no constraint diagnostics. The composed reset proof inputs match the prior passing CHG-031 run. All archived layout and precheck input hashes still match, and `g6-verified` did not move.
+AI vs human: Lingga chose to bring the fix onto `main`. OpenCode applied it, rechecked the affected records and preserved the layout and tag.
+Problems: One simulation attempt hit the tool's time limit; the full focused rerun passed. The release build and its precheck evidence remain open.
+Next: Prepare the submission build from `main` and tie the delivered artifact to its hardening, precheck and gate-level evidence.

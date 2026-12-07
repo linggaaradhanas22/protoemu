@@ -41,6 +41,6 @@ Use fixed per-context slots ([EVAL-003](../evals/EVAL-003-g4-timed-io.md)); fixe
 
 The standalone RTL is [`src/timed_capture.v`](../../src/timed_capture.v). It accepts synchronized `pin_sample` from BLK-PADS. Each slot stores `Rt` and reuses the deadline for expiry once the guard opens. BLK-CORE checks the expiry range before it issues a timed guard arm.
 
-The adopted CHG-029 RTL uses slot state to qualify access to stored data. Reset and flush make prior deadlines and results unreachable by clearing the slot state. A new arm writes the fields before they can affect an observation.
+The RTL uses slot state to qualify access to stored data. Reset and flush make prior deadlines and results unreachable by clearing the slot state. A new arm writes the fields before they can affect an observation. [CHG-031](../changes/CHG-031-reset-capture-deadline.md) also clears the deadline registers on `rst_n` so the gate-level reload cone starts from a known value. Flush does not clear the registers themselves.
 
 The unit test checks simultaneous capture, held results, arm and consume ordering, wrap, and timeout priority. It drives synchronized samples directly and stubs the core's fault-to-flush signal.

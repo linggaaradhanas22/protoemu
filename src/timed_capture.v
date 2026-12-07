@@ -95,23 +95,28 @@ module timed_capture (
             end
         end
 
-        // Discarding a slot makes its data unreachable; only the state needs flush.
+        // Reset the deadline so the mapped reload cone starts with known data.
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) deadline <= 0;
+            else if (arming) deadline <= arm_deadline;
+            else if (state == ARMED && !matched && opening)
+                deadline <= deadline + {2'b0, limit, 6'b0};
+        end
+
+        // Discarding a slot makes its other data unreachable.
         always @(posedge clk) begin
             if (arming) begin
                 pin <= capture_pin;
                 mode <= capture_mode;
                 polarity <= capture_polarity;
                 level <= capture_level;
-                deadline <= arm_deadline;
                 limit <= arm_limit;
             end else if (state == ARMED) begin
                 if (matched) begin
                     sampled_bit <= current;
                     expired <= 0;
                     stamp <= cycle;
-                end else if (opening) begin
-                    deadline <= deadline + {2'b0, limit, 6'b0};
-                end else if (timing_out) begin
+                end else if (!opening && timing_out) begin
                     sampled_bit <= 0;
                     expired <= 1;
                     stamp <= cycle;

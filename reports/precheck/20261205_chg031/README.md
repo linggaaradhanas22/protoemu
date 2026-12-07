@@ -2,6 +2,8 @@
 
 This is the archived `electrical.cNW8TR` route from [EVAL-053](../../../design/evals/EVAL-053-capture-deadline-reset.md#accepted-layout-and-verification). Its RTL is `7dd55ca6fe51498eabaf8132c7c27b5e7ae410a1` on `experiment/chg031`. The reviewed `main` revision `794337c` differs in `src/timed_capture.v`: it does not contain the CHG-031 deadline reset. Do not use a build of that `main` revision as evidence for this candidate.
 
+TASK-131 applied the same reset to `main` and verified that `src/` and `info.yaml` match `7dd55ca` byte for byte. The recorded precheck still applies only to the archived GDS below, not to a new build from `main`.
+
 | Artifact | SHA-256 |
 |---|---|
 | GDS | `6ba49bc6084eb53cb0117c9b2bebaeac49378de5aa9bddae532ed3b73419b8b1` |

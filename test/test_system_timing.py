@@ -12,8 +12,8 @@ from pathlib import Path
 import cocotb
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / 'reports' / 'harden' / '20261204_eval051'
-METRICS = ROOT / 'design' / 'evals' / 'EVAL-051' / 'candidate-metrics.json'
+REPORT = ROOT / 'reports' / 'harden' / '20261205_chg031'
+METRICS = REPORT / 'timing-metrics.json'
 STA_CORNERS = {'nom_fast_1p32V_m40C', 'nom_typ_1p20V_25C', 'nom_slow_1p08V_125C'}
 CHECK_SETUP = ('check_setup -verbose -unconstrained_endpoints -multiple_clock '
                '-no_clock -no_input_delay -loops -generated_clocks')

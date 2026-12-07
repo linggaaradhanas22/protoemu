@@ -213,6 +213,8 @@ Baseline history: [EVAL-027](evals/EVAL-027-routed-timing.md) failed at −4.054
 
 TASK-100 corrected the footprint assertion to check the IHP 8×4 die dimensions. The same frozen report clears that check and still fails on −4.786 ns slow-corner setup. The timing requirements and assertions are unchanged.
 
+TASK-131 switched the current timing regression to the [CHG-031 timing evidence](../reports/harden/20261205_chg031/README.md). The unchanged assertions passed on `main` with the hash-verified `chg031-final` evidence: +0.164674 ns worst setup and +0.100439 ns worst hold, with no `check_setup` diagnostics. G6 retains its original EVAL-051 evidence.
+
 ### TEST-SYS-002 — Reset from different prior states
 - Status: passing
 - Level: system
@@ -238,6 +240,8 @@ TASK-094 reran the unchanged RTL: the reset simulation and the composed proof's 
 TASK-100 reran the unchanged proof with a 600 s limit on frozen RTL `1ad975f`. Boolector passed the base case and induction in 186 s. The paired reset simulation also passed. See the [run record](../reports/formal/20261128-frozen-reset/README.md). Rerun both checks on any adopted RTL.
 
 TASK-118 reran the proof and paired simulation on the adopted `c4779f4` RTL. All prerequisites passed. Boolector passed the composed base case and induction in 94 s. See the [adoption rerun](../reports/formal/20261204-eval051-reset/README.md).
+
+TASK-131 reran the paired reset simulation successfully on `main`. Its RTL and formal harness match `7dd55ca`, which [passed the CHG-031 composed proof](evals/EVAL-053/chg031-reset-proof.txt).
 
 ### TEST-SYS-003 — Reload without retained state
 - Status: passing
@@ -394,6 +398,8 @@ Chosen transaction: a PS/2 host-to-device receiver on open-drain pads 6 (clock) 
 RTL evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_post_freeze_protocol` passed. The image was built by `sw/build.py` from `sw/examples/ps2_receive.asm` and loaded through the SPI loader. All three bytes decoded correctly, the odd-parity and stop checks passed, the device drove neither line, and no host service was needed during the frames.
 
 TASK-118 reran the unchanged PS/2 test on adopted RTL `c4779f4`. It passed without changes to the program, protocol fixture or programming model. The original post-freeze demonstration on `1ad975f` remains the evidence that PS/2 did not require an RTL change.
+
+TASK-131 also ran the unchanged PS/2 test on `main` with CHG-031. It passed.
 
 ### TEST-SYS-013 — Non-target program benchmarks
 - Status: passing

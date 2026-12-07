@@ -1072,3 +1072,12 @@ Done when: the docs workflow passes the same IHP PDK as the GDS workflow and the
 Done when: the GDS and netlist match the archived evidence, the source revision is identified, and the Tiny Tapeout precheck result for that artifact is recorded. Do not change the layout or promote it to the release branch.
 
 The [candidate report](../reports/precheck/20261205_chg031/README.md) records the hashes and all 10 passing prechecks. The release commit has not been chosen.
+
+### TASK-131 — Bring the verified capture reset onto main
+- Status: done
+- Owner: agent
+- Works on: CHG-031, BLK-CAPTURE, TEST-ACC-005
+- Blocked by: none
+Done when: `main` matches the prechecked candidate's RTL and build metadata, the affected checks are reviewed against fresh RTL runs or matching archived artifacts, and the G6 tag and archived layout are unchanged.
+
+`main` matches `7dd55ca` in `src/` and `info.yaml`. Lint, nine focused RTL tests and the routed timing evidence check passed. The archived views and G6 tag are unchanged. `TEST-ACC-005` remains planned for the submission build.
