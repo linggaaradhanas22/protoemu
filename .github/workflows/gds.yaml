@@ -7,16 +7,79 @@ on:
 jobs:
   gds:
     runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PDK_ROOT: /home/runner/pdk
+      PDK: ihp-sg13cmos5l
     steps:
       - name: checkout repo
         uses: actions/checkout@v6
         with:
           submodules: recursive
 
-      - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttihp27a
+      - name: Check out pinned Tiny Tapeout tools
+        uses: actions/checkout@v6
         with:
-          pdk: ihp-sg13cmos5l # or ihp-sg13g2
+          repository: TinyTapeout/tt-support-tools
+          ref: 53ac72e47ea11d042505263ca35e0a7683d12a86
+          path: tt
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Tiny Tapeout tool dependencies
+        run: python -m pip install -r tt/requirements.txt
+
+      - name: Install pinned IHP PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+          pdk_root: /home/runner/pdk
+
+      - name: Pull pinned LibreLane image
+        run: |
+          docker pull ghcr.io/librelane/librelane@sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469
+          docker tag ghcr.io/librelane/librelane@sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469 ghcr.io/librelane/librelane:3.1.0.dev4
+
+      - name: Build and verify repaired CHG-031 GDS
+        env:
+          BUILD_DIR: ${{ runner.temp }}/protoemu-build
+        run: |
+          mkdir -p runs
+          bash scripts/build_chg031_artifact.sh tt runs/ci-chg031
+          mv runs/ci-chg031/tt_submission tt_submission
+
+      - name: Publish checked Tiny Tapeout artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: tt_submission
+          if-no-files-found: error
+          path: |
+            src/
+            docs/
+            tt_submission/*
+            info.yaml
+            LICENSE
+
+      - name: Publish preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: gds_render
+          if-no-files-found: error
+          path: runs/ci-chg031/gds_render.png
+
+      - name: Publish build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: GDS_logs
+          path: |
+            runs/ci-chg031/*.log
+            ${{ runner.temp }}/protoemu-build/chg031/**/*.log
 
   precheck:
     needs: gds
@@ -28,17 +91,64 @@ jobs:
   gl_test:
     needs: gds
     runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PDK_ROOT: /home/runner/pdk
+      PDK: ihp-sg13cmos5l
     steps:
       - name: checkout repo
         uses: actions/checkout@v6
         with:
           submodules: recursive
 
-      - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+      - name: Download checked submission
+        uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          path: artifact
+
+      - name: Install pinned IHP PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+          pdk_root: /home/runner/pdk
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Python packages
+        run: python -m pip install -r test/requirements.txt
+
+      - name: Install Icarus Verilog 13
+        run: |
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+
+      - name: Run verified gate-level acceptance suite
+        run: |
+          bash scripts/gl_acceptance.sh artifact/tt_submission/*.v "$GITHUB_WORKSPACE/test/gate-acceptance-ci.xml"
+
+      - name: Test summary
+        if: always()
+        uses: test-summary/action@v2.6
+        with:
+          paths: test/gate-acceptance-ci.xml
+
+      - name: Upload gate-level results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gatelevel_test_results
+          path: |
+            test/gate-acceptance-ci.xml
+            runs/gl-acceptance.*/model-bindings.txt
 
   viewer:
-    needs: gds
+    needs: [gds, precheck, gl_test]
     runs-on: ubuntu-24.04
     permissions:
       pages: write # to deploy to Pages

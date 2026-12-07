@@ -16,7 +16,8 @@ pdk_root=$(realpath -e "$PDK_ROOT/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aa
 image=ghcr.io/librelane/librelane:3.1.0.dev4
 top=tt_um_linggaaradhanas22_protoemu
 lib="$pdk_root/$PDK/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
-git diff --exit-code 7dd55ca HEAD -- src info.yaml
+test "$(git rev-parse HEAD:src)" = 6cf47d44a8a418a4fd8bb5b165bc922309edc5bd
+test "$(git rev-parse HEAD:info.yaml)" = 17713b6f65abeebb42d0d5ef85f0cfe4b98cc45a
 git diff --exit-code HEAD -- src info.yaml
 for source in "$PROTOEMU_ROOT"/src/*.v; do cmp "$source" "$build/src/${source##*/}"; done
 cmp info.yaml "$build/info.yaml"
@@ -94,7 +95,7 @@ timeout --kill-after=15s 90m "${docker_args[@]}" --workdir "$final_dir" "$image"
     --pdk-root "$pdk_root" --manual-pdk -p "$PDK" --condensed -j 8 \
     --run-tag chg031-electrical --force-run-dir "$final_dir/run" --with-initial-state "$final_dir/state.json" \
     --from OpenROAD.GlobalRouting --to OpenROAD.STAPostPNR -c CLOCK_PERIOD=16.6666 \
-    -c DRT_ANTENNA_REPAIR_ITERS=6 -c GRT_ANTENNA_REPAIR_JUMPER_ONLY=True \
+    -c DRT_ANTENNA_REPAIR_ITERS=6 -c GRT_ANTENNA_REPAIR_JUMPER_ONLY=True -c OPENROAD_THREADS=16 \
     "$build/src/config_merged.json" > "$out/route.log" 2>&1 || rc=$?
 printf '%s\n' "$rc" > "$final_dir/exit-status"
 tail -n 18 "$out/route.log"
@@ -104,4 +105,5 @@ routed="$final_dir/run/final"
 (cd "$routed" && sha256sum def/*.def odb/*.odb nl/*.nl.v pnl/*.pnl.v spef/*/*.spef) > "$out/layout.sha256"
 bash "$eval_dir/physical.sh" stream "$final_dir/run" "$build" "$out/layout.sha256" | tee "$out/stream.log"
 stream=$(sed -n 's/^CHG-031 stream: //p' "$out/stream.log")
-bash "$PROTOEMU_ROOT/scripts/replay_chg031.sh" --verify "$routed" "$stream/final" | tee "$out/verification.log"
+python3 "$PROTOEMU_ROOT/scripts/verify_chg031_build.py" "$routed" "$stream/final" | tee "$out/verification.log"
+printf 'Verified route: %s\nVerified stream-out: %s\n' "$routed" "$stream/final"

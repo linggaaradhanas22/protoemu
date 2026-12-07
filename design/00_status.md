@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-07 (TASK-134 rebuilt the repaired CHG-031 layout from source; G7 still open)
+**Last updated:** 2026-12-07 (TASK-135 repaired-build CI change rehearsed locally; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The G6 EVAL-051 evidence remains on `g6-verified`. `main` now matches the RTL and build metadata used for the prechecked CHG-031 layout. The nine focused RTL tests and the [CHG-031 timing evidence check](../reports/harden/20261205_chg031/README.md) passed.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Choose how the submission will deliver the verified GDS (`TEST-ACC-005`, `TEST-ACC-010`). The [local CHG-031 rebuild from source](../reports/harden/20261207_chg031_rebuild/README.md) reproduced the layout and timing; the GDS differs from the prechecked archive only in timestamps. GitHub Actions still uses the stock build.
+1. Finish the [repaired-build CI change](../reports/harden/20261207_chg031_ci/README.md): record the rehearsal artifact and its precheck, then run the workflow on GitHub (`TEST-ACC-005`, `TEST-ACC-010`). The stock build no longer feeds the submission jobs.
 2. Record the remaining evidence against the [acceptance criteria](06_verif_plan.md#acceptance-tests). After the tile-budget and port-interface checks passed, G7 has 13 planned acceptance tests and 9 unverified Must requirements.
 3. Keep the G6 layout untouched. Leave CHG-030 and USB exploration paused during submission checks.
 
@@ -51,7 +51,7 @@ Keep local experiment worktrees under `runs/worktrees/` inside this repo, not be
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **Submission path:** The local workflow reproduces the repaired design from `main` without a saved checkpoint. Choose whether to keep the original prechecked GDS for delivery or integrate the repaired build into GitHub Actions and verify its artifact. No submission has been published.
+- **Submission path:** GitHub Actions now builds the repaired design from `main` and hands that artifact to precheck and the gate-level suite. The local rehearsal passed and the artifact is packaged. Review the change and decide when to push, since the first push will run the new workflow. No submission has been published.
 - **Low-speed USB:** [EVAL-054](evals/EVAL-054-usb-low-speed.md) passed one fixed SETUP/DATA0 handshake at nominal speed on unchanged RTL. It missed both tested ±1% host bit-period offsets. This is not USB acceptance or board evidence.
 - **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; the board wiring and electrical checks remain open.
 

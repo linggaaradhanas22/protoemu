@@ -15,7 +15,8 @@ tools_rev=$(git -C "$tools" rev-parse --verify '53ac72e^{commit}')
 pdk_root=$(realpath -e "$PDK_ROOT/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008")
 image=ghcr.io/librelane/librelane:3.1.0.dev4
 top=tt_um_linggaaradhanas22_protoemu
-git diff --exit-code 7dd55ca "$rev" -- src info.yaml
+test "$(git rev-parse "$rev:src")" = 6cf47d44a8a418a4fd8bb5b165bc922309edc5bd
+test "$(git rev-parse "$rev:info.yaml")" = 17713b6f65abeebb42d0d5ef85f0cfe4b98cc45a
 test "$PDK" = ihp-sg13cmos5l
 test "$(docker image inspect "$image" --format '{{.Id}}')" = \
     sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469
@@ -45,7 +46,7 @@ run() {
     local log=$1
     shift
     if timeout --kill-after=15s 70m "${docker_args[@]}" "${flow[@]}" "$@" \
-        -c CLOCK_PERIOD=16.6666 "$build/src/config_merged.json" > "$log" 2>&1; then
+        -c CLOCK_PERIOD=16.6666 -c OPENROAD_THREADS=16 "$build/src/config_merged.json" > "$log" 2>&1; then
         tail -n 12 "$log"
     else
         local rc=$?
