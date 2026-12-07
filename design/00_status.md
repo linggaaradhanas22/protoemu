@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-07 (TASK-136 documentation acceptance evidence recorded; G7 still open)
+**Last updated:** 2026-12-07 (TASK-137 push; TASK-138 concurrent UART/SPI passed; GDS CI preflight being fixed)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The G6 EVAL-051 evidence remains on `g6-verified`. `main` now matches the RTL and build metadata used for the prechecked CHG-031 layout. The nine focused RTL tests and the [CHG-031 timing evidence check](../reports/harden/20261205_chg031/README.md) passed.
@@ -38,8 +38,8 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Push and confirm the [repaired-build CI](../reports/harden/20261207_chg031_ci/README.md) artifact, then close `TEST-ACC-006` and `TEST-ACC-010` against the pushed commit.
-2. Write the two missing acceptance tests, `TEST-ACC-008` (concurrent UART and SPI) and `TEST-ACC-009` (SPI and I2C target roles). Both need new example programs and cocotb tests.
+1. Fix and re-run the GDS job (`TASK-139`), then close `TEST-ACC-010` on its published artifact.
+2. `TEST-ACC-009` (SPI and I2C target roles) still needs new example programs and tests. Decide whether it is in scope.
 3. Lingga reviews the AI-use section (`TEST-ACC-013`) and records the RTL freeze (`TEST-ACC-016`). The board checks (`TEST-ACC-004`) and the submission deadline (`TEST-ACC-007`) need hardware and the organizer's confirmation.
 4. Keep the G6 layout untouched. Leave CHG-030 and USB exploration paused during submission checks.
 

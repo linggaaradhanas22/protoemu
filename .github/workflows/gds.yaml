@@ -8,6 +8,9 @@ jobs:
   gds:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
+    permissions:
+      contents: read
+      statuses: write
     env:
       PDK_ROOT: /home/runner/pdk
       PDK: ihp-sg13cmos5l
@@ -48,9 +51,23 @@ jobs:
       - name: Build and verify repaired CHG-031 GDS
         env:
           BUILD_DIR: ${{ runner.temp }}/protoemu-build
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p runs
-          bash scripts/build_chg031_artifact.sh tt runs/ci-chg031
+          echo "BUILD_DIR=$BUILD_DIR"
+          mkdir -p "$BUILD_DIR" runs
+          set +e
+          bash scripts/build_chg031_artifact.sh tt runs/ci-chg031 > build.out 2>&1
+          rc=$?
+          set -e
+          tail -n 12 build.out
+          if [ "$rc" -ne 0 ]; then
+            msg=$(grep -v '^$' build.out | tail -n 1 | cut -c1-120)
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+              -f state=failure -f context=chg031-build -f description="$msg" > /dev/null || true
+            exit "$rc"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=success -f context=chg031-build -f description="Repaired GDS built and verified" > /dev/null || true
           mv runs/ci-chg031/tt_submission tt_submission
 
       - name: Publish checked Tiny Tapeout artifact

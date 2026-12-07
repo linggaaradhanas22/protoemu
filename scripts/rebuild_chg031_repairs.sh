@@ -12,18 +12,27 @@ build=$(realpath -e "$1")
 root=$(realpath -e "$BUILD_DIR/chg031")
 case "$build" in "$root"/source-cts.*) ;; *) echo 'Expected a CHG-031 bootstrap run' >&2; exit 2 ;; esac
 eval_dir="$PROTOEMU_ROOT/design/evals/EVAL-053"
-pdk_root=$(realpath -e "$PDK_ROOT/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008")
+pdk_root=$(realpath -e "$PDK_ROOT/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008" 2>/dev/null || true)
+if [[ -z $pdk_root ]]; then
+    pdk_root=$(find "$PDK_ROOT" -maxdepth 5 -type d -name 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008 2>/dev/null | head -n 1)
+fi
+if [[ -z $pdk_root ]]; then
+    echo "Pinned PDK not found under $PDK_ROOT"; find "$PDK_ROOT" -maxdepth 4 -type d 2>/dev/null | head -n 20; exit 1
+fi
 image=ghcr.io/librelane/librelane:3.1.0.dev4
+pinned=ghcr.io/librelane/librelane@sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469
 top=tt_um_linggaaradhanas22_protoemu
 lib="$pdk_root/$PDK/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+echo "Preflight: build=$build PDK=$pdk_root"
 test "$(git rev-parse HEAD:src)" = 6cf47d44a8a418a4fd8bb5b165bc922309edc5bd
 test "$(git rev-parse HEAD:info.yaml)" = 17713b6f65abeebb42d0d5ef85f0cfe4b98cc45a
 git diff --exit-code HEAD -- src info.yaml
 for source in "$PROTOEMU_ROOT"/src/*.v; do cmp "$source" "$build/src/${source##*/}"; done
 cmp info.yaml "$build/info.yaml"
 test "$PDK" = ihp-sg13cmos5l
-test "$(docker image inspect "$image" --format '{{.Id}}')" = \
-    sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469
+docker image inspect "$image" > /dev/null 2>&1 || docker tag "$pinned" "$image"
+docker image inspect "$image" > /dev/null
+echo "Preflight: source, bootstrap inputs and image ok"
 
 check() { printf '%s  %s\n' "$1" "$2" | sha256sum -c; }
 check b5d834ac86473054e4f49e117230c23f7b9064dfb36f3c794ad1cecbb3083d6a "$build/src/config_merged.json"

@@ -9,10 +9,12 @@ if [[ $# != 2 ]]; then
 fi
 tools=$(realpath -e "$1")
 rev=$(git rev-parse HEAD)
+echo "Preflight: repo=$PROTOEMU_ROOT rev=$rev tools=$tools output=$2"
 test "$(git -C "$tools" rev-parse HEAD)" = 53ac72e47ea11d042505263ca35e0a7683d12a86
 test ! -e "$2"
 mkdir "$2"
 out=$(realpath -e "$2")
+echo "Preflight ok: out=$out"
 bash scripts/bootstrap_chg031.sh "$rev" "$tools" | tee "$out/bootstrap.log"
 build=$(sed -n 's/^Bootstrap run: //p' "$out/bootstrap.log")
 bash scripts/rebuild_chg031_repairs.sh "$build" | tee "$out/repairs.log"

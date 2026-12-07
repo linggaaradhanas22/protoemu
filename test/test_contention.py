@@ -239,6 +239,33 @@ async def overlap(host, epoch, phase, tx):
     return rtl.metrics()
 
 
+@cocotb.test()
+async def test_concurrent_uart_spi(dut):
+    """TEST-ACC-008: UART RX and two mode-0 SPI exchanges run concurrently at 60 MHz."""
+    host = PinHost(dut, half=4, guard=5)
+    profile = overlap_image(0)
+    period = Fraction(3125, 6)
+
+    def make_bus():
+        pins = {pin: int(pin in ('cs', 'uart_rx')) for pin in PIN_ORDERS['overlap']}
+        bus = Pins(pins, peer=SPIPeer(0, 30))
+        uart_stimulus(bus, Fraction(28), period, OVERLAP_RX)
+        return bus
+
+    rtl, (uart, spi) = await check_protocol(host, profile.programs[0], profile.entries, (0, 0x0b),
+                                            ((), (SPI_WORD, SPI_WORD)), make_bus, 0, 20_000)
+    errors, margin, spans = spi_check(rtl.bus, words_to_bytes(spi), 0, 30, [360, 5550],
+                                      transmit=words_to_bytes((SPI_WORD, SPI_WORD)))
+    uart_errors, _ = uart_rx_check(SimpleNamespace(samples=rtl.samples, report={'uart_rx': uart}),
+                                   OVERLAP_RX, Fraction(28), period)
+    assert not errors and not uart_errors, errors + uart_errors
+    assert len(spans) == 2
+    assert all(any(a < t < b for t, pin, _ in rtl.bus.edges if pin == 'uart_rx') for a, b in spans)
+    assert margin is not None and margin[0] >= 0
+    dut._log.info('UART RX %d bytes with %d SPI exchanges, minimum SPI margin %s clocks',
+                  len(OVERLAP_RX), len(spans), margin[0])
+
+
 async def stretched(host, epoch):
     case = I2CCase('combined', True, 600)
     i2c = i2c_program(True, case.variant)

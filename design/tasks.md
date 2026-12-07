@@ -1126,3 +1126,28 @@ The [CI report](../reports/harden/20261207_chg031_ci/README.md) records the rehe
 Done when: each check that can be evidenced from the repository is recorded against its criteria, and the checks that need a board, a push, or Lingga's review stay planned with the missing step named. Do not pass a check from assumption.
 
 `TEST-ACC-001`, `TEST-ACC-011`, `TEST-ACC-012` and `TEST-ACC-015` passed. The write-up's process name and precheck statement were corrected and the PDF rebuilt. `TEST-ACC-006` and `TEST-ACC-010` stay planned pending a push and a workflow run.
+
+### TASK-137 — Push the repository and start the CI checks
+- Status: done
+- Owner: agent
+- Works on: TEST-ACC-006, TEST-ACC-010
+- Blocked by: none
+Done when: the reviewed commits are on `origin/main`, the workflows start, and the public repository serves the design files. Do not force-push or delete tags.
+
+`main` was pushed at `f732d76`. Anonymous clone and the docs workflow passed. The GDS job failed immediately in its build step; the fix and re-run are tracked in TASK-138.
+
+### TASK-138 — Add the concurrent UART/SPI acceptance test
+- Status: done
+- Owner: agent
+- Works on: TEST-ACC-008, REQ-PROTO-004
+- Blocked by: none
+Done when: a dedicated cocotb test runs UART receive and two SPI exchanges concurrently on one image and checks data, timing and overlap.
+
+`test_concurrent_uart_spi` passed: three UART bytes and two 16-bit SPI exchanges, minimum SPI margin 1 clock. `TEST-ACC-008` is passing.
+
+### TASK-139 — Fix the GDS job's immediate build failure
+- Status: doing
+- Owner: agent
+- Works on: TEST-ACC-005, TEST-ACC-010
+- Blocked by: none
+Done when: the build step gets past its preflight in CI, or the failing line is identified from a recorded log. Do not weaken a check to make the job green.

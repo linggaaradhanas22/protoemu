@@ -99,13 +99,13 @@ Record the commit, flow version, and precheck report.
 [Local precheck](../reports/precheck/20261205_chg031/README.md) also passed on the earlier archived `chg031-final` GDS.
 
 ### TEST-ACC-006 — Public source release
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-RULE-009
 Clone the submission commit without repository credentials. Check the files against the design file list and license notices.
 Pass if anyone can retrieve all design files from the public repository under the documented open-source terms at submission.
 
-TASK-136 checked anonymous access: `git ls-remote https://github.com/linggaaradhanas22/protoemu.git` succeeded without credentials. The public `main` is still at `57c8b37`, while the local branch is ahead. The check stays planned until the submission commit is pushed and an anonymous clone of it contains the design records and license.
+TASK-137 verified anonymously: `git clone --depth 1 https://github.com/linggaaradhanas22/protoemu.git` succeeded without credentials at `f732d76`. The clone contains the RTL, cocotb tests, design records, write-up, datasheet source, `LICENSE`, and the precheck report. The repository is public and the [license](../LICENSE) is the template's Apache-2.0 text.
 
 ### TEST-ACC-007 — Submission deadline
 - Status: planned
@@ -115,12 +115,14 @@ Check the organizer's submission confirmation for the complete entry.
 Pass if the recorded submission time meets the organizer's cutoff for January 18, 2027.
 
 ### TEST-ACC-008 — Concurrent UART and SPI
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-PROTO-004
 - Run: test_concurrent_uart_spi
 On one loaded configuration at 60 MHz, receive consecutive UART frames at 115200 baud while the chip runs two-byte mode-0 SPI exchanges at 1 MHz. Use independent UART and SPI fixtures on distinct pins. Place at least two complete SPI exchanges within the UART stream, each overlapping a UART data-bit transition.
 Pass if the UART receives the full byte sequence exactly once and in order, both SPI directions exchange the expected bytes, and the SPI timing and UART stimulus remain within their baseline limits. Do not pause a protocol or reload the chip to switch between them.
+
+TASK-138 evidence: `bash scripts/sim.sh COCOTB_TEST_FILTER=test_concurrent_uart_spi` passed in 570.7 µs of simulated time. One image ran UART receive on pad 6 at 115200 baud and two 16-bit SPI mode-0 exchanges on pads 0–3 at 1 MHz, with no reload between them. The UART checker accepted all three bytes exactly once in order, the SPI checker matched both directions, and the minimum SPI half-period margin was 1 clock. Both SPI exchanges overlapped UART data-bit transitions.
 
 ### TEST-ACC-009 — Controller and target roles
 - Status: planned

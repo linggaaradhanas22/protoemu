@@ -1535,3 +1535,16 @@ Results: Closed `TEST-ACC-001`, `TEST-ACC-011`, `TEST-ACC-012` and `TEST-ACC-015
 AI vs human: Lingga asked to continue with the remaining work. OpenCode ran the audits and edited the write-up. No RTL or layout changed.
 Problems: `TEST-ACC-008` and `TEST-ACC-009` have no example programs or tests yet. The board, deadline, AI-review and freeze checks need Lingga or hardware.
 Next: Write the concurrent UART/SPI example and test, then decide with Lingga whether the SPI and I2C target roles are in scope for the submission.
+
+## 223 · 2026-12-07: Lingga + OpenCode (TASK-137 push)
+Did: Pushed `main` from `57c8b37` to `f732d76` and checked the public repository and the started workflows.
+Results: The anonymous clone at `f732d76` contains the RTL, tests, design records, write-up, license and precheck report, so `TEST-ACC-006` passed. The docs workflow passed. The GDS job failed immediately in its build step, before the first script output; `TEST-ACC-010` stays open.
+AI vs human: Lingga asked to push. OpenCode pushed and monitored the runs.
+Problems: The GDS build step failed at 13:43:59 with no elapsed time, so it stopped at a preflight check. The most likely cause is the Docker image-ID equality check, which depends on how Docker reports a digest-pulled image. The PDK path is the next suspect.
+Next: Re-run with the preflight made layout-independent and the image check replaced by presence plus a digest fallback.
+
+## 224 · 2026-12-07: Lingga + OpenCode (TASK-138 concurrent UART and SPI)
+Did: Added `test_concurrent_uart_spi` to `test/test_contention.py`. It runs one image with UART receive at 115200 baud and two 16-bit SPI mode-0 exchanges at 1 MHz.
+Results: The test passed in 570.7 µs of simulated time. Three UART bytes were received once in order, both SPI directions matched, the minimum SPI margin was 1 clock, and both exchanges overlapped UART data-bit transitions. `TEST-ACC-008` is passing.
+AI vs human: Lingga asked to continue with the remaining checks. OpenCode wrote the test and registered the result.
+Next: Fix the GDS job preflight and re-run.

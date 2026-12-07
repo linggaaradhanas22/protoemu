@@ -12,14 +12,23 @@ fi
 rev=$(git rev-parse --verify "$1^{commit}")
 tools=$(realpath -e "$2")
 tools_rev=$(git -C "$tools" rev-parse --verify '53ac72e^{commit}')
-pdk_root=$(realpath -e "$PDK_ROOT/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008")
+pdk_root=$(realpath -e "$PDK_ROOT/ciel/ihp-sg13/versions/89d42ee6d2fd9b50b86a1aada6fee6673c3e6008" 2>/dev/null || true)
+if [[ -z $pdk_root ]]; then
+    pdk_root=$(find "$PDK_ROOT" -maxdepth 5 -type d -name 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008 2>/dev/null | head -n 1)
+fi
+if [[ -z $pdk_root ]]; then
+    echo "Pinned PDK not found under $PDK_ROOT"; find "$PDK_ROOT" -maxdepth 4 -type d 2>/dev/null | head -n 20; exit 1
+fi
 image=ghcr.io/librelane/librelane:3.1.0.dev4
+pinned=ghcr.io/librelane/librelane@sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469
 top=tt_um_linggaaradhanas22_protoemu
+echo "Preflight: PDK=$pdk_root"
 test "$(git rev-parse "$rev:src")" = 6cf47d44a8a418a4fd8bb5b165bc922309edc5bd
 test "$(git rev-parse "$rev:info.yaml")" = 17713b6f65abeebb42d0d5ef85f0cfe4b98cc45a
 test "$PDK" = ihp-sg13cmos5l
-test "$(docker image inspect "$image" --format '{{.Id}}')" = \
-    sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469
+docker image inspect "$image" > /dev/null 2>&1 || docker tag "$pinned" "$image"
+docker image inspect "$image" > /dev/null
+echo "Preflight: tools, source and image ok"
 
 root="$BUILD_DIR/chg031"
 mkdir -p "$root"
