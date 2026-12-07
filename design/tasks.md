@@ -1063,3 +1063,12 @@ Done when: the root README links the standard template paths, the datasheet desc
 - Works on: REQ-DEL-002
 - Blocked by: none
 Done when: the docs workflow passes the same IHP PDK as the GDS workflow and the Tiny Tapeout datasheet builds and is checked locally.
+
+### TASK-130 — Verify the archived G7 candidate and run precheck
+- Status: done
+- Owner: agent
+- Works on: TEST-ACC-002, TEST-ACC-003, TEST-ACC-005, TEST-ACC-010, TEST-ACC-014, CHG-031
+- Blocked by: none
+Done when: the GDS and netlist match the archived evidence, the source revision is identified, and the Tiny Tapeout precheck result for that artifact is recorded. Do not change the layout or promote it to the release branch.
+
+The [candidate report](../reports/precheck/20261205_chg031/README.md) records the hashes and all 10 passing prechecks. The release commit has not been chosen.

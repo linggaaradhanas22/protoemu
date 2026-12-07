@@ -1489,3 +1489,10 @@ Did: Set the Tiny Tapeout docs workflow to `ihp-sg13cmos5l`, matching the GDS wo
 Results: The docs check and PDF build passed. Inspected both pages, including the UART instructions and generated pinout, and verified the repository link targets in the PDF. The generated file is local at `runs/task129-datasheet/datasheet.pdf`.
 AI vs human: Lingga approved setting the workflow PDK. OpenCode made the change and checked the datasheet. No RTL, layout or gate status changed.
 Next: Continue G7 acceptance evidence review. GitHub Actions has not run for this change.
+
+## 216 · 2026-12-07: Lingga + OpenCode (TASK-130 candidate precheck)
+Did: Matched `chg031-final` against the archived layout and gate-level replay hashes, compared the wrapper and pinout against the template, and ran Tiny Tapeout precheck on that exact GDS on December 5.
+Results: All 10 prechecks passed, with zero KLayout DRC markers. Recorded the results and hashes in the [candidate report](../reports/precheck/20261205_chg031/README.md). Set `TEST-ACC-002` and `TEST-ACC-003` to passing and corrected the stale candidate note in `TEST-ACC-014`. G7 remains open.
+AI vs human: Lingga asked to proceed with candidate verification. OpenCode ran the checks and recorded the evidence, without modifying RTL or layout or choosing the submission branch.
+Problems: `main` lacks the capture deadline reset used by the archived GDS. The local pass does not establish `TEST-ACC-005` for a submission build.
+Next: Lingga chooses the submission branch and the way to carry the exact RTL and layout forward. Then complete the release build and remaining acceptance checks.

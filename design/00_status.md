@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-05 (TASK-129 IHP datasheet build verified locally; G7 still open)
+**Last updated:** 2026-12-07 (TASK-130 archived CHG-031 candidate passed local precheck; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The adopted EVAL-051 layout passes `TEST-SYS-001`. The regression accounts for 30 passing checks: 28 fresh canonical passes and two preserved Verilator passes on the identical RTL. The reset proof and paired simulation also passed. See the [canonical evidence](../reports/harden/20261204_eval051/README.md).
@@ -38,9 +38,9 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Check the pass criteria and record the evidence for `TEST-ACC-001` through `TEST-ACC-013`, `TEST-ACC-015`, and `TEST-ACC-016` in [the verification plan](06_verif_plan.md#acceptance-tests). Mark a test passing only when its evidence meets the criteria. G7 still lists 26 open points: those 15 tests and 11 Must requirements.
-2. Keep the G6 layout untouched, and keep [CHG-030](evals/EVAL-048-predecoded-program-read.md) stopped.
-3. If continuing USB, try edge resynchronization and a second valid payload as an exploration. Do not change the tapeout RTL.
+1. Choose the submission commit and tie its hardening output to a precheck report for the exact GDS (`TEST-ACC-005`, `TEST-ACC-010`). All 10 local prechecks passed on [the archived `chg031-final` candidate](../reports/precheck/20261205_chg031/README.md). Do not substitute a `main` build: `main` lacks the CHG-031 capture reset.
+2. Record the remaining evidence against the [acceptance criteria](06_verif_plan.md#acceptance-tests). After the tile-budget and port-interface checks passed, G7 has 13 planned acceptance tests and 9 unverified Must requirements.
+3. Keep the G6 layout untouched. Leave CHG-030 and USB exploration paused during submission checks.
 
 The [write-up](../WRITEUP.md) includes the project V-model, an RP2350 loading example and a KLayout view of the accepted CHG-031 GDS.
 The [repository overview](../README.md) links the [Tiny Tapeout datasheet source](../docs/info.md) and the [design records index](README.md).
@@ -51,8 +51,9 @@ Keep local experiment worktrees under `runs/worktrees/` inside this repo, not be
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
+- **Submission source:** The passing `chg031-final` layout was built from `7dd55ca` on `experiment/chg031`, not `main`. Decide whether to bring the capture reset onto `main` or carry the candidate forward on a dedicated release branch. In either case, document how the delivered GDS was built from the release RTL.
 - **Low-speed USB:** [EVAL-054](evals/EVAL-054-usb-low-speed.md) passed one fixed SETUP/DATA0 handshake at nominal speed on unchanged RTL. It missed both tested ±1% host bit-period offsets. This is not USB acceptance or board evidence.
-- **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; board bring-up and precheck remain open.
+- **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; the board wiring and electrical checks remain open.
 
 ## Earlier approved changes by ID
 

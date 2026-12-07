@@ -54,21 +54,25 @@ Check the hardening report for the process used to produce the submitted GDS.
 Pass if the submission starts from the Tiny Tapeout IHP Verilog template's `main` branch and uses `sg13cmos5l`.
 
 ### TEST-ACC-002 — Tiny Tapeout tile budget
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-RULE-002
 Check `project.tiles` in `info.yaml` and compare the final GDS boundary with the flow's assigned slot.
 Pass if the setting is `8x4` and the final layout, including any SRAM macros, fits that slot.
 If the design uses SRAM macros, also check that the layout with the macros passes precheck.
 
+[TASK-130 evidence](../reports/precheck/20261205_chg031/README.md): `info.yaml` sets `8x4`, and Tiny Tapeout's boundary check matched the exact `chg031-final` GDS to the IHP slot DEF. The boundary is 1,724.16 × 710.64 µm; there are no SRAM macros. Recheck if the GDS changes.
+
 ### TEST-ACC-003 — Tiny Tapeout port interface
-- Status: planned
+- Status: passing
 - Level: acceptance
 - Verifies: REQ-RULE-003
 Compare the top-level RTL ports and documented pinout with the Tiny Tapeout template.
 Pass if the project uses only the 8 dedicated inputs, 8 dedicated outputs, 8 bidirectional pads, `clk`, and `rst_n`.
 At the RTL boundary, check the directions and widths of `ui_in`, `uo_out`, `uio_in`, `uio_out`, and `uio_oe`.
 Check that `ena` is the standard wrapper input and that the project uses no analog pads.
+
+TASK-130 compared candidate RTL `7dd55ca` and `main` `794337c` against the original template wrapper (`e740481`). Port names, widths, and directions match. Checked all 24 digital pin labels against `info.yaml`, the datasheet, and the pad adapter. No analog pins are declared or exposed.
 
 ### TEST-ACC-004 — Demo board I/O and Pmod parts
 - Status: planned
@@ -85,6 +89,8 @@ Pass if each connection works with the board's 3.3 V I/O and the docs list all e
 Run the Tiny Tapeout hardening flow from the submission commit. Run precheck on the resulting GDS.
 Pass if the build produces the GDS without errors and all required precheck checks pass for that artifact.
 Record the commit, flow version, and precheck report.
+
+[Local precheck](../reports/precheck/20261205_chg031/README.md) passed all 10 checks on the archived `chg031-final` GDS. This record remains `planned` until the hardening and precheck evidence are tied to the chosen submission commit and its delivered artifact.
 
 ### TEST-ACC-006 — Public source release
 - Status: planned
@@ -157,7 +163,9 @@ Pass if every required case runs and passes on the final netlist, with no skippe
 
 `test/test_gate_acceptance.py` drives only external pins, so it runs on a netlist without hierarchical probes. It builds the released images with `sw/build.py` and loads each one through the real loader at 1 MHz. It checks a power-up reset, a reset with a pad held at `DONE`, and a reload between images. The module is outside the default RTL module list.
 
-The G6 replay failed during SPI on an unknown pad value. The earlier `chg031c` replay passed on a netlist that misses setup timing. The [89-buffer CHG-031 replay](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) passed all cases on its exact candidate netlist. That candidate still has electrical violations. No submission netlist has passed this check.
+The G6 replay failed during SPI on an unknown pad value. The earlier `chg031c` and [89-buffer](evals/EVAL-053-capture-deadline-reset.md#extracted-89-buffer-route) replays are diagnostic only.
+
+The [accepted CHG-031 route](evals/EVAL-053-capture-deadline-reset.md#accepted-layout-and-verification) passed UART TX, SPI, I2C and UART RX. The [stored result](../test/gate-acceptance/results.xml) and [input hashes](../test/gate-acceptance/inputs.sha256) apply to `chg031-final`: the logical netlist SHA-256 matches the [layout manifest](evals/EVAL-053/chg031-final-layout.sha256). This pass applies only to the exact archived netlist. If the submission uses a different netlist, rerun the test before carrying this pass forward.
 
 ### TEST-ACC-015 — Traceability audit
 - Status: planned
