@@ -3,7 +3,7 @@
 Progress board. Agents update "Next tasks", "Open questions" and the gate table at the end of
 every session. Only Lingga marks a gate ✅.
 
-**Last updated:** 2026-12-07 (TASK-132 clean build comparison complete; G7 still open)
+**Last updated:** 2026-12-07 (TASK-133 final CHG-031 repair replay matched; G7 still open)
 **Current stage:** G7 (final sign-off and submission preparation).
 
 The G6 EVAL-051 evidence remains on `g6-verified`. `main` now matches the RTL and build metadata used for the prechecked CHG-031 layout. The nine focused RTL tests and the [CHG-031 timing evidence check](../reports/harden/20261205_chg031/README.md) passed.
@@ -38,7 +38,7 @@ What each gate needs (the checker tests these; Lingga also reviews the content):
 | 2027-01-18 | Submission deadline (REQ-RULE-010) |
 
 ## Next tasks
-1. Confirm the delivery path for the [verified `chg031-final` bundle](../reports/submission/20261207_chg031/README.md) (`TEST-ACC-005`, `TEST-ACC-010`). The clean `main` build passed precheck separately but misses setup by 1.654 ns. Do not substitute it for the verified archive.
+1. Choose a delivery path for the verified CHG-031 GDS (`TEST-ACC-005`, `TEST-ACC-010`). The [local repair replay](../reports/harden/20261207_chg031_replay/README.md) matched the archive except for dates in the SPEF and GDS. A source-only build still needs the earlier steps that produce the input checkpoint.
 2. Record the remaining evidence against the [acceptance criteria](06_verif_plan.md#acceptance-tests). After the tile-budget and port-interface checks passed, G7 has 13 planned acceptance tests and 9 unverified Must requirements.
 3. Keep the G6 layout untouched. Leave CHG-030 and USB exploration paused during submission checks.
 
@@ -51,7 +51,7 @@ Keep local experiment worktrees under `runs/worktrees/` inside this repo, not be
 Use the [top-level diagram](05_microarch/README.md) to find block records by ID. The [diagram convention](05_microarch/diagrams/README.md) uses solid arrows for data and dashed arrows for control and status.
 
 ## Open questions for Lingga
-- **Submission path:** The local bundle contains the verified `chg031-final` layout and matching `main` source. The clean flow does not reproduce that layout and fails setup. Confirm how the submission will use the verified archive or reproduce its physical repairs. No submission has been published.
+- **Submission path:** The local bundle contains the verified `chg031-final` layout and matching `main` source. The final repair now replays with matching layout and timing from the saved checkpoint. Confirm whether to use the verified artifact, package the checked checkpoint for an automated build, or reproduce the earlier stages from source. No submission has been published.
 - **Low-speed USB:** [EVAL-054](evals/EVAL-054-usb-low-speed.md) passed one fixed SETUP/DATA0 handshake at nominal speed on unchanged RTL. It missed both tested ±1% host bit-period offsets. This is not USB acceptance or board evidence.
 - **G7 write-up:** Review the revised PDF before submission. The RP2350 example describes the simulated loader flow; the board wiring and electrical checks remain open.
 

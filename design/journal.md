@@ -1509,3 +1509,9 @@ Did: Built a local ZIP with the `f4753fe` source snapshot and the exact precheck
 Results: Verified all 668 bundled files against the manifest and checked the source against `git archive`. The clean build produced a different GDS and netlist, then exited 2. Worst setup was −1.654 ns with 35 violations. All 10 separate prechecks passed on the clean GDS, with zero DRC markers. The [comparison record](../reports/submission/20261207_chg031/README.md) has the exact hashes and results.
 AI vs human: Lingga asked to prepare and compare the submission build. OpenCode packaged the verified inputs and started the separate build. Nothing was pushed, uploaded or adopted.
 Next: Confirm whether Tiny Tapeout accepts the verified archive as a submission artifact. Otherwise, reproduce its physical repairs in the submission flow and reverify the resulting artifact. Do not use the timing-failing clean build.
+
+## 219 · 2026-12-07: Lingga + OpenCode (TASK-133 local physical repair replay)
+Did: Added a [local replay command](../reports/harden/20261207_chg031_replay/README.md) for the last five CHG-031 load splits. It checks the original pre-route input, applies the splits, reroutes, and streams out in separate directories.
+Results: Reroute and stream-out exited 0. The DEF, ODB, netlists and LEF matched byte for byte. Only timestamp fields differed in the SPEF and GDS. Extracted worst setup and hold matched at +0.164674 ns and +0.100439 ns. Added an automatic output comparison and ran it successfully on the saved results.
+AI vs human: Lingga asked to reproduce the fixes locally. OpenCode ran and checked the replay. No RTL, workflow, or accepted archive changed.
+Next: Decide whether to deliver the exact prechecked archive or automate a build using a portable checkpoint. A build from source alone still needs the earlier repair stages.

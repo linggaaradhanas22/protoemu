@@ -1090,3 +1090,12 @@ Done when: `main` matches the prechecked candidate's RTL and build metadata, the
 Done when: the build is pinned to the selected `main` revision, its GDS and netlist are compared with the prechecked archive, and any different GDS is checked separately. Preserve a local bundle of the verified archive without publishing it.
 
 The [comparison report](../reports/submission/20261207_chg031/README.md) records the checked archive bundle and separate clean-build results. The clean GDS passed precheck but failed setup timing and was not adopted.
+
+### TASK-133 — Replay the final CHG-031 physical repair locally
+- Status: done
+- Owner: agent
+- Works on: EVAL-053, CHG-031, TEST-ACC-005, TEST-ACC-014
+- Blocked by: none
+Done when: a local script checks the saved input checkpoint and tool version, applies the five recorded load splits before routing, streams out the resulting GDS, and records what matches the accepted archive. Do not change GitHub Actions or overwrite the archive.
+
+The [replay report](../reports/harden/20261207_chg031_replay/README.md) records matching timing, layout and netlists. Only date fields differ in the SPEF and GDS. The command still requires the saved pre-route checkpoint.
